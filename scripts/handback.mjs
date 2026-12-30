@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+
+export async function handback(ctx,base){
+  const p=await ctx.newPage()
+  p.setDefaultTimeout(4000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto(base+'handback/')
+  const marks=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage)))
+  const before=await marks()
+  const section=p.locator('section:visible')
+  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await fit()
+  await section.locator('[data-next]').press('Enter')
+  for(const [host,action,detail] of [[23,'attachment','09:59'],[24,'release','10:12:03'],[27,'denial','10:07:03'],[29,'page','Mira']]){
+    await fit()
+    assert.match(await section.innerText(),new RegExp('Server '+host))
+    assert.equal(await section.locator('aside:visible').count(),0)
+    for(const wrong of ['release','attachment','denial','page'].filter(x=>x!==action)){
+      await section.locator('[data-action='+wrong+']').press('Enter')
+      assert.equal(await section.locator('[data-next]:visible').count(),0)
+      assert.ok(await section.locator('[role=status]').innerText())
+    }
+    await section.locator('[data-action='+action+']').press('Enter')
+    await section.locator('aside:visible').waitFor()
+    assert((await section.locator('aside').innerText()).includes(detail))
+    await fit()
+    if(host!==29)await section.locator('[data-next]').press('Enter')
+  }
+  await p.reload()
+  await section.locator('[data-next]').waitFor()
+  assert.equal(await marks(),before)
+  assert.deepEqual(errors,[])
+  await p.close()
+}

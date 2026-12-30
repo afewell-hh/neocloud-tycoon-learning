@@ -32,6 +32,7 @@ export async function isolationPractice(ctx, base) {
     await active.locator('[data-next]').press('Enter')
   }
   await p.locator('#handoff:visible').waitFor()
+  assert.equal(await p.locator("#handoff a[href*=handback]").count(),1)
   assert.equal(await marks(),before)
   await p.reload()
   await p.locator('[data-scene="0"]:visible').waitFor()

@@ -1,0 +1,120 @@
+---
+import Frame from '../components/Frame.astro'
+const choices={
+  release:'Clear this host check',
+  attachment:'Request a new attachment reading',
+  denial:'Repeat the tests with policy logging',
+  page:'Stop and page support'
+}
+const tickets=[
+  {host:21,observed:'09:58',denied:'10:12:03',action:'attachment',
+   note:'Hold server 21. The denial matches Mira’s test, but the 09:58 reading describes the host before the move. Ask for a new observation of its frontend attachment.'},
+  {host:23,observed:'09:59',denied:'10:12:03',action:'attachment',
+   note:'Hold server 23. The 09:59 reading predates the move. Please confirm the new attachment to Kite before we hand it back.'},
+  {host:24,observed:'10:06',denied:'10:12:03',action:'release',
+   note:'Server 24 passed this check. We saw the intended attachment after the move, Kite got a reply and the policy blocked Mira’s 10:12:03 request. This covers these two paths on TCP 443 only.'},
+  {host:27,observed:'10:05',denied:'10:07:03',action:'denial',
+   note:'Hold server 27. The denial at 10:07:03 belongs to an earlier request. Repeat both tests and capture the decision for Mira’s new attempt.'},
+  {host:29,observed:'10:08',delivered:true,action:'page',
+   note:'Stop handback of server 29. Mira received a verified reply at 10:12:03 UTC. Page support immediately with the target, both client results and times. Leave the configuration alone.'}
+]
+---
+<Frame title="Check a moved host" optional>
+<main>
+  <small>NORTHSTAR &nbsp; / &nbsp; HALL 01 &nbsp; / &nbsp; OPERATIONS</small>
+  <h1>Can Kite use this host again?</h1>
+  <p>After a rack move, Kite Robotics needs four servers back for training. You own the frontend checks. Clear each ticket separately so a problem on one host doesn’t delay the rest.</p>
+  <small>Beginner · Simulated practice · No cash or course credit</small>
+  <noscript>Enable JavaScript to open the four tickets after the example.</noscript>
+  {tickets.map((t,i)=>(
+    <section hidden={i!==0} data-answer={t.action}>
+      <small>{i?'Ticket '+i+' of 4':'Worked example · separate host'}</small>
+      <h2 tabindex="-1">Server {t.host} · Frontend</h2>
+      {i===0 && <p>An attachment connects a server to a tenant’s virtual network. A move can change it. Read the timeline left to right. The attachment must be observed on Kite’s network <strong>after</strong> the move.</p>}
+      <article>
+        <header>Expected network <strong>Kite</strong></header>
+        <ol>
+          {[{time:'10:00',text:'Move complete'},{time:t.observed,text:'Observed on Kite'},{time:'10:12',text:'Access tests'}]
+            .sort((a,b)=>a.time.localeCompare(b.time)).map(item=>
+            <li><time>{item.time}</time>{item.text}</li>)}
+        </ol>
+        <header>Test target <strong>Server {t.host} · TCP 443</strong></header>
+        <div><time>10:12:01</time><span>Kite · allowed</span><b>Verified reply</b></div>
+        <div><time>10:12:03</time><span>Mira · prohibited</span><b>{t.delivered?'Verified reply':'Timeout'}</b></div>
+        <div class="policy"><time>{t.denied||'—'}</time><span>Policy record · Mira</span><b>{t.denied?'DENY':'No record'}</b></div>
+      </article>
+      <details>
+        <summary>How to read the records</summary>
+        <p>Times are UTC on the same day. The crew verified client identities. Each policy row covers Mira and this exact target. Match the second to identify the attempt. No other changes occurred between the move and tests.</p>
+      </details>
+      {i===0 ? <p>Kite should get a reply. Mira must stay out. A timeout alone proves nothing. Match Mira’s attempt to a policy block (DENY) at the same second. If Mira gets a verified reply, stop and page support immediately.</p> : <>
+        <h3>What’s your next action?</h3>
+        <div class="choices">{Object.entries(choices).map(([id,title])=><button data-action={id}>{title}</button>)}</div>
+        <div role="status"></div>
+      </>}
+      <aside hidden={i!==0} tabindex="-1"><strong>{i?'Your handoff':'Worked decision'}</strong><br/>{t.note}</aside>
+      {i<tickets.length-1 ? <button class="next" data-next hidden={i!==0}>{i?'Next ticket':'Open the first ticket'} →</button> :
+        <p hidden data-end>Four tickets reviewed. Open incidents stay with support. <a href="../">Return to Engineering →</a></p>}
+    </section>
+  ))}
+  <footer><a href="../isolation/">Review isolation</a> &nbsp; · &nbsp; <a href="./">Restart practice</a></footer>
+</main>
+</Frame>
+<script>
+  const tickets=[...document.querySelectorAll<HTMLElement>('main section')]
+  tickets.forEach((ticket,i)=>{
+    const next=ticket.querySelector<HTMLButtonElement>('[data-next]')
+    if(next)next.onclick=()=>{
+      ticket.hidden=true
+      const target=tickets[i+1]
+      target.hidden=false
+      target.querySelector('h2')!.focus({preventScroll:true})
+      target.scrollIntoView()
+    }
+    const buttons=ticket.querySelectorAll<HTMLButtonElement>('[data-action]')
+    const status=ticket.querySelector<HTMLElement>('[role=status]')
+    for(const button of buttons)button.onclick=()=>{
+      if(!status)return
+      if(button.dataset.action!==ticket.dataset.answer){
+        status.textContent=ticket.dataset.answer==='page'
+          ?'Look at who got a verified reply. Can the prohibited client reach this service?'
+          :'Compare the move to the observation, then match the policy time to Mira’s test. Which check still needs evidence, if any?'
+        return
+      }
+      status.textContent=''
+      const note=ticket.querySelector('aside')!
+      note.hidden=false
+      note.focus()
+      buttons.forEach(b=>b.disabled=true)
+      ticket.querySelector<HTMLElement>('[data-next],[data-end]')!.hidden=false
+    }
+  })
+</script>
+<style>
+:global(body){margin:0;background:#091620;color:#f3faff;font:16px/1.5 system-ui}
+main{max-width:760px;margin:auto;padding:clamp(14px,4vw,40px)}
+h1,h2,h3,p{margin:9px 0}h1{font-size:clamp(27px,5vw,40px);line-height:1.12}
+section{margin:22px 0;padding-top:10px}
+small,time,a,summary{color:#92eacf}
+small{font-size:13px;font-weight:650}
+article{background:#102330;overflow:hidden;border:1px solid #385365;border-radius:14px}
+header,article div{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;gap:8px;flex-wrap:wrap}
+header{background:#1b354a}article div{font-size:15px}article span{flex:1}
+time{font:600 15px ui-monospace,monospace}
+ol{display:grid;grid-template-columns:repeat(3,1fr);padding:0 14px;list-style:none;text-align:center;font-size:14px}
+li time{display:block}li time:after{content:'';display:block;margin:8px auto;background:radial-gradient(circle,#91e7dd 4px,transparent 5px),linear-gradient(transparent 5px,#497588 5px 7px,transparent 7px);height:12px}
+.policy{border-top:1px solid #385365}
+summary{cursor:pointer;padding:12px 0;font-size:14px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{font:600 16px/1.35 system-ui;border:1px solid #527892;border-radius:9px;padding:12px;color:white;background:#19384c;cursor:pointer}
+button:enabled:hover{border-color:white}button:disabled{cursor:default;opacity:.7}
+.next{background:#89eed0;color:#061822}
+aside{background:#183d3d;border-left:3px solid #86e8c9;padding:14px;margin:12px 0}
+[role=status]:not(:empty){margin-top:12px;color:#ffda9b}
+:focus-visible{outline:3px solid #ffd598;outline-offset:2px}
+@media(max-width:550px){
+.choices{grid-template-columns:1fr}
+article div{display:grid;grid-template-columns:80px 1fr;gap:2px;padding:9px}
+article b{grid-column:2}ol{padding:0 4px;font-size:13px}li{padding:0 3px}
+}
+</style>

@@ -1,3 +1,4 @@
+import {handback} from "./handback.mjs"
 import {isolationPractice} from "./isolation.mjs"
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
@@ -105,6 +106,7 @@ try{
   await p.reload()
   assert.equal(await active(),'./shift/')
   await isolationPractice(ctx,base)
+  await handback(ctx,base)
   await ctx.close()
   console.log('Ordered and direct paths, wrong plane, skip, reconnect, invoice, prior practice and edition mismatch',width)
  }
