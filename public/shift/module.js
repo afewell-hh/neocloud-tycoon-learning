@@ -160,7 +160,27 @@ function tick(){
  $('elapsed').innerHTML=s.started===null?'':'<div class="bar"><i style="width:'+100*a.t/period+'%"></i></div><div class="sub">'+time(a.t)+' of 730 hours · Credit '+usd(a.lost*unit/hour)+'</div>'
 }
 function delay(){if(account().short){s.jump+=hour/4;checkpoint();tick()}}
-function render(focus=false){document.body.classList.toggle("opening",s.step===0);$('note').textContent='';task(account());tick();notice();if(focus){$('task').focus({preventScroll:true});if(innerWidth<=800&&[6,7,9,10].includes(s.step))document.querySelector('.cards').scrollIntoView();else if($('job').getBoundingClientRect().top<0) $('job').scrollIntoView({block:'start'})}}
+function render(focus=false){
+ document.body.classList.toggle("opening",s.step===0)
+ $('note').textContent=''
+ task(account());tick();notice()
+ if(!focus)return
+ $('task').focus({preventScroll:true})
+ if(s.step===1){
+  // The phone's start control sits above the cards. Keep the command in view
+  // after that control disappears, even on a short screen.
+  const command=$('task').querySelector('button')
+  const bounds=command.getBoundingClientRect()
+  if($('job').getBoundingClientRect().top<0 || bounds.bottom>innerHeight){
+   $('job').scrollIntoView({block:'start'})
+   command.scrollIntoView({block:'nearest'})
+  }
+ }else if(innerWidth<=800&&[6,7,9,10].includes(s.step)){
+  document.querySelector('.cards').scrollIntoView()
+ }else if($('job').getBoundingClientRect().top<0){
+  $('job').scrollIntoView({block:'start'})
+ }
+}
 function resume(){const a=account(),last=s.last;if(a.t-last>5000)$('return').textContent='Since your last save · '+time(a.t-last)+' elapsed. Earnings include that time.';checkpoint();render()}
 addEventListener('pagehide',checkpoint);document.addEventListener('visibilitychange',()=>document.hidden?checkpoint():resume())
 resume();setInterval(tick,500)

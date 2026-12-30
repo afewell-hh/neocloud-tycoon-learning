@@ -16,6 +16,9 @@ try{
     assert.equal(await p.locator('[data-early]:visible').count(),early?1:0)
     await p.clock.setFixedTime(new Date('2026-12-28T00:00:00Z'))
     await click('Start my first shift')
+    const run=p.getByRole('button',{name:'Run kubectl get switches'})
+    const command=await run.boundingBox()
+    assert(command && command.y>=0 && command.y+command.height<=p.viewportSize().height,'First command in view before auto-scroll')
     for(let i=0;i<5;i++){await click(i===4?'Open Grafana':'Run kubectl');await fit();await go()}
     await go();await click('Attach scale-out');await click('Attach 32 frontend');await go()
     assert.equal(await p.innerText('#rate'),'$0.00')
@@ -45,6 +48,8 @@ try{
   await p.locator('details.practice a[href="./shift/"]').click()
   await p.locator('[data-early]:visible').waitFor()
   assert.equal(await p.innerText('#rate'),'$0.00')
+  await p.locator('[data-early] a').click()
+  assert.equal(p.url(),base+'connection/')
   await p.goto(base)
   await p.locator('.path a[aria-current=step]').focus()
   await p.keyboard.press('Enter')
