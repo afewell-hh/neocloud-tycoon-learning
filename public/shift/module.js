@@ -57,7 +57,7 @@ const tour=[
 function command(){const [cmd,title,tip,key,value]=tour[s.view]
 return '<h2>'+title+'</h2><div class="sub">Guided check '+(s.view+1)+' of 5 · Simulated handover at 10:05</div>'+explain(tip)+btn((s.view===4?'Open ':'Run ')+'<code>'+cmd.replace('--ports','<span style="white-space:nowrap">--ports</span>').replace('--name','<span style="white-space:nowrap">--name</span>')+'</code>','run()','')+'<div id="result"></div>'+(s.view?btn('← Previous check','back()','btnlink'):'')}
 function run(){const i=s.view,t=tour[i]
-$('result').innerHTML=box('<div class="eyebrow">Simulated summary · 10:05</div>'+row(t[3],t[4])+(i===2?row('Last heartbeat','10:04:54 · 6 s ago')+row('Desired / applied revision','42 / 42'):'')+(i===4?'<div class="plots">'+plot('Link state · up','#70e2bb',9)+plot('Traffic · 0 Gb/s','#9bc8ff',37)+'</div>':''))+(i===4?next('Accept the installation handover →'):btn('Next check →','forward()'))}
+$('result').innerHTML=box('<div class="eyebrow">Simulated summary · 10:05</div>'+row(t[3],t[4])+(i===2?row('Last heartbeat','10:04:54 · 6 s ago')+row('Desired / applied revision','42 / 42'):'')+(i===4?'<div class="plots">'+plot('Link state · up','#70e2bb',9)+plot('Traffic · 0 Gb/s','#9bc8ff',37)+'</div>':''))+(i===4?next('Finish the switch tour →'):btn('Next check →','forward()'))}
 function plot(label,color,y){return '<div class="sub">'+label+'<svg viewBox="0 0 150 44"><path d="M0 8H150M0 23H150M0 38H150" stroke="#344b5d"/><path d="M0 '+y+'H150" stroke-width="3" stroke="'+color+'"/></svg></div>'}
 function forward(){if(s.view<4)s.view++;save();render(true)}
 function back(){s.view--;save();render(true)}
@@ -74,7 +74,7 @@ explain('Inspect the installation, connect Kite and get their sign-off. Then see
 '<p class="sub">About 5 minutes · Guided simulation · Basic Kubernetes familiarity helpful</p>';break
 case 1:body=command();break
 case 2:title='Give Kite a private network'
-body=explain('The handover checks passed. A virtual private cloud (VPC) gives Kite an isolated network. Start with the approved service order. Creating a VPC alone leaves the servers disconnected.')+
+body=explain('The simulated switch checks passed. A virtual private cloud (VPC) gives Kite an isolated network. Start with the approved service order. Creating a VPC alone leaves the servers disconnected.')+
 box(row('Order K-32 · tenant','Kite Robotics')+row('VPC / subnet','kite / training')+row('Approved range','10.42.0.0/24')+row('Access','32 frontend connections'))+next('Create VPC from order →');break
 case 3:title='Connect the right side of each host'
 body=explain('The controller reports the kite VPC is ready. Each VPC attachment joins a server connection to a subnet. Use the approved frontend connections for tenant access. Keep GPU-to-GPU traffic separate.')+
@@ -100,7 +100,8 @@ body=box('<div class="eyebrow">Service update sent to Kite</div><p>We corrected 
 box(row('Verified','32 reached · 32 isolated')+row('Time credited',time(a.lost))+row('Credit to Kite',usd(a.lost*unit/hour)))+
 explain('Keep the shift running, spin a practice drill, or advance to the first invoice. The jump includes all remaining hours at full service.')+next('Settle at month end →')+later(a);break
 case 10:title='First rent collected'
-body=explain('Kite paid the invoice for month 3. Your team can now decide whether to expand the fleet or invest in smoother operations.')+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+explain('That is rental income before operating costs. This practice month ends here. Try a new case without risking earnings.')+btn('Spin a practice drill','spin()');break
+body=explain('Kite paid the simulated invoice for month 3. This payment stays in the exercise.')+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+explain('That is rental income before operating costs. This practice month ends here.')+
+'<div class="row"><a href="../">Return to the engineering path →</a>'+btn('Spin a practice drill','spin()')+'</div>';break
 }
 $('task').innerHTML='<div class="steps">'+[0,1,2,3,4].map(i=>'<i class="'+(chapter>i?'done':chapter===i?'now':'')+'"></i>').join('')+'</div><div class="eyebrow">0'+(chapter+1)+' &nbsp; / &nbsp; '+['Handover','Provision','First rent','Restore service','Settlement'][chapter]+'</div>'+(title?'<h2>'+title+'</h2>':'')+body
 }

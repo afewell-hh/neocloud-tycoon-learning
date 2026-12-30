@@ -1,15 +1,18 @@
 ---
 import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import Frame from '../components/Frame.astro'
 import catalog from '../catalog.json'
 export function getStaticPaths(){
   return catalog.map((current,i)=>({params:{module:current.id}, props:{current,previous:catalog[i-1],next:catalog[i+1]}}))
 }
 const {current,previous,next}=Astro.props
+// Editorial fixes refresh the script without invalidating prior practice.
+const revision=createHash('sha256').update(readFileSync('public/'+current.id+'/module.js')).digest('hex').slice(0,12)
 const markup=readFileSync('src/modules/'+current.id+'.html','utf8')
 ---
 <Frame title={current.title} current={current} previous={previous} next={next}>
   <noscript>Enable JavaScript for the interactive simulation and checks.</noscript>
   <Fragment set:html={markup}/>
-  <script is:inline src={'./module.js?v='+current.edition}></script>
+  <script is:inline src={'./module.js?v='+current.edition+'-'+revision}></script>
 </Frame>

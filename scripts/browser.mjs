@@ -19,7 +19,12 @@ try{
     const run=p.getByRole('button',{name:'Run kubectl get switches'})
     const command=await run.boundingBox()
     assert(command && command.y>=0 && command.y+command.height<=p.viewportSize().height,'First command in view before auto-scroll')
-    for(let i=0;i<5;i++){await click(i===4?'Open Grafana':'Run kubectl');await fit();await go()}
+    for(let i=0;i<5;i++){
+      await click(i===4?'Open Grafana':'Run kubectl')
+      await fit()
+      if(i===4)assert.match(await p.innerText('#job .go'),/Finish the switch tour/)
+      await go()
+    }
     await go();await click('Attach scale-out');await click('Attach 32 frontend');await go()
     assert.equal(await p.innerText('#rate'),'$0.00')
     await go()
@@ -37,7 +42,9 @@ try{
     await go();await click('Simulate 15');await click('Update the attachment');await go();await go()
     await p.reload()
     assert.equal(await p.innerText('#cash'),'$1,350,193.55')
-    await fit();await p.locator('.nctbar a[href="../"]').first().click()
+    await fit()
+    assert.doesNotMatch(await p.innerText('#job'),/expand the fleet|invest in smoother/)
+    await p.locator('#job a[href="../"]').click()
     await p.locator('[data-practice="shift"]:visible').waitFor()
   }
   await p.goto(base);await fit()
