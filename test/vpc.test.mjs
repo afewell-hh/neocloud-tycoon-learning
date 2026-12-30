@@ -32,7 +32,26 @@ test('the same Agent can apply a newer generation after detach',()=>{
   assert.equal(isReusable(receipt),true)
 })
 
+test('baseline follows the two assigned Agents through every checkpoint',()=>{
+  const receipt=example()
+  assert.deepEqual(receipt.expected.generations,{'leaf-01':42,'leaf-02':55})
+  Object.assign(receipt.before.leaves['leaf-01'],{desired:43,applied:43})
+  Object.assign(receipt.afterDelete.leaves['leaf-01'],{desired:44,applied:44})
+  assert.equal(isReusable(receipt),true)
+})
+
 for(const [name,change] of Object.entries({
+  'rollback before both reset samples':x=>{
+    for(const stage of [x.afterDetach,x.afterDelete]) Object.assign(stage.leaves['leaf-02'],{desired:1,applied:1})
+  },
+  'no baseline':x=>delete x.expected.generations,
+  'missing leaf baseline':x=>delete x.expected.generations['leaf-01'],
+  'malformed leaf baseline':x=>x.expected.generations['leaf-02']='55',
+  'nonpositive leaf baseline':x=>x.expected.generations['leaf-02']=0,
+  'missing initial observation':x=>delete x.before.leaves,
+  'initial observation of wrong Agent':x=>x.before.leaves['leaf-01'].agentUid='replacement',
+  'initial generation below baseline':x=>Object.assign(x.before.leaves['leaf-01'],{desired:41,applied:41}),
+  'first cleanup older than latest read':x=>Object.assign(x.before.leaves['leaf-02'],{desired:57,applied:57}),
   'fresh but regressing generation':x=>Object.assign(x.afterDelete.leaves['leaf-02'],{desired:1,applied:1}),
   'Agent replacement after detach':x=>x.afterDelete.leaves['leaf-02'].agentUid='replacement',
   'same wrong Agent at both checkpoints':x=>{

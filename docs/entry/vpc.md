@@ -73,9 +73,9 @@ Use the assigned test clients and compare three results for this lease. The serv
 
 Choose **End practice** once. The service must also handle lease expiry. The operator reads the [simulated reset receipt](vpc-reset.json).
 
-1. Before any removal, verify owner, object IDs and references. The service may remove only class A’s two attachments. A replacement ID or unexpected dependency stops cleanup.
+1. Before any removal, verify owner, object IDs and references. Start with the last confirmed generations for the assigned Agents, 42 on leaf 01 and 55 on leaf 02. Compare a fresh pre-removal reading to those baselines, then check each later report against the preceding reading. Stop if a baseline is missing or invalid. The service may remove only class A’s two attachments. A replacement ID or unexpected dependency stops cleanup.
 2. After detach, confirm both leaves have dropped the attachment entries and applied their current generations. Recheck VPC ownership and zero remaining references before retiring the VPC.
-3. After removal, confirm absence by a successful list and fresh Agent reports from both leaves with the VPC absent and current generations applied. The class B baseline must remain unchanged. Compare each Agent’s object ID (`metadata.uid`) with the original assignment at both checks. For the same Agent the generation can advance or stay the same if the last detach already removed the switch entries.
+3. After removal, confirm absence by a successful list and fresh Agent reports from both leaves with the VPC absent and current generations applied. The class B baseline must remain unchanged. Compare each Agent’s object ID (`metadata.uid`) with the original assignment at every check. For the same Agent the generation can advance or stay the same if the last detach already removed the switch entries.
 
 **Watch for a misleading match.** Leaf 02 reported 56 of 56 after detach. Now a fresh report shows 1 of 1. Hold the slice even though the numbers match. A generation went backwards or the Agent may have been replaced. If its ID changed, is missing or the generation regressed, send support the leaf name, expected and observed IDs and both readings. Wait for a verified baseline before reuse.
 

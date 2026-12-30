@@ -2,11 +2,16 @@
   "expected": {
     "owner":"class-a", "vpc":"vpc-71", "attachments":["link-31","link-42"],
     "neighbor":"class-b-baseline-8", "leaves":["leaf-01","leaf-02"],
-    "agentUids":{"leaf-01":"agent-21","leaf-02":"agent-82"}
+    "agentUids":{"leaf-01":"agent-21","leaf-02":"agent-82"},
+    "generations":{"leaf-01":42,"leaf-02":55}
   },
   "before": {
     "owner":"class-a", "vpc":"vpc-71", "attachments":["link-31","link-42"],
-    "ownershipConfirmed":true, "foreignReferences":0, "list":"ok"
+    "ownershipConfirmed":true, "foreignReferences":0, "list":"ok",
+    "leaves":{
+      "leaf-01":{"agentUid":"agent-21","absent":false,"desired":42,"applied":42,"fresh":true},
+      "leaf-02":{"agentUid":"agent-82","absent":false,"desired":55,"applied":55,"fresh":true}
+    }
   },
   "afterDetach": {
     "owner":"class-a", "vpc":"vpc-71", "references":0, "list":"ok",

@@ -8,16 +8,22 @@ export function isReusable({expected, before, afterDetach, afterDelete}) {
       !pair(expected.attachments) || !pair(before?.attachments)) return false
   const owned = phase => phase?.list === 'ok' && phase.owner === expected.owner &&
     phase.vpc === expected.vpc
-  const converged = (phase, prior) => expected.leaves.every(name => {
-    const leaf = phase?.leaves?.[name]
-    return leaf?.absent === true && leaf.fresh === true &&
-      leaf.agentUid === expected.agentUids[name] &&
-      Number.isSafeInteger(leaf.desired) && leaf.desired > 0 && leaf.applied === leaf.desired &&
-      (!prior || leaf.desired >= prior.leaves[name].desired)
-  })
+  const validGeneration = n => Number.isSafeInteger(n) && n > 0
+  const historyAgrees = name => {
+    let previous = expected.generations?.[name]
+    if (!validGeneration(previous)) return false
+    for (const phase of [before, afterDetach, afterDelete]) {
+      const leaf = phase?.leaves?.[name]
+      if (leaf?.agentUid !== expected.agentUids[name] || leaf.fresh !== true ||
+          leaf.absent !== (phase !== before) || !validGeneration(leaf.desired) ||
+          leaf.applied !== leaf.desired || leaf.desired < previous) return false
+      previous = leaf.desired
+    }
+    return true
+  }
   return owned(before) && before.ownershipConfirmed === true && before.foreignReferences === 0 &&
     expected.attachments.every(id => before.attachments.includes(id)) &&
-    owned(afterDetach) && afterDetach.references === 0 && converged(afterDetach) &&
-    afterDelete?.list === 'ok' && afterDelete.absent === true && converged(afterDelete, afterDetach) &&
+    owned(afterDetach) && afterDetach.references === 0 &&
+    afterDelete?.list === 'ok' && afterDelete.absent === true && expected.leaves.every(historyAgrees) &&
     afterDelete.neighbor === expected.neighbor
 }
