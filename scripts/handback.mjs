@@ -12,7 +12,7 @@ export async function handback(ctx,base){
   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await fit()
   await section.locator('[data-next]').press('Enter')
-  for(const [host,action,detail] of [[23,'attachment','09:59'],[24,'release','10:12:03'],[27,'denial','10:07:03'],[29,'page','Mira']]){
+  for(const [host,action,detail] of [[24,'release','10:12:03'],[25,'attachment','09:56'],[27,'denial','10:07:03'],[29,'page','Mira']]){
     await fit()
     assert.match(await section.innerText(),new RegExp('Server '+host))
     assert.equal(await section.locator('aside:visible').count(),0)
@@ -25,8 +25,17 @@ export async function handback(ctx,base){
     await section.locator('aside:visible').waitFor()
     assert((await section.locator('aside').innerText()).includes(detail))
     await fit()
-    if(host!==29)await section.locator('[data-next]').press('Enter')
+    if(host!==29){
+      const next=section.locator('[data-next]')
+      assert(await next.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+      await next.press('Enter')
+    }
   }
+  assert.deepEqual(await section.locator('dt').allInnerTexts(),['Server 24','Server 25','Server 27','Server 29'])
+  assert.deepEqual(await section.locator('dd').allInnerTexts(),[
+    'Clear this host check','Request a new attachment reading',
+    'Repeat the tests with policy logging','Stop and page support'
+  ])
   await p.reload()
   await section.locator('[data-next]').waitFor()
   assert.equal(await marks(),before)

@@ -9,10 +9,10 @@ const choices={
 const tickets=[
   {host:21,observed:'09:58',denied:'10:12:03',action:'attachment',
    note:'Hold server 21. The denial matches Mira’s test, but the 09:58 reading describes the host before the move. Ask for a new observation of its frontend attachment.'},
-  {host:23,observed:'09:59',denied:'10:12:03',action:'attachment',
-   note:'Hold server 23. The 09:59 reading predates the move. Please confirm the new attachment to Kite before we hand it back.'},
   {host:24,observed:'10:06',denied:'10:12:03',action:'release',
    note:'Server 24 passed this check. We saw the intended attachment after the move, Kite got a reply and the policy blocked Mira’s 10:12:03 request. This covers these two paths on TCP 443 only.'},
+  {host:25,observed:'09:56',denied:'10:12:03',action:'attachment',
+   note:'Hold server 25. The 09:56 reading predates the move. Please confirm the new attachment to Kite before we hand it back.'},
   {host:27,observed:'10:05',denied:'10:07:03',action:'denial',
    note:'Hold server 27. The denial at 10:07:03 belongs to an earlier request. Repeat both tests and capture the decision for Mira’s new attempt.'},
   {host:29,observed:'10:08',delivered:true,action:'page',
@@ -52,9 +52,16 @@ const tickets=[
         <div class="choices">{Object.entries(choices).map(([id,title])=><button data-action={id}>{title}</button>)}</div>
         <div role="status"></div>
       </>}
+      <div class="outcome">
       <aside hidden={i!==0} tabindex="-1"><strong>{i?'Your handoff':'Worked decision'}</strong><br/>{t.note}</aside>
       {i<tickets.length-1 ? <button class="next" data-next hidden={i!==0}>{i?'Next ticket':'Open the first ticket'} →</button> :
-        <p hidden data-end>Four tickets reviewed. Open incidents stay with support. <a href="../">Return to Engineering →</a></p>}
+        <div hidden data-end>
+          <h3>Shift log · Four hosts reviewed</h3>
+          <dl>{tickets.slice(1).map(row=><><dt>Server {row.host}</dt><dd>{choices[row.action]}</dd></>)}</dl>
+          <p>Only server 24 cleared this check. Keep the other three on hold.</p>
+          <a href="../">Return to Engineering →</a>
+        </div>}
+      </div>
     </section>
   ))}
   <footer><a href="../isolation/">Review isolation</a> &nbsp; · &nbsp; <a href="./">Restart practice</a></footer>
@@ -79,14 +86,16 @@ const tickets=[
         status.textContent=ticket.dataset.answer==='page'
           ?'Look at who got a verified reply. Can the prohibited client reach this service?'
           :'Compare the move to the observation, then match the policy time to Mira’s test. Which check still needs evidence, if any?'
+        status.scrollIntoView({block:'nearest'})
         return
       }
       status.textContent=''
       const note=ticket.querySelector('aside')!
       note.hidden=false
-      note.focus()
+      note.focus({preventScroll:true})
       buttons.forEach(b=>b.disabled=true)
       ticket.querySelector<HTMLElement>('[data-next],[data-end]')!.hidden=false
+      ticket.querySelector('.outcome')!.scrollIntoView({block:'start'})
     }
   })
 </script>
@@ -109,6 +118,9 @@ summary{cursor:pointer;padding:12px 0;font-size:14px}
 button{font:600 16px/1.35 system-ui;border:1px solid #527892;border-radius:9px;padding:12px;color:white;background:#19384c;cursor:pointer}
 button:enabled:hover{border-color:white}button:disabled{cursor:default;opacity:.7}
 .next{background:#89eed0;color:#061822}
+.outcome{scroll-margin-top:16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:12px}
+dt{color:#92eacf}dd{margin:0}
 aside{background:#183d3d;border-left:3px solid #86e8c9;padding:14px;margin:12px 0}
 [role=status]:not(:empty){margin-top:12px;color:#ffda9b}
 :focus-visible{outline:3px solid #ffd598;outline-offset:2px}
