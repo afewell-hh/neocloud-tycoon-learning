@@ -8,6 +8,7 @@ export async function inspect(ctx,base){
   await p.goto(base)
   const saved=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage)))
   const before=await saved()
+  assert.ok(await p.locator('.path + .inspection').count())
   await p.locator('a[href="./inspect/"]:visible').first().press('Enter')
   await p.waitForURL(base+'inspect/')
   const stage=p.locator('section:visible')
@@ -57,6 +58,7 @@ export async function inspect(ctx,base){
     if(action==='hold')await press('[data-next]')
   }
   const summary=stage.locator('[data-summary]')
+  assert(await summary.locator('h3').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
   assert.match(await summary.innerText(),/Server 06.*Hold[\s\S]*Server 15.*Test/)
   assert.equal(await summary.locator('a.go').getAttribute('href'),'../isolation/')
   await p.reload()
