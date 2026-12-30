@@ -25,3 +25,7 @@ For every correction log the cue, misreading, proposed rule, a counterexample, r
 ### Initial synthetic evidence
 
 Two pairs of synthetic operators used successive offline first-shift drafts. Both initial readers mistook a server identifier for a possible outage count and spotted highlighted correct actions. Both later readers corrected the attachment without guidance. Always name the asset and keep equivalent choices visually neutral. Test again on a different host before calling this transfer. Later copy edits and the public shell are distinct revisions. No human learning effect has been measured.
+
+### Check whether evidence carries over
+
+When a learner compares alternative cases, repeat the decision time and point back to the selected case when new information arrives. Ask a fresh reader for the handover they would send, including which observation belongs to it. A reader can choose every individual action correctly and still import another case’s evidence into the final message. Record those errors separately. For a real sequence of events, show which earlier observations persist and what changed.

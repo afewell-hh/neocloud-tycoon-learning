@@ -8,7 +8,7 @@ Allow four minutes. The operator knows cloud operations and is new to an install
 
 **Director decision accepted.** In this fictional Northstar shift, page the service owner on the first fresh, valid failure of the Kite training-path probe. A repeat may run in parallel and must never delay the page. The inclusive five-minute window applies only to this scenario.
 
-**Check the service handoff.** “At 09:29 UTC on 14 May 2027, the Kite training-path probe ran from compute-023 to kite-train and failed. Page the service owner now. The tested path had a problem at that instant. The 09:24 inventory reading is stale. Request a fresh A/01 reading. Cause, wider impact and billing consequences remain unknown.” If the probe never ran, used a different target or is stale, request a valid current check. None of those results alone triggers a page.
+**Check the service handoff.** “At 09:29 UTC on 14 May 2027, the Kite training-path probe ran from compute-023 to kite-train and failed. Page the service owner now. The tested path had a problem at that instant. The 09:24 inventory reading is stale. Request a fresh A/01 reading and a new training-path check after repair. Recovery remains unverified until that check passes. Cause, wider impact and billing consequences remain unknown.” If the probe never ran, used a different target or is stale, request a valid current check. None of those results alone triggers a page.
 
 Keep repair, provisioning, rewards and labs outside this exercise. Reserve isolation for separate provisioning practice with both a permitted path and a prohibited path.
 
