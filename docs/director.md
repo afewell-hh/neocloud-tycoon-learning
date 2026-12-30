@@ -17,3 +17,7 @@ Use src/catalog.json for the ordered path. Stable ID, positive edition and minut
 Use src/modules/ID.html for a trusted, reviewed body fragment. Add public/ID/module.css and public/ID/module.js. Keep media adjacent, relative links and short labels. The Astro Frame and Assignment components supply navigation, browser practice recognition and catalog cards. The generated route uses a trailing slash. Scripts execute in the game origin. Never import untrusted HTML, user scripts, mutable remote JS, lab credentials or personal data. Add browser coverage for wrong, correct and incomplete cases.
 
 Dispatch the northstar:practice-complete window event only after the named evidence. The Frame records an informational mark once. No money changes. Keep the same entry point whether reached from the path, a product listing or a direct link. Preview values stay in the rehearsal. Use the template with the Tycoon lead to request new game effects.
+
+## Direct the Hedgehog operator path
+
+Start from [the lab plan](entry/README.md) and [a worked handover](entry/handover.md). Define a job the operator will personally perform with the tool, the observations an independent reviewer can verify, the safe reset and the change that should reverse the decision. Choose visuals and mock outputs after defining those steps. Supply a module badge criterion and identify any path and game consequences separately. Before review, trace every proposed live action to the actual tool and list what remains unverified on the target lab. Revisit the plan on each new lab or curriculum edition.

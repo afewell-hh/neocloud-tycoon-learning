@@ -1,0 +1,11 @@
+{
+  "mode": "synthetic",
+  "observedAt": "2026-12-30T10:09:00Z",
+  "planned": "leaf-01/E1/7",
+  "agent": "leaf-01",
+  "port": "E1/7",
+  "heartbeat": "2026-12-30T10:08:25Z",
+  "desired": 41,
+  "applied": 41,
+  "oper": "up"
+}
