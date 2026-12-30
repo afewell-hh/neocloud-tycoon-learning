@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hall 01 · Duty desk</title>
+<style>
+body{margin:auto;padding:1rem;max-width:42rem;background:#f2f5f3;color:#153338;font:1.05rem/1.5 system-ui}
+h1,h2,p{margin:.6rem 0}h1{line-height:1.15}h2{font-size:1.22rem}
+small,strong{color:#075e53}section{margin:1rem 0;background:white;padding:1rem;border-top:3px solid #16766a}
+code{display:block;background:#edf2f6;padding:.5rem;font:1rem/1.6 monospace}
+summary{cursor:pointer;text-decoration:underline}li+li{margin-top:.4rem}
+</style>
+<header id="campaign">
+<small>NORTHSTAR COMPUTE　/　DAY 2　/　SIMULATION</small>
+<h1>Hall 01 is yours</h1>
+<p>Yesterday Kite moved in. Today the shift log shows a link warning. Kite asks, “Can we run our training job?”</p>
+</header>
+<main id="desk">
+<h2>Duty desk · Hall 01 · 14 May 2027 · 09:30 UTC</h2>
+<p>Kite has a link warning. Check inventory and write the next shift a note. Include the server, plan, dated observation, decision, what remains unknown and what would change your call. Give Kite a one-line reply.</p>
+<p>Training servers exchange work over two separate networks called planes. Each has a switch numbered 01. A/01 and B/01 can reuse interface numbers. P0 and P1 are separate ports on the server’s first network adapter.</p>
+<section>
+<h2>Read-only shift rules</h2>
+<ul>
+<li>Use today's UTC samples up to five minutes old. Confirm an exact current match. Send a current conflicting peer on the requested switch interface to network support.</li>
+<li>Missing or old evidence? Request a fresh reading for the planned link and a Kite service check.</li>
+<li>Only a Kite check tests its training path. Page the service owner on a current failure and ask for a passing retest after repair. Leave wiring and billing alone.</li>
+</ul>
+</section>
+<section>
+<small>WORKED NOTE　/　SERVER compute-017</small>
+<h2>Trace the link</h2>
+<code>Plan　 A/01 E1/17/1 ↔ compute-017 P0<br>09:28　A/01 E1/17/1 ↔ compute-017 P0</code>
+<p>Both ends match the plan at 09:28 today, two minutes ago. I can confirm this inventory item. A different peer here would go to network support.</p>
+<p>“Kite, the link record matches. We need a training-path check before advising on your job.”</p>
+</section>
+<section>
+<small>TRY IT　/　SERVER compute-017</small>
+<h2>Which end did you see?</h2>
+<code>Plan　 A/01 E1/17/1 ↔ compute-017 P0<br>09:29　B/01 E1/17/1 ↔ compute-017 P1</code>
+<p>No Kite check. Say your next move first.</p>
+<details><summary>Check your reasoning</summary>
+<p>Compare the switch letter and server port again. B/01 reports P1. Nobody checked A/01. Request A/01 E1/17/1 and a Kite check. A different link alone gives no reason to page anyone.</p></details>
+</section>
+<section>
+<small>YOUR SHIFT　/　SERVER compute-008</small>
+<h2>Three independent tickets</h2>
+<p>All request the same inventory check. Each dashboard row stands alone. No Kite result yet. Write your notes before opening the update.</p>
+<code>Plan　 A/01 E1/8/1 ↔ compute-008 P0</code>
+<p>Dashboard · today UTC</p>
+<code>1　09:25　A/01 E1/8/1 ↔ compute-008 P0<br>
+2　09:29　B/01 E1/8/1 ↔ compute-008 P1<br>
+3　09:24　A/01 E1/8/1 ↔ compute-008 P0</code>
+<details><summary>Ticket 3 update · open after writing</summary>
+<p>Kite training-path check on compute-008 failed at 09:29 today. What changes in your handover and reply?</p></details>
+</section>
+</main>
+</html>
