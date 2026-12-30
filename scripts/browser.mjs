@@ -53,10 +53,14 @@ try{
   assert.equal(await p.locator('a[href="./shift/"]:visible').count(),0)
   await p.locator('details.practice summary').click()
   await p.locator('details.practice a[href="./shift/"]').click()
+  // The static practice notice can paint before the shift script arrives.
+  // Wait for its first task, then check the initial rate without waiting for a value.
+  await p.locator('#task h2').waitFor()
   await p.locator('[data-early]:visible').waitFor()
   assert.equal(await p.innerText('#rate'),'$0.00')
   await p.locator('[data-early] a').click()
   assert.equal(p.url(),base+'connection/')
+  await p.waitForLoadState('load')
   await p.goto(base)
   await p.locator('.path a[aria-current=step]').focus()
   await p.keyboard.press('Enter')
