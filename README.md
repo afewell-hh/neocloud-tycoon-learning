@@ -1,6 +1,6 @@
 # NeoCloud Tycoon Learning
 
-[Play the engineering path](https://afewell-hh.github.io/neocloud-tycoon/engineering/) · [Work queue](https://github.com/afewell-hh/neocloud-tycoon-learning/issues) · [Content director guide](docs/director.md) · [Review process](docs/review.md)
+[Play the engineering path](https://afewell-hh.github.io/neocloud-tycoon/engineering/) · [Lead handoff](docs/lead.md) · [Work queue](https://github.com/afewell-hh/neocloud-tycoon-learning/issues) · [Content director guide](docs/director.md) · [Review process](docs/review.md)
 
 Help an experienced cloud operator make a useful decision on their first shift in an AI factory. A director supplies a real teaching need. The team creates a fictional, inspectable example with one useful artifact and a way to test what carried over.
 
