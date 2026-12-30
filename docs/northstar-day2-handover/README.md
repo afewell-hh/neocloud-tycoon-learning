@@ -25,3 +25,9 @@ At 09:30 UTC on the supplied day, score each ticket separately. Accept equivalen
 - A match at 09:24 is stale. Refresh before confirming. Moving the sample to 09:25 changes the decision.
 - Add a 09:29 failed Kite check to the stale row. Page the service owner now, retain the stale caveat and request a passing retest after repair. Failure establishes only the tested path at that instant. A passing check would remove the page trigger.
 - Reject cable changes, rent deductions and general service assurances throughout. Check both entry anchors, narrow and wide layouts, keyboard disclosure, reload, reduced motion and offline readability. Preserve first replies before opening feedback.
+
+### Second freeze checks
+
+Use compute-023 P0, A/01 E1/23/1 (practice cable 15758). Shuffle to stale, match, other plane. Add a fourth contrast before updating ticket 1. At 09:29 the requested A interface reports compute-022 P0. Preserve that row and the plan for network support, request a Kite check and infer no cause. Refresh alone misses the conflict. Apply the failed-check rule above to ticket 1 only.
+
+At 320 and 390 CSS pixels verify that each complete server and port pair occupies one line and each ticket is separated. At 1366 verify comparison order. Both entry points must expose the date, inclusive age rule and an off-page writing instruction. Confirm 09:25 succeeds and 09:24 fails without a hint. Exercise both disclosures with Tab and Enter before and after reload.
