@@ -19,14 +19,16 @@ summary{cursor:pointer;text-decoration:underline}li+li{margin-top:.4rem}
 </header>
 <main id="desk">
 <h2>Duty desk · Hall 01 · 14 May 2027 · 09:30 UTC</h2>
-<p>Kite has a link warning. Check inventory and write the next shift a note on paper or in your own editor. Include the server, plan, dated observation, decision, what remains unknown and what would change your call. Give Kite a one-line reply.</p>
+<p>You’ve inherited an installed AI factory. Kite reports a link warning. Take four minutes to check inventory and write the next shift a note on paper or in your own editor. Include the server, plan, dated observation, decision, what remains unknown and what would change your call. Give Kite a one-line reply.</p>
 <p>Training servers exchange work over two separate networks called planes. Each has a switch numbered 01. A/01 and B/01 can reuse interface numbers. The arrow pairs a switch interface with its server port. P0 and P1 are separate ports on the server’s first network adapter.</p>
 <section>
-<h2>Read-only shift rules</h2>
+<h2>Northstar simulation · read-only rules</h2>
 <ul>
-<li>Use today's UTC samples zero to five minutes old, including exactly five. Confirm an exact current match. Send a current conflicting peer on the requested switch interface to network support.</li>
-<li>Missing or old evidence? Request a fresh reading for the planned link and a Kite service check.</li>
-<li>Only a Kite check tests its training path. Page the service owner on a current failure and ask for a passing retest after repair. Leave wiring and billing alone.</li>
+<li>For this scenario, readings from 09:25 through 09:30 UTC today are fresh. Exactly five minutes counts.</li>
+<li>Confirm an exact fresh match for inventory only. Send a fresh conflicting peer on the requested interface to network support. If the planned link is missing or stale, request a fresh reading.</li>
+<li>Check Kite’s training path from the named server to <strong>kite-train</strong>. If the probe never ran, used the wrong target or is stale, the result is inconclusive. Request a valid current check.</li>
+<li>Page the service owner on the <strong>first fresh, valid failure</strong>. A repeat can run in parallel. Never wait for it. Report host, target, time, failed check and limits.</li>
+<li>A failure shows a problem on that path at that instant. It does not establish a cable fault, cluster outage or billable loss. Leave wiring and billing alone.</li>
 </ul>
 </section>
 <section>
@@ -42,17 +44,17 @@ summary{cursor:pointer;text-decoration:underline}li+li{margin-top:.4rem}
 <code><span>Plan　 A/01 E1/17/1 <b>↔ compute-017 P0</b></span><span>09:29　B/01 E1/17/1 <b>↔ compute-017 P1</b></span></code>
 <p>No Kite check. Say your next move first.</p>
 <details><summary>Check your reasoning</summary>
-<p>Compare the switch letter and server port again. B/01 reports P1. Nobody checked A/01. Request A/01 E1/17/1 and a Kite check. A different link alone gives no reason to page anyone.</p></details>
+<p>Compare the switch letter and server port again. B/01 reports P1. P0 on A/01 remains unverified. Request A/01 E1/17/1 and a Kite check. A different link alone gives no reason to page anyone.</p></details>
 </section>
 <section>
 <small>YOUR SHIFT　/　SERVER compute-023</small>
 <h2>Four independent tickets</h2>
-<p>All request the same inventory check. Each dashboard row stands alone. No Kite result yet. Write your notes before opening the update.</p>
+<p>Switch to a new server. Compare each row separately with this plan. No Kite result yet. Write your notes before opening the update.</p>
 <code><span>Plan　 A/01 E1/23/1 <b>↔ compute-023 P0</b></span></code>
-<p>Dashboard · today UTC</p>
+<p>Observed peers · ticket number and time today (UTC)</p>
 <code><span>1　09:24　A/01 E1/23/1 <b>↔ compute-023 P0</b></span><span>2　09:25　A/01 E1/23/1 <b>↔ compute-023 P0</b></span><span>3　09:29　B/01 E1/23/1 <b>↔ compute-023 P1</b></span><span>4　09:29　A/01 E1/23/1 <b>↔ compute-022 P0</b></span></code>
 <details><summary>Ticket 1 update · open after writing</summary>
-<p>Kite training-path check on compute-023 failed at 09:29 today. What changes in your handover and reply?</p></details>
+<p>At 09:29 UTC today the Kite training-path probe ran from compute-023 to kite-train and returned FAIL. What changes in your handover and reply to Kite?</p></details>
 </section>
 </main>
 </html>

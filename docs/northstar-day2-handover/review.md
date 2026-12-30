@@ -28,4 +28,10 @@ Synthetic editorial review only. Four fresh local Codex sessions, one per route 
 | Voluntary continuation | unverified | unverified | Update was assigned |
 | Earnings integrity | demonstrated | demonstrated | Neither warning nor check created a financial effect |
 
-Chrome checks at 320, 390 and 1366 px covered both anchors, disclosure keys before and after reload, peer line height, viewport fit and reduced motion with subresources blocked. No optional assets required. No screen reader or physical handset test. Exact reader timings, active author effort, director corrections and escaped defects unknown. Recheck after director review. No changes to the rendered file since the second freeze.
+Chrome checks at 320, 390 and 1366 px covered both anchors, disclosure keys before and after reload, peer line height, viewport fit and reduced motion with subresources blocked. No optional assets required. No screen reader or physical handset test. Exact reader timings, active author effort, director corrections and escaped defects unknown. Recheck after director review. The rendered file stayed unchanged through the independent review at 30982d0.
+
+## Director disposition after review
+
+Accepted the first fresh, valid failure rule. The director revision names a fictional target (kite-train), distinguishes an inconclusive run from a failed path and allows a parallel repeat without delaying the page. Five minutes remains inclusive for this scenario alone. The new host tests a separate decision. Only ticket 1 adds evidence for the same host. Isolation stays with future provisioning practice.
+
+Both rounds above and the [independent diff review](https://github.com/afewell-hh/neocloud-tycoon-learning/pull/7#issuecomment-8208703998) predate these edits. Both wrong-plane examples also change the server port, so the readers could have relied on that cue alone. No new reader, verifier or study attempts. The revised wording and invalid-probe distinction remain independently unverified. No release decision.
