@@ -1,22 +1,26 @@
 # Can I sign off this link?
 
-**Director brief · [Day 2 #2](https://github.com/afewell-hh/neocloud-tycoon-learning/issues/2) · northstar-day2-handover · draft 1**
+**Director brief · [Day 2 #2](https://github.com/afewell-hh/neocloud-tycoon-learning/issues/2) · northstar-day2-handover · draft 1 · director revision**
 
 A Hall 01 operator must decide whether to confirm one planned connection, collect better evidence or call support. Kite wants to know whether its job can run. A correct inventory reply can leave that question open. Return one short shift note and a sentence Kite can act on.
 
-Allow four minutes (estimate). An experienced cloud operator already compares IDs and times. Supply the network purpose, plane and peer names, clock, support rules and starting state. Follow the map lookup and first shift or enter directly at the duty desk. Read one worked trace, try another with optional recovery, then write without hints on a different server. Replay by covering the previous notes. Only the ticket changes. Defer provisioning, repairs, game effects and live validation. If this is too long, retain the two-row comparison and one free reply.
+Allow four minutes. The operator knows cloud operations and is new to an installed AI factory. Enter from the campaign or directly at the desk. Trace compute-017, then check another reading with optional feedback. Transfer the decision to a different host, compute-023. Its four rows are independent alternatives. Only ticket 1 receives new evidence about that same host. No before-and-after comparison across hosts.
 
-**Director decision requested** — Should an operator page the service owner on one fresh failed Kite probe, or must they repeat it first? This draft assumes immediate handoff. A repeat requirement changes the last answer. Supply only a sanitized policy if available.
+**Director decision accepted.** In this fictional Northstar shift, page the service owner on the first fresh, valid failure of the Kite training-path probe. A repeat may run in parallel and must never delay the page. The inclusive five-minute window applies only to this scenario.
+
+**Check the service handoff.** “At 09:29 UTC on 14 May 2027, the Kite training-path probe ran from compute-023 to kite-train and failed. Page the service owner now. The tested path had a problem at that instant. The 09:24 inventory reading is stale. Request a fresh A/01 reading. Cause, wider impact and billing consequences remain unknown.” If the probe never ran, used a different target or is stale, request a valid current check. None of those results alone triggers a page.
+
+Keep repair, provisioning, rewards and labs outside this exercise. Reserve isolation for separate provisioning practice with both a permitted path and a prohibited path.
 
 ## Source freeze and design
 
 Use [Studio map at 5858c21](https://github.com/afewell-hh/neocloud-tycoon-learning/blob/5858c210ac4a418eda4b3f76b4a3fc1c6ea450af/public/connection/module.js) and [source limits](../platform.md). A/01 means scaleout-plane-a-leaf-01, B/01 the equivalent B alias. P0 and P1 abbreviate scaleout-nic-0-port-0 and scaleout-nic-0-port-1. Original fictional ticket and observations, no copied media. Only A plans drawn from practice rows. B examples illustrate a separate link. No deployed wiring, product or performance claim. Retire on alias, topology, runbook or tenant-test change.
 
-[Learn #561](https://github.com/afewell-hh/hh-learn/issues/561) supplies the sequence from reported to desired to observed to unknown, including the corrected troubleshooting-framework lines 78 and 126. [Tycoon #9](https://github.com/afewell-hh/neocloud-tycoon/issues/9) retains company effects. This offline page emits nothing. [Genaissance #45](https://github.com/afewell-hh/genaissance/issues/45) owns separate study permission and fresh inputs. Reserve new values for that work.
+[Learn #561](https://github.com/afewell-hh/hh-learn/issues/561#issuecomment-8207955195) separates reports, observations and unknowns (diagnosis-lab 25, 31). Use the [corrected troubleshooting-framework references](https://github.com/afewell-hh/hh-learn/issues/561#issuecomment-8207963387) for hypothesis testing (47), plan before operational context (78), desired and observed state (88, 92) and why synced configuration can coexist with failed traffic (126). Trends and controller investigation (96, 100) are beyond this shift. [Tycoon #9](https://github.com/afewell-hh/neocloud-tycoon/issues/9) retains company effects. This offline page emits nothing. [Genaissance #45](https://github.com/afewell-hh/genaissance/issues/45) owns separate study permission and fresh inputs. Reserve new values for that work.
 
-The planner preferred static cards to a dashboard build. Use text rows to keep identifiers aligned. The independent engineer derived A/01 E1/17/1 and E1/8/1 for servers 017 and 008, confirmed five minutes inclusive, and would escalate a contradictory B peer. The practitioner challenged port-only guessing. We distinguish observing P1 on B from finding P0 on the wrong switch. Only a verified contradiction warrants network support.
+The planner preferred static cards to a dashboard build. Use text rows to keep identifiers aligned. The independent engineer derived A/01 E1/17/1 and E1/8/1 for servers 017 and 008, confirmed five minutes inclusive, and would escalate a contradictory B peer. The practitioner challenged port-only guessing. Seeing P1 on B leaves P0 on A unverified. A current observation of another peer on the requested A interface contradicts the plan. Only a verified contradiction warrants network support.
 
-## Acceptance sheet before rendering
+## Original review checks · historical freezes
 
 At 09:30 UTC on the supplied day, score each ticket separately. Accept equivalent language only with server, planned and observed plane/interface/peer, time, remaining uncertainty and next action.
 
