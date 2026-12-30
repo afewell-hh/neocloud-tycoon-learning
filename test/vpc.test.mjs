@@ -26,7 +26,21 @@ test('a confirmed reset keeps the neighboring lease intact',()=>{
   assert.equal(isReusable(example()),true)
 })
 
+test('the same Agent can apply a newer generation after detach',()=>{
+  const receipt=example()
+  Object.assign(receipt.afterDelete.leaves['leaf-02'], {desired:57,applied:57})
+  assert.equal(isReusable(receipt),true)
+})
+
 for(const [name,change] of Object.entries({
+  'fresh but regressing generation':x=>Object.assign(x.afterDelete.leaves['leaf-02'],{desired:1,applied:1}),
+  'Agent replacement after detach':x=>x.afterDelete.leaves['leaf-02'].agentUid='replacement',
+  'same wrong Agent at both checkpoints':x=>{
+    for(const stage of [x.afterDetach,x.afterDelete]) stage.leaves['leaf-01'].agentUid='replacement'
+  },
+  'missing Agent UID at detach':x=>delete x.afterDetach.leaves['leaf-01'].agentUid,
+  'missing Agent UID at final read':x=>delete x.afterDelete.leaves['leaf-02'].agentUid,
+  'missing Agent baseline':x=>delete x.expected.agentUids,
   'missing expected leaf':x=>x.expected.leaves.pop(),
   'foreign reference before detach':x=>x.before.foreignReferences++,
   'ownership unconfirmed':x=>x.before.ownershipConfirmed=false,
