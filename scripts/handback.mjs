@@ -12,6 +12,7 @@ export async function handback(ctx,base){
   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await fit()
   await section.locator('[data-next]').press('Enter')
+  const positions=[]
   for(const [host,action,detail] of [[24,'release','10:12:03'],[25,'attachment','09:56'],[27,'denial','10:07:03'],[29,'page','Mira']]){
     await fit()
     assert.match(await section.innerText(),new RegExp('Server '+host))
@@ -21,6 +22,8 @@ export async function handback(ctx,base){
       assert.equal(await section.locator('[data-next]:visible').count(),0)
       assert.ok(await section.locator('[role=status]').innerText())
     }
+    positions.push(await section.locator('button[data-action]').evaluateAll(
+      (buttons,key)=>buttons.findIndex(b=>b.dataset.action===key),action))
     await section.locator('[data-action='+action+']').press('Enter')
     await section.locator('aside:visible').waitFor()
     assert((await section.locator('aside').innerText()).includes(detail))
@@ -31,6 +34,9 @@ export async function handback(ctx,base){
       await next.press('Enter')
     }
   }
+  assert.notDeepEqual(positions,[0,1,2,3])
+  const handoff=await section.locator('aside').innerText()
+  for(const field of ['Server 29','TCP 443','UTC','Kite','10:12:01','Mira','10:12:03'])assert(handoff.includes(field))
   assert.deepEqual(await section.locator('dt').allInnerTexts(),['Server 24','Server 25','Server 27','Server 29'])
   assert.deepEqual(await section.locator('dd').allInnerTexts(),[
     'Clear this host check','Request a new attachment reading',

@@ -1,9 +1,9 @@
 ---
 import Frame from '../components/Frame.astro'
 const choices={
-  release:'Clear this host check',
   attachment:'Request a new attachment reading',
   denial:'Repeat the tests with policy logging',
+  release:'Clear this host check',
   page:'Stop and page support'
 }
 const tickets=[
@@ -16,7 +16,7 @@ const tickets=[
   {host:27,observed:'10:05',denied:'10:07:03',action:'denial',
    note:'Hold server 27. The denial at 10:07:03 belongs to an earlier request. Repeat both tests and capture the decision for Mira’s new attempt.'},
   {host:29,observed:'10:08',delivered:true,action:'page',
-   note:'Stop handback of server 29. Mira received a verified reply at 10:12:03 UTC. Page support immediately with the target, both client results and times. Leave the configuration alone.'}
+   note:'Stop handback and page support immediately. Server 29 · TCP 443 · UTC. Kite received a verified reply at 10:12:01 and prohibited client Mira received one at 10:12:03. Leave the configuration alone.'}
 ]
 ---
 <Frame title="Check a moved host" optional>
@@ -45,9 +45,9 @@ const tickets=[
       </article>
       <details>
         <summary>How to read the records</summary>
-        <p>Times are UTC on the same day. The crew verified client identities. Each policy row covers Mira and this exact target. Match the second to identify the attempt. No other changes occurred between the move and tests.</p>
+        <p>Times are UTC on the same day. The crew verified client identities. Each policy row covers Mira and this exact target. Match the full UTC time, including seconds, to identify the attempt. No other changes occurred between the move and tests.</p>
       </details>
-      {i===0 ? <p>Kite should get a reply. Mira must stay out. A timeout alone proves nothing. Match Mira’s attempt to a policy block (DENY) at the same second. If Mira gets a verified reply, stop and page support immediately.</p> : <>
+      {i===0 ? <p>Kite should get a reply. Mira must stay out. A timeout alone proves nothing. Match Mira’s attempt to a policy block (DENY) at the same hour, minute and second. If Mira gets a verified reply, stop and page support immediately.</p> : <>
         <h3>What’s your next action?</h3>
         <div class="choices">{Object.entries(choices).map(([id,title])=><button data-action={id}>{title}</button>)}</div>
         <div role="status"></div>
