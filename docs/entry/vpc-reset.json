@@ -1,0 +1,24 @@
+{
+  "expected": {
+    "owner":"class-a", "vpc":"vpc-71", "attachments":["link-31","link-42"],
+    "neighbor":"class-b-baseline-8", "leaves":["leaf-01","leaf-02"]
+  },
+  "before": {
+    "owner":"class-a", "vpc":"vpc-71", "attachments":["link-31","link-42"],
+    "ownershipConfirmed":true, "foreignReferences":0, "list":"ok"
+  },
+  "afterDetach": {
+    "owner":"class-a", "vpc":"vpc-71", "references":0, "list":"ok",
+    "leaves":{
+      "leaf-01":{"absent":true,"desired":43,"applied":43,"fresh":true},
+      "leaf-02":{"absent":true,"desired":56,"applied":56,"fresh":true}
+    }
+  },
+  "afterDelete": {
+    "list":"ok", "absent":true, "neighbor":"class-b-baseline-8",
+    "leaves":{
+      "leaf-01":{"absent":true,"desired":43,"applied":43,"fresh":true},
+      "leaf-02":{"absent":true,"desired":56,"applied":56,"fresh":true}
+    }
+  }
+}
