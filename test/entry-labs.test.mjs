@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {reviewPlan, inspectTicket} from '../scripts/entry-labs.mjs'
+import {reviewPlan, inspectTicket, retirementReady} from '../scripts/entry-labs.mjs'
 const load=name=>JSON.parse(readFileSync(new URL('../docs/entry/'+name+'.json',import.meta.url)))
 const plan=load('path')
 const example=load('handover')
@@ -50,4 +50,26 @@ test('an applied generation, a live link and an observation from another switch 
     assert.equal(inspectTicket(sample).decision,reason)
     assert.equal(inspectTicket(sample).credential,false)
   }
+})
+
+test('fixture times must exist and the rehearsal cannot accept live evidence',()=>{
+  const bad={...example,heartbeat:'2026-02-30T10:08:25Z',observedAt:'2026-03-02T10:09:00Z'}
+  assert.equal(inspectTicket(bad).decision,'refresh agent')
+  assert.equal(inspectTicket({...example,heartbeat:'2026-12-30T10:06:00Z'}).decision,'continue inspection')
+  assert.throws(()=>inspectTicket({...example,mode:'live'}))
+})
+test('retirement needs a second convergence check after the owned VPC disappears',()=>{
+  const retire=plan.modules.find(m=>m.id==='retire')
+  const leaf={desired:42,applied:42,vpcPresent:false}
+  const evidence={mode:'synthetic',affected:['a','b'],apiAbsent:true,otherTenantIntact:true,
+    detachedAndConverged:true,afterDelete:{a:leaf,b:leaf}}
+  assert.equal(retirementReady(evidence),true)
+  for(const afterDelete of [{a:leaf},{a:leaf,b:{...leaf,applied:41}},{a:leaf,b:{...leaf,vpcPresent:true}}]){
+    assert.equal(retirementReady({...evidence,afterDelete}),false)
+  }
+  for(const field of ['apiAbsent','otherTenantIntact','detachedAndConverged']){
+    assert.equal(retirementReady({...evidence,[field]:false}),false)
+  }
+  assert.equal(retirementReady({...evidence,affected:[]}),false)
+  assert.match(retire.proof,/after VPC deletion/)
 })

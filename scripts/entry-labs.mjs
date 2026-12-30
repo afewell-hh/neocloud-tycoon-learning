@@ -37,13 +37,30 @@ export function reviewPlan(plan){
 
 // This fixture compares projected values only. A real observer must independently
 // bind the learner, session, target, timestamps and raw evidence to the task.
+function utcSeconds(value){
+  const time=Date.parse(value)
+  return Number.isFinite(time) && new Date(time).toISOString().replace('.000Z','Z')===value ? time : NaN
+}
 export function inspectTicket(t){
   assert.equal(t.mode,'synthetic')
-  const age=Date.parse(t.observedAt)-Date.parse(t.heartbeat)
+  const age=utcSeconds(t.observedAt)-utcSeconds(t.heartbeat)
   let decision='continue inspection'
   if(!t.agent || !t.port || t.agent+'/'+t.port!==t.planned)decision='match endpoint'
   else if(!Number.isFinite(age)||age<0||age>180000)decision='refresh agent'
   else if(!Number.isSafeInteger(t.desired)||t.desired<1||t.desired!==t.applied)decision='check reconciliation'
   else if(t.oper!=='up')decision='check port'
   return {decision,port:t.planned,service:'untested',credential:false}
+}
+
+// Synthetic counterexample for authors only. The affected set must come from
+// the original exercise assignment, never a list filtered after deletion.
+export function retirementReady(sample){
+  assert.equal(sample.mode,'synthetic')
+  return sample.apiAbsent===true && sample.otherTenantIntact===true &&
+    sample.detachedAndConverged===true && sample.affected.length>0 &&
+    sample.affected.every(name=>{
+      const leaf=sample.afterDelete?.[name]
+      return leaf?.vpcPresent===false && Number.isSafeInteger(leaf.desired) &&
+        leaf.desired>0 && leaf.applied===leaf.desired
+    })
 }

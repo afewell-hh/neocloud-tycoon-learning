@@ -53,14 +53,14 @@
     {
       "id": "support-case", "title": "Explain a missing address to support", "sources": ["events-status", "pre-support-diagnostics", "troubleshooting-framework", "diagnosis-lab"],
       "mode": "read", "minutes": 20, "labMinutes": 15,
-      "work": "Investigate a prepared DHCP report from plan to attachment, generation, heartbeat, port, Events and logs. Compare a fresh host with the reported one.",
+      "work": "Investigate a prepared DHCP report from plan to attachment, generation, heartbeat, port, Events and logs. Compare a fresh host with the reported one. Collect a private diagnostic bundle in the assigned workspace and redact the support copy.",
       "proof": "Sanitized handoff with times, evidence limits, smallest next test and escalation owner. Keep diagnostic bundles private."
     },
     {
       "id": "retire", "title": "Return the temporary capacity", "sources": ["decommission-cleanup"],
       "mode": "change", "minutes": 14, "labMinutes": 11,
       "work": "Back up owned configuration. Check dependencies. Detach the leased hosts, confirm removal and convergence, then delete only the owned VPC.",
-      "proof": "Successful reads prove absence on all affected leaves and in the API. Verify the unrelated tenant baseline.",
+      "proof": "Successful reads prove absence in the API. Wait again after VPC deletion until every affected Agent spec drops this VPC and its applied generation matches current. Verify the unrelated tenant baseline.",
       "reset": "Return the lease only after postconditions pass. On timeout preserve evidence and quarantine the slice for support."
     },
     {
