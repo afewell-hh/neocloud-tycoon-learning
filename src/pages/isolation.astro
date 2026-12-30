@@ -3,12 +3,12 @@ import Frame from '../components/Frame.astro'
 const cases=[
   {
     at:'10:14', name:'Read both sides of the test', allowed:true, other:false, log:'10:14:03',
-    note:'The permitted connection works. Mira timed out, and the policy record matches its exact attempt below. That combination supports isolation for this test.',
+    note:'Kite reached the service. Mira timed out and the policy denied Mira’s 10:14:03 attempt to that same service. This supports isolation for the two tested paths only.',
     decision:'pass'
   },
   {
     at:'10:20', name:'After a host restart', allowed:false, other:false, log:'10:20:03',
-    note:'Mira’s denial is recorded, but Kite also timed out. The service may be unavailable. Hold the handover and repeat both checks once Kite can connect.',
+    note:'Mira’s denial is recorded, but Kite also timed out. The service may be unavailable. Hold the handover and ask support to repeat both checks once Kite can connect.',
     decision:'hold'
   },
   {
@@ -17,7 +17,7 @@ const cases=[
     decision:'pass'
   },
   {
-    at:'10:31', name:'A new tenant moves in', allowed:true, other:true, log:null,
+    at:'10:31', name:'After another host move', allowed:true, other:true, log:null,
     note:'Mira received the verified response from Kite’s server. Hold the handover and page support immediately with both results and times. Leave the configuration alone.',
     decision:'page'
   },
@@ -32,7 +32,7 @@ const choices={pass:'Pass this check',hold:'Hold and retest',page:'Escalate now'
 <Frame title="Verify tenant isolation" optional>
 <main>
   <div class="overline">Northstar &nbsp; / &nbsp; Hall 01 &nbsp; / &nbsp; Optional practice</div>
-  <h1>Can only Kite reach server 17?</h1>
+  <h1>Is server 17 isolated?</h1>
   <p>Kite Robotics is about to train a model. Their job needs access to server 17. Mira, another tenant, must stay out. You’re checking the frontend network before handover.</p>
   <small>Beginner · 4 min · Simulated results · No company or course credit</small>
   <noscript>Enable JavaScript to work through the four decisions.</noscript>
@@ -40,7 +40,7 @@ const choices={pass:'Pass this check',hold:'Hold and retest',page:'Escalate now'
     <section data-scene={i} data-decision={c.decision} hidden={i!==0}>
       <div class="line"><b>{i?'Call '+i+' of 4':'Worked example'}</b><span>{c.at} UTC</span></div>
       <h2 tabindex="-1">{c.name}</h2>
-      {i===0 && <p>Read the same test from two places. A reply from Kite’s server tells you the service is up. Silence from Mira alone tells you very little. A broken link could cause a timeout too.</p>}
+      {i===0 && <p>Check both clients against the same service. A verified reply means server 17 responded. A timeout means the client heard nothing. Even a broken link can cause that.</p>}
       <div class="panel">
         <div class="target"><span>Both test clients contact</span><strong>Server 17 · 10.42.0.17 · TCP 443</strong></div>
         {['Kite','Mira'].map((name,j)=>{
@@ -59,9 +59,9 @@ const choices={pass:'Pass this check',hold:'Hold and retest',page:'Escalate now'
         </div>
       </div>
       {i===0 ? <>
-        <p>Each time is the start of a test. A verified reply identifies server 17. For a timeout, match the policy’s DENY entry to the same time, source, destination and service (TCP port 443).</p>
+        <p>Look for a matching DENY, the network’s record of blocking a request. Read across the policy row. Match the test start time, Mira’s address, the server address and the service (TCP port 443).</p>
         <aside><strong>Pass this check</strong> · {c.note}</aside>
-        <p>Hold for fresh evidence if a check is missing or inconclusive. If Mira gets a verified reply, stop and escalate to support. Never change the tenant network on your own.</p>
+        <p>Hold for fresh evidence if a check is missing or inconclusive. If Mira gets a verified reply, stop and escalate to support. Leave network changes to support.</p>
       </> : <>
         <h3>What will you tell the team?</h3>
         <div class="picks">
@@ -70,6 +70,11 @@ const choices={pass:'Pass this check',hold:'Hold and retest',page:'Escalate now'
         <div role="status"></div>
         <aside hidden>{c.note}</aside>
       </>}
+      <details>
+        <summary>What did the test team verify?</summary>
+        <p>In this simulation the team confirmed the client identities and active tenant rule, then used the same test tool from both networks. Each row represents one attempt. Times share a synchronized UTC clock. The rule’s enforcement log is independent of the client results.</p>
+        <p>The check covers traffic <strong>toward server 17</strong>. The reverse direction, other tenant pairs and other services need their own checks.</p>
+      </details>
       <button class="next" data-next hidden={i!==0}>{i===0?'Take the first call':i===4?'Read your handoff':'Next call'} →</button>
     </section>
   ))}
@@ -146,7 +151,9 @@ button:disabled{opacity:.65;cursor:default}
 .next{background:#87ebc6;color:#061822;text-decoration:none;margin-top:12px}
 a.next{display:inline-block}
 button:enabled:hover,a:hover{border-color:white;text-decoration:underline}
-button:focus-visible,a:focus-visible{outline:3px solid #ffd598;outline-offset:3px}
+summary{cursor:pointer;color:#a0dcff;font-size:14px;padding:10px 0}
+details p{font-size:14px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffd598;outline-offset:3px}
 [role=status]:not(:empty){color:#ffda9b;font-weight:600;margin:12px 0}
 footer{padding:20px 0}
 @media(max-width:540px){

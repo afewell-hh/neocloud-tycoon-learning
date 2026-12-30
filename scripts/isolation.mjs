@@ -14,6 +14,9 @@ export async function isolationPractice(ctx, base) {
   await p.locator('h1').waitFor()
   assert.equal(p.url(),base+'isolation/')
   await fit()
+  await p.locator('main summary:visible').press('Enter')
+  assert.match(await p.innerText('main details:visible'),/toward server 17/)
+  await fit()
   await p.locator('[data-next]:visible').press('Enter')
   for(const [index,valid] of ['hold','pass','page','hold'].entries()){
     const active=p.locator('[data-scene]:visible')
