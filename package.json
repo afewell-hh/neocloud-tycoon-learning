@@ -1,0 +1,19 @@
+{
+  "name": "neocloud-tycoon-learning",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm test && npm run build && node scripts/check-output.mjs",
+    "browser": "node scripts/browser.mjs"
+  },
+  "dependencies": {
+    "astro": "7.5.5"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

@@ -1,0 +1,166 @@
+const $=id=>document.getElementById(id),key='nct.engineering.shift.v1',hour=3600000,period=730*hour,unit=5780,full=32*unit
+const fresh=()=>({step:0,view:0,started:null,jump:0,down:null,fix:null,last:0,day:0,extra:null,history:[],lastDrill:-1})
+let s=fresh(),local=true,visibleDrill=-1
+try{const stored=localStorage.getItem(key);if(stored)s=JSON.parse(stored)}catch{local=false}
+const usd=c=>(Math.round(c)/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
+function save(){if(local)try{localStorage.setItem(key,JSON.stringify(s))}catch{local=false}
+$('save').textContent=local?'Practice save · This browser only · Use one tab.':'Storage unavailable · Keep this tab open. Closing it clears this preview.'}
+function account(){
+ const t=s.started===null?0:Math.min(period,Math.max(s.last,Date.now()-s.started+s.jump))
+ const lost=s.down===null?0:Math.min(hour,Math.max(0,(s.fix??t)-s.down))
+ const short=s.down!==null&&s.fix===null&&lost<hour&&t<period
+ const earning=s.started!==null&&t<period
+ const rate=earning?full-(short?unit:0):0
+ const total=Math.round((t*full-lost*unit)/hour)
+ return {t,lost,short,earning,rate,total,end:t===period,covered:s.down!==null&&s.fix===null&&!short}
+}
+function time(ms){return Math.floor(ms/hour)+'h '+String(Math.floor(ms/60000)%60).padStart(2,'0')+'m '+String(Math.floor(ms/1000)%60).padStart(2,'0')+'s'}
+function checkpoint(){s.last=account().t;save()}
+function btn(label,fn,cls='go'){return '<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>'}
+function next(label){return btn(label,'advance('+s.step+')')}
+const row=(label,value)=>'<div class="row"><span>'+label+'</span><b>'+value+'</b></div>'
+const box=x=>'<div class="sheet">'+x+'</div>'
+const explain=text=>'<p>'+text+'</p>'
+function show(title,html){$('modal').innerHTML='<div class="row"><span class="eyebrow">Northstar &nbsp; / &nbsp; Operations</span>'+btn('Close','closeModal()','compact')+'</div><h2 id="dialogTitle">'+title+'</h2>'+html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function closeModal(){$('modal').close()}
+function math(){const a=account()
+show('Where the money goes',explain('Kite reserves all 256 GPUs. The offer assumes 85% billable hours at $8.50 net per GPU-hour. That is a pricing assumption, independent of measured GPU activity.')+
+box(row('256 × $8.50 at 100% billing','$2,176.00/h')+row('Agreed average × 85%','$1,849.60/h')+row('One server · 8 GPUs','$57.80/h')+row('730 hours at full delivery','$1,350,208.00'))+
+explain('Rent starts after the customer signs at the end of month 2. This preview follows month 3 only. Service is invoiced and settled once at close. Costs and profit are outside this view.')+
+box(row('At '+time(a.t)+' of service',usd(a.t*full/hour))+row('Service credit · '+time(a.lost),'−'+usd(a.lost*unit/hour))+row('Net rent so far',usd(a.total)))+
+'<p class="sub">Proposed incident rule only. Confirmed loss of one host credits Kite for that host until recovery. A relief team restores service within one hour. Rounded lines may differ by a cent.</p>'+btn('Back to my shift','closeModal()'))}
+function resetAsk(){show('Start the handover again?',explain('This clears the local shift, simulated rent and drill history in this preview.')+btn('Clear and restart','reset()'))}
+function reset(){closeModal();s=fresh();$('return').textContent='';save();render();window.scrollTo(0,0)}
+function draw(a){
+const accepted=s.started!==null,ready=s.step>=4,network=s.step>=3
+let svg='<svg viewBox="0 0 476 232" role="img" aria-label="32 servers grouped by number. '+(a.short?'Server 17 is unavailable.':accepted?'All serving Kite.':'Waiting for customer service.')+'">'
+const paint=accepted?'#7aebc6':ready?'#8fbcff':'#58788f'
+svg+='<rect x="145" y="1" width="186" height="28" rx="7" fill="#142f3e" stroke="'+paint+'"/><text x="238" y="20" text-anchor="middle" font-size="13" fill="#e9f4ff">'+(network?'Kite · tenant network':'Kite · awaiting network')+'</text>'
+for(let i=0;i<8;i++){
+ const x=5+i*59
+ svg+='<path d="M238 30 V40 H'+(x+25)+' V56" fill="none" stroke="'+paint+'" stroke-width="1.4" '+(accepted?'class="signal"':'')+'/>'
+ for(let j=0;j<4;j++){
+ const n=j*8+i+1,y=55+j*45,bad=a.short&&n===17,c=bad?'#ffc070':paint
+ svg+='<rect x="'+x+'" y="'+y+'" width="50" height="36" rx="5" fill="'+(bad?'#492e23':accepted?'#113936':'#142b3d')+'" stroke="'+c+'"/><text x="'+(x+7)+'" y="'+(y+18)+'" fill="#f0f7ff" font-size="13">'+String(n).padStart(2,'0')+'</text><text x="'+(x+34)+'" y="'+(y+17)+'" font-size="12" fill="'+c+'">'+(bad?'!':accepted?'✓':'•')+'</text>'
+ for(let g=0;g<8;g++)svg+='<rect x="'+(x+6+5*g)+'" y="'+(y+24)+'" width="3.5" height="6" rx=".8" fill="'+c+'"/>'
+ }}
+$('hall').innerHTML=svg+'</svg>'
+$('legend').innerHTML='<span>Each tile · 8 GPUs</span>'+(a.short?'<strong class="gold">Server 17 offline · 248 GPUs serving</strong>':accepted?'<strong class="mint">32 serving · 256 GPUs</strong>':ready?'32 attached · awaiting sign-off':'32 installed · 0 serving')
+}
+const tour=[
+['kubectl get switches','Find the frontend switch','Start with inventory. The handover identifies frontend-leaf-01 as the switch for server 17’s tenant access. Notice its full name because port numbers repeat.','Switch in inventory','frontend-leaf-01'],
+['kubectl get connection host-17-front -o yaml','Trace the planned link','The handover already names server 17’s frontend Connection. Open that record to see its endpoints. For a full list you could use kubectl get connections. Follow its first link. A plan alone cannot prove link health.','host-17-front','frontend-leaf-01 / E1/17'],
+['kubectl get agents -o wide','Check the switch agent','An agent applies the controller’s instructions on a switch. Compare its version with the approved handover and check its last heartbeat before relying on the readings.','Agent version / baseline','0.96.0 / 0.96.0'],
+['kubectl fabric inspect switch --name frontend-leaf-01 --ports','Read the physical port','Admin up means the port is enabled. Oper up means the link is currently up. Check E1/17 against the plan. Neither proves that Kite has a tenant network.','E1/17 · admin / oper','Up / Up'],
+['Grafana · Interfaces','Compare the dashboard','Grafana shows the trend behind the last reading. Match the switch, port and time range. A healthy link can still carry no tenant traffic before provisioning.','frontend-leaf-01 / E1/17','10:00–10:05']
+]
+function command(){const [cmd,title,tip,key,value]=tour[s.view]
+return '<h2>'+title+'</h2><div class="sub">Guided check '+(s.view+1)+' of 5 · Simulated handover at 10:05</div>'+explain(tip)+btn((s.view===4?'Open ':'Run ')+'<code>'+cmd.replace('--ports','<span style="white-space:nowrap">--ports</span>').replace('--name','<span style="white-space:nowrap">--name</span>')+'</code>','run()','')+'<div id="result"></div>'+(s.view?btn('← Previous check','back()','btnlink'):'')}
+function run(){const i=s.view,t=tour[i]
+$('result').innerHTML=box('<div class="eyebrow">Simulated summary · 10:05</div>'+row(t[3],t[4])+(i===2?row('Last heartbeat','10:04:54 · 6 s ago')+row('Desired / applied revision','42 / 42'):'')+(i===4?'<div class="plots">'+plot('Link state · up','#70e2bb',9)+plot('Traffic · 0 Gb/s','#9bc8ff',37)+'</div>':''))+(i===4?next('Accept the installation handover →'):btn('Next check →','forward()'))}
+function plot(label,color,y){return '<div class="sub">'+label+'<svg viewBox="0 0 150 44"><path d="M0 8H150M0 23H150M0 38H150" stroke="#344b5d"/><path d="M0 '+y+'H150" stroke-width="3" stroke="'+color+'"/></svg></div>'}
+function forward(){if(s.view<4)s.view++;save();render(true)}
+function back(){s.view--;save();render(true)}
+function hint(text){$('note').textContent=text}
+function choose(k){if(k==='wrong')hint('The intended service uses the frontend connection. The scale-out fabric carries GPU traffic between servers. Return to the approved host list.');else if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('Refreshing the graph gives you another observation. The customer still cannot reach the server. Check which connection the attachment selects.')}
+function task(a){
+let chapter=s.step<=1?0:s.step<=4?1:s.step<=6?2:s.step<=9?3:4
+let title='',body=''
+switch(s.step){
+case 0:title='The hall is ready. Why is rent still zero?'
+body=explain('Professional Services just installed your first 32 servers. You’re Northstar’s new fabric operator. Kite Robotics needs a private network before its first training job can start.')+
+box('<div class="eyebrow">Installation team &nbsp; / &nbsp; Handover</div><p>“We’ve checked the hardware. Start with server 17 on the frontend network. We’ve left tenant access to you.”</p>')+
+explain('Inspect the installation, connect Kite and get their sign-off. Then see what it takes to keep rent flowing.')+next('Start my first shift →')+
+'<p class="sub">About 5 minutes · Guided simulation · Basic Kubernetes familiarity helpful</p>';break
+case 1:body=command();break
+case 2:title='Give Kite a private network'
+body=explain('The handover checks passed. A virtual private cloud (VPC) gives Kite an isolated network. Start with the approved service order. Creating a VPC alone leaves the servers disconnected.')+
+box(row('Order K-32 · tenant','Kite Robotics')+row('VPC / subnet','kite / training')+row('Approved range','10.42.0.0/24')+row('Access','32 frontend connections'))+next('Create VPC from order →');break
+case 3:title='Connect the right side of each host'
+body=explain('The controller reports the kite VPC is ready. Each VPC attachment joins a server connection to a subnet. Use the approved frontend connections for tenant access. Keep GPU-to-GPU traffic separate.')+
+box(row('Target subnet','kite / training')+row('Example · server 17','host-17-front')+row('Order K-32','Servers 01–32'))+
+'<div class="stack">'+btn('Attach scale-out connections',"choose('wrong')",'')+btn('Attach 32 frontend connections','advance(3)','')+'</div>';break
+case 4:title='Can Kite use the service?'
+body=explain('The switch agents report the requested revision applied. Check what a tenant can actually do. Kite must reach its assigned hosts and stay isolated from other tenants.')+box(row('Attachments applied','32 of 32')+row('Access tests','Pending'))+next('Run the tenant checks →');break
+case 5:title='Hand the cluster to Kite'
+body=explain('The lab checked access from Kite and tried the same path from a separate test tenant. The commissioning team supplied the remaining acceptance evidence for this scenario.')+box(row('Kite → assigned hosts','32 reached')+row('Other tenant → Kite','32 blocked')+row('Access with either frontend switch offline','Both passed')+row('Specialist test · 256 GPUs','100% / 100% / 100%')+'<p class="sub">Commissioning work order WO-01, revision 2. After recovery from an uplink loss, each minute met the full training target. Separate simulated specialist report.</p>'+row('Customer signature','Pending'))+explain('Submit revision 2. Kite will sign at month 2 close and the first selling hour starts immediately in month 3.')+next('Send to Kite for sign-off →');break
+case 6:title='Your first paying customer'
+body=explain('Kite signed. All 256 GPUs are reserved. Watch rent accrue, even if you close the browser. Kite pays at the end of this 730-hour selling month.')+
+box('<div class="eyebrow">Kite Robotics &nbsp; / &nbsp; Operations</div><p>“First run is underway. We have a scheduled host move coming up. Can you cover the next shift?”</p>')+
+explain('Jump ahead one hour for your first service ticket. The change waits until you take the shift.')+next('Take the next shift · up to +1 hour →')+later(a);break
+case 7:title='Server 17 missed the move'
+body=explain('Kite lost access to one server after a move. The old connection is isolated. Ticket 17 authorizes one attachment change. Check the new link against the target. If records conflict, stop and contact support.')+
+box(row('Approved move','host-17-front → host-17-spare')+row('Current physical link','host-17-spare · Up')+row('Attachment still selects','host-17-front')+row('Tenant test at move','31 of 32 reached'))+
+'<div class="stack">'+btn('Request a cable replacement',"choose('wire')",'')+btn(a.covered?'Review the attachment fix':'Update the attachment to host-17-spare','advance(7)','')+btn('Just refresh the dashboard',"choose('refresh')",'')+'</div>';break
+case 8:title='Prove service is back'
+body=explain('The approved attachment now points to host-17-spare on kite / training. The controller applied the change. Recheck both access and isolation before closing the ticket.')+
+box(row('Target','host-17-spare')+row('Switch agents','Desired and applied match')+row('Tenant evidence','Recheck required'))+next('Retest access and isolation →');break
+case 9:title='Kite has all 32 again'
+body=box('<div class="eyebrow">Service update sent to Kite</div><p>We corrected server 17’s network attachment after its move. Tests reached all 32 hosts. The retired path and the separate tenant remain blocked. Please confirm your training job has resumed.</p>')+explain('The credit stops at recovery. Full rent resumes for the remaining service hours.')+
+box(row('Verified','32 reached · 32 isolated')+row('Time credited',time(a.lost))+row('Credit to Kite',usd(a.lost*unit/hour)))+
+explain('Keep the shift running, spin a practice drill, or advance to the first invoice. The jump includes all remaining hours at full service.')+next('Settle at month end →')+later(a);break
+case 10:title='First rent collected'
+body=explain('Kite paid the invoice for month 3. Your team can now decide whether to expand the fleet or invest in smoother operations.')+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+explain('That is rental income before operating costs. This practice month ends here. Try a new case without risking earnings.')+btn('Spin a practice drill','spin()');break
+}
+$('task').innerHTML='<div class="steps">'+[0,1,2,3,4].map(i=>'<i class="'+(chapter>i?'done':chapter===i?'now':'')+'"></i>').join('')+'</div><div class="eyebrow">0'+(chapter+1)+' &nbsp; / &nbsp; '+['Handover','Provision','First rent','Restore service','Settlement'][chapter]+'</div>'+(title?'<h2>'+title+'</h2>':'')+body
+}
+function later(a){
+ return '<div class="row">'+(a.t<period-25*hour?btn('Let the hall run for 24 hours','dayJump()','btnlink'):'')+(s.step===6?btn('Skip the move and settle','finishAsk()','btnlink'):'')+'</div>'
+}
+function dayJump(){if(![6,9].includes(s.step)||account().t>=period-25*hour)return;s.jump+=24*hour;checkpoint();render(true);$('return').textContent='24 selling hours added · $44,390.40 more rent. Optional requests never interrupt service.'}
+function finishAsk(){show('Leave the move to the team?',explain('Skip this incident and collect the remaining month at the full rate. You can restart the preview later to practice the move.')+btn('Skip and collect','settle()'))}
+function settle(){closeModal();s.jump=period;tick()}
+function advance(n){
+ if(n!==s.step)return
+ const a=account()
+ if(n===5){s.started=Date.now();s.last=0}
+ if(n===6){s.extra=null;notice();if(a.t>=period-hour){hint('The service window is closing. The move is deferred. Use the practice wheel or finish the month.');return} s.jump+=Math.min(hour,period-a.t-hour);s.down=account().t}
+ if(n===8)s.fix=Math.min(a.t,s.down+hour)
+ if(n===9){s.extra=null;s.jump+=period-a.t}
+ if(n===8)window.dispatchEvent(new Event('northstar:practice-complete'))
+ s.step++;$('return').textContent='';checkpoint();render(true)
+}
+const drills=[
+['A quiet switch','Kite asks about a graph at 14:00. The last switch heartbeat and the last graph point are from 13:30. A flat line after that could mean missing data. What should you do?', ['Declare a network outage','Request a current heartbeat and check tenant impact'],'A stale sample leaves the current state unknown. Check the switch agent and customer impact before deciding.',1],
+['The duplicate port','A field ticket lists E1/17 without a device name. That port exists on both frontend leaves. What should the field technician get first?', ['The switch name and expected peer from the map','Permission to move both cables'],'The switch and interface together identify the endpoint. Confirm the peer and a fresh observation before any physical action.',0],
+['A new team','Kite’s test team needs a temporary subnet. A request lists 02 and 03. The prepared attachment targets 02 and 04. Which action protects the tenant?', ['Apply it and test afterward','Correct the scope and verify both assigned hosts first'],'An attachment controls membership. Compare the targets against the approved request before any change.',1],
+['An ordinary handoff','A technician asks whether the inventory record is correct. The device, port and peer match the approved map and a current reading. There is no service complaint.', ['Confirm the inventory check and record the time','Escalate a presumed outage'],'This is enough for an inventory check. Workload performance would require separate evidence.',0]]
+function drawDrill(){const menu=drills.map((_,i)=>i).filter(i=>i!==s.lastDrill&&i!==s.extra);const unseen=menu.filter(i=>!s.history.includes(i)),pool=unseen.length?unseen:menu;return pool[Math.floor(Math.random()*pool.length)]}
+function spin(id=drawDrill()){visibleDrill=id;s.lastDrill=id;save();const d=drills[id];show('<span class="wheel spin">✦</span>'+d[0],'<span class="tag">Beginner · 1 min · Practice only</span>'+explain(d[1])+'<div id="answers" class="stack">'+d[2].map((x,i)=>btn(x,'answer('+i+')','')).join('')+'</div><p class="sub">Training copy · No effect on customer service. '+(account().earning?'The company clock continues. ':'')+'<span id="count">'+s.history.length+'</span> of '+drills.length+' distinct drills complete.</p>')}
+function answer(i){const d=drills[visibleDrill],ok=i===d[4]
+ if(ok){if(!s.history.includes(visibleDrill))s.history.push(visibleDrill);if(s.extra===visibleDrill)s.extra=null;save();notice();$('count').textContent=s.history.length}
+ $('answers').innerHTML='<b class="'+(ok?'mint':'gold')+'">'+(ok?'Good call.':'Try a different approach.')+'</b>'+d[3]+(ok?btn('Back to my shift','closeModal()')+btn('Spin again','spin()',''):btn('Try again','spin(visibleDrill)'))}
+function notice(){$('extra').innerHTML=s.extra===null?'':'<div class="row sheet"><span>Optional desk request · '+drills[s.extra][0]+'</span>'+btn('Review','spin(s.extra)','')+btn('Dismiss','dismiss()','btnlink')+'</div>'}
+function dismiss(){s.extra=null;save();notice()}
+function opportunity(a){
+ if(!a.earning||document.hidden)return
+ const day=Math.floor(a.t/(24*hour));if(day<=s.day)return
+ s.day=day
+ if(s.step!==7&&s.step!==8&&s.extra===null&&Math.random()<(s.step===6 ? .10 : .40))s.extra=drawDrill()
+ checkpoint();notice()
+}
+let previous=''
+function tick(){
+ const a=account()
+ if(s.step===6&&a.t>=period-hour&&$('task').querySelector('.go')?.textContent.includes('Take the next'))$('task').querySelector('.go').remove()
+ if(a.end&&s.step!==10){s.step=10;s.extra=null;checkpoint();render();return}
+ opportunity(a)
+ $('clock').textContent=s.started===null?'Month 2 · Installed':a.end?'Month 3 · Settled':'Month 3 · '+time(a.t)
+ $('rate').textContent=usd(a.rate);$('income').textContent=usd(a.total);$('cash').textContent=usd(a.end?a.total:0)
+ $('paid').textContent=a.end?'Invoice paid once':'At month close'
+ $('gap').textContent=a.end?'Preview ended':a.rate===full?'Full contract rate':usd(full-a.rate)+'/h below potential'
+ const newKey=[s.step,a.covered,a.end].join()
+ if(previous!==newKey){previous=newKey;draw(a)
+ $('state').textContent=a.end?'Paid':a.short?'Service credit':a.earning?'In service':s.step===5?'Awaiting Kite':s.step>=3?'Provisioning':'Installed'
+ $('why').textContent=a.end?'Month complete':a.short?'Server 17 unavailable':a.covered?'Relief crew restored access':a.earning?'Full service':s.step<3?'No tenant network':s.step===3?'No hosts attached':s.step===4?'Access unverified':'Awaiting signature'
+ $('reason').textContent=a.end?'One invoice settled. No future rent modeled.':a.short?'New training rule · Kite receives $57.80 per hour of confirmed downtime for server 17. The relief crew covers you after one hour, even while away.':a.covered?'Recovery was automatic after one hour. Finish the training replay to review the fix.':a.earning?'Rent accrues while away. No service penalty from practice drills.':'Installation alone earns no rent. Connect Kite, verify access and secure acceptance.'
+ $('actions').innerHTML=a.short?btn('Simulate 15 minutes of downtime','delay()','btnlink'):''
+ if(a.covered&&s.step<=8){task(a);$('note').textContent='The relief crew restored access. Finish this replay at no further cost.'}
+ }
+ $('elapsed').innerHTML=s.started===null?'':'<div class="bar"><i style="width:'+100*a.t/period+'%"></i></div><div class="sub">'+time(a.t)+' of 730 hours · Credit '+usd(a.lost*unit/hour)+'</div>'
+}
+function delay(){if(account().short){s.jump+=hour/4;checkpoint();tick()}}
+function render(focus=false){document.body.classList.toggle("opening",s.step===0);$('note').textContent='';task(account());tick();notice();if(focus){$('task').focus({preventScroll:true});if(innerWidth<=800&&[6,7,9,10].includes(s.step))document.querySelector('.cards').scrollIntoView();else if($('job').getBoundingClientRect().top<0) $('job').scrollIntoView({block:'start'})}}
+function resume(){const a=account(),last=s.last;if(a.t-last>5000)$('return').textContent='Since your last save · '+time(a.t-last)+' elapsed. Earnings include that time.';checkpoint();render()}
+addEventListener('pagehide',checkpoint);document.addEventListener('visibilitychange',()=>document.hidden?checkpoint():resume())
+resume();setInterval(tick,500)

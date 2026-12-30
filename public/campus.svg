@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none" stroke-linejoin="round">
+<title>One illuminated data hall and a blueprint for two more</title>
+<defs>
+  <pattern id="grid" width="68" height="34" patternUnits="userSpaceOnUse">
+    <path d="M0 17 34 0 68 17 34 34Z" stroke="#325468" stroke-width=".8"/>
+  </pattern>
+  <radialGradient id="fade"><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="edge"><ellipse cx="300" cy="225" rx="340" ry="218" fill="url(#fade)"/></mask>
+  <linearGradient id="roof" x2=".8" y2="1"><stop stop-color="#94bbc6"/><stop offset="1" stop-color="#597989"/></linearGradient>
+  <linearGradient id="side" x2="0" y2="1"><stop stop-color="#354f64"/><stop offset="1" stop-color="#1d3347"/></linearGradient>
+  <linearGradient id="lit" x2="0" y2="1"><stop stop-color="#adffe2"/><stop offset="1" stop-color="#37c6a1"/></linearGradient>
+  <g id="outline" stroke="currentColor">
+    <path d="M0 0l150 75 96-48-150-75Z M0 0v60l150 75 96-48V27 M150 75v60"/>
+    <path d="M0 11l150 75 96-48 M0 49l150 75 96-48 M30 26v38m30-23v38m30-23v38m30-23v38m54-35v38m24-50v38m24-50v38"/>
+  </g>
+  <g id="fan">
+    <path d="M0 0l22 11 22-11v9L22 20 0 9Z" fill="#213c4e" stroke="#0f2530"/>
+    <path d="M0 0l22-11 22 11-22 11Z" fill="#b3ced1" stroke="#345362"/>
+    <ellipse cx="22" rx="13" ry="6.2" fill="#233d4e" stroke="#e6f5ee"/>
+    <ellipse cx="22" rx="9" ry="4" stroke="#637f86" stroke-width="2"/>
+    <ellipse cx="22" rx="4" ry="2" fill="#162e42"/>
+  </g>
+  <g id="rack">
+    <path d="M0 0v34l20 10V10Z" fill="#0a1928" stroke="#476570"/>
+    <path d="M3 7l14 7M3 12l14 7M3 17l14 7M3 22l14 7M3 27l14 7" stroke="#446a79" stroke-width="2"/>
+    <path d="M4 7l3 1.5M4 12l3 1.5M4 22l3 1.5M4 27l3 1.5" stroke="#8bffcf" stroke-width="2"/>
+  </g>
+  <g id="column" stroke="#85a8b7" stroke-width="1.6">
+    <path d="M-14 2 0-80 14 2M-8-35 10-18-12 0 0 6 12 0-10-18 8-35-6-48 6-53M-22-48H22L0-56Z M-16-64H16L0-72Z"/>
+    <path d="M0-80v-4" stroke="#ffbf7f" stroke-width="4"/>
+  </g>
+  <g id="peg"><ellipse rx="9" ry="5" fill="#132938" stroke="#72eac3"/><circle r="3" fill="#97ffda"/></g>
+</defs>
+<rect width="600" height="420" fill="url(#grid)" mask="url(#edge)"/>
+<path d="M24 242 319 95 577 224 282 372Z" fill="#142838" stroke="#456778"/>
+<path d="M24 242v8l258 129 295-147v-8L282 372Z" fill="#0b1927" stroke="#345a6c"/>
+<path d="M55 242 319 110 546 224 282 356Z" stroke="#4a697a" stroke-width="2"/>
+<path d="m158 293 265-132m-232 13 223 115" stroke="#4c6a7b" stroke-width="9"/>
+<path d="m158 293 265-132m-232 13 223 115" stroke="#b7d4d3" stroke-dasharray="6 7"/>
+<g color="#6dacce" opacity=".86" stroke-dasharray="5 3">
+  <use href="#outline" transform="translate(224 91) scale(.86)"/>
+  <use href="#outline" transform="translate(358 194) scale(.72)"/>
+</g>
+<g stroke="#769daf" stroke-width="1.4">
+  <path d="M38 114Q93 156 152 59Q208 87 259 14M70 114Q125 156 184 59Q237 86 291 14M32 130Q88 172 146 75M76 130Q130 172 190 75"/>
+</g>
+<use href="#column" x="168" y="123"/><use href="#column" x="54" y="178"/>
+<path d="M54 182 21 198 115 245M240 301l55 28 89-44" stroke="#43cdad" stroke-width="2.5"/>
+<g transform="translate(100 181)">
+  <path d="M-10 62 149 145 266 86 116 11Z" fill="#0a1c2b"/>
+  <path d="M0 0v60l150 75V75Z" fill="url(#side)" stroke="#577884"/>
+  <path d="M150 75v60l96-48V27Z" fill="#102736" stroke="#577884"/>
+  <path d="M0 0l150 75 96-48-150-75Z" fill="url(#roof)" stroke="#d3efec"/>
+  <path d="M8 0l142 71 88-44-142-71Z" stroke="#d7eef1" opacity=".8"/>
+  <use href="#fan" x="40" y="-9"/><use href="#fan" x="79" y="10"/><use href="#fan" x="118" y="29"/>
+  <use href="#fan" x="74" y="-26"/><use href="#fan" x="113" y="-7"/><use href="#fan" x="152" y="12"/>
+  <use href="#rack" x="7" y="19"/><use href="#rack" x="31" y="31"/><use href="#rack" x="55" y="43"/>
+  <use href="#rack" x="79" y="55"/><use href="#rack" x="103" y="67"/><use href="#rack" x="127" y="79"/>
+  <path d="M0 7l150 75 96-48" stroke="#a1ffcf" stroke-width="3"/>
+  <path d="M160 88l76-38v7l-76 38Z" fill="url(#lit)"/>
+  <path d="M163 128V105l23-11v23m7-4V90l23-11v23" fill="#304e5d" stroke="#68909d"/>
+  <path d="M220 90l17-9" stroke="#ffc076" stroke-width="3"/>
+</g>
+<use href="#peg" x="21" y="198"/><use href="#peg" x="295" y="329"/><use href="#peg" x="384" y="285"/>
+<path d="M286 307v61h97" stroke="#92e9cb"/>
+<circle cx="286" cy="307" r="3" fill="#8aefc7"/>
+<text x="394" y="373" fill="#a2ffda" font-family="monospace" font-size="16" letter-spacing="2">HALL 01</text>
+</svg>

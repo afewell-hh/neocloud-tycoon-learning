@@ -1,0 +1,19 @@
+# Working with a content director
+
+Start with a short conversation. Write the answers back as a small brief and offer one visual prototype early. Stop asking for preferences when a choice is reversible and the task is clear.
+
+1. What happened on the job? What should this operator be able to do afterward, with what authority? What would make the correct decision change?
+2. What can the learner already do? Which skill should they recognize, perform under a runbook or defer to a specialist? Identify a normal request, a near miss and an inconclusive case. Sanitize before sharing.
+3. Which company, asset, customer promise and open question make this useful? Name a concrete artifact, a follow-up action and what changes in the story. Show what will remain unchanged. Include out-of-order entry with supplied practice state.
+4. Ask for a worked example and the evidence behind it. Label observations, estimates, illustrative outputs and game rules. Record version, units, environment, rights, uncertainty and retirement trigger. Avoid teaching product support from an assumed equivalence.
+5. Choose media by the misconception. A stable map for location, motion for a transition, a table for exact values, a command for an observation. Use the same server and naming between views. Introduce network purpose before rails or ports. Return to the whole with just the new layer highlighted. Offer a readable static alternative and a transcript for motion.
+6. Show the task, explain why, demonstrate one, guide another and change a detail for an unaided attempt. Give actionable recovery. The learner can finish without a lecture about the game. Avoid installing a cluster as an operator prerequisite.
+7. Present one short sample with the first observed misunderstanding and a narrower alternative. Request only decisions that require the director's field judgment. Record accepted and rejected changes and a falsifiable next test.
+
+## Build a new study
+
+Use src/catalog.json for the ordered path. Stable ID, positive edition and minutes, level, activity title, briefing, evidence mode, observable outcome, completion label and source note are required. Keep the ID on editorial revisions. A changed skill needs its own evidence and explicit compatibility decision.
+
+Use src/modules/ID.html for a trusted, reviewed body fragment. Add public/ID/module.css and public/ID/module.js. Keep media adjacent, relative links and short labels. The Astro Frame and Assignment components supply navigation, browser practice recognition and catalog cards. The generated route uses a trailing slash. Scripts execute in the game origin. Never import untrusted HTML, user scripts, mutable remote JS, lab credentials or personal data. Add browser coverage for wrong, correct and incomplete cases.
+
+Dispatch the northstar:practice-complete window event only after the named evidence. The Frame records an informational mark once. No money changes. Keep the same entry point whether reached from the path, a product listing or a direct link. Preview values stay in the rehearsal. Use the template with the Tycoon lead to request new game effects.

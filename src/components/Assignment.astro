@@ -1,0 +1,15 @@
+---
+const {entry,index}=Astro.props
+---
+<a href={'./'+entry.id+'/'}>
+<div class="line"><span>0{index+1} &nbsp; / &nbsp; {entry.level} · ~{entry.minutes} min</span><span hidden data-practice={entry.id}>{entry.completion} ✓</span></div>
+<h2>{entry.title} →</h2>
+<p>{entry.brief}</p><strong>{entry.outcome}</strong>
+</a>
+<style>
+a{display:flex;flex-direction:column;gap:16px;background:#122738;border:1px solid #305264;color:#f3faff;border-radius:16px;padding:clamp(18px,3vw,30px);text-decoration:none}
+a:hover,a:focus-visible{border-color:#82f7cd;background:#153044}
+.line{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:#8cf8d5;font-weight:650}
+h2,p{margin:0}h2{font-size:clamp(22px,3vw,29px);letter-spacing:-.7px;line-height:1.15}
+p{color:#bed0df}strong{font-size:14px;margin-top:auto;padding-top:15px;border-top:1px solid #365061}
+</style>

@@ -1,0 +1,15 @@
+---
+import {readFileSync} from 'node:fs'
+import Frame from '../components/Frame.astro'
+import catalog from '../catalog.json'
+export function getStaticPaths(){
+  return catalog.map((current,i)=>({params:{module:current.id}, props:{current,previous:catalog[i-1],next:catalog[i+1]}}))
+}
+const {current,previous,next}=Astro.props
+const markup=readFileSync('src/modules/'+current.id+'.html','utf8')
+---
+<Frame title={current.title} current={current} previous={previous} next={next}>
+  <noscript>Enable JavaScript for the interactive simulation and checks.</noscript>
+  <Fragment set:html={markup}/>
+  <script is:inline src={'./module.js?v='+current.edition}></script>
+</Frame>

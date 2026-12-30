@@ -1,0 +1,51 @@
+---
+const {title, current,previous,next}=Astro.props;
+const home=current?'../':'./';
+---
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title} · NeoCloud Tycoon</title>
+<meta name="robots" content="noindex"/>
+{current && <link rel="stylesheet" href={'./module.css?v='+current.edition}/>}
+<slot name="head"/>
+</head><body>
+<div class="nctbar" role="navigation" aria-label="Game navigation">
+<a href={home+'../'}>← Return to NeoCloud <em>Tycoon</em></a>
+{current && <a href={home}>Engineering path</a>}
+<span>Public preview · {current?.evidence || 'Practice'}</span>
+{current && <span data-practice={current.id} hidden>{current.completion} ✓</span>}
+<a href="https://github.com/afewell-hh/neocloud-tycoon/issues/1" target="_blank" rel="noreferrer">Feedback ↗</a>
+</div>
+<slot/>
+{current && <div class="nctbar" role="navigation" aria-label="Continue learning">
+<a href={previous?'../'+previous.id+'/':home}>← {previous?.title || 'Engineering path'}</a>
+<a href={next?'../'+next.id+'/':home}>{next?.title || 'View my practice'} →</a>
+</div>}
+<script>
+  const progressKey='nct.studio.practice.v1.'
+  function sync(){
+    for (const el of document.querySelectorAll<HTMLElement>('[data-practice]')) {
+      try {el.hidden=localStorage.getItem(progressKey+el.dataset.practice)!=='yes'} catch {}
+    }
+  }
+  window.addEventListener('northstar:practice-complete',()=>{
+    const badge=document.querySelector<HTMLElement>('.nctbar [data-practice]')
+    if (!badge) return
+    badge.hidden=false
+    try { localStorage.setItem(progressKey+badge.dataset.practice,'yes') } catch {}
+  })
+  window.addEventListener('pageshow',sync)
+  window.addEventListener('storage',sync)
+  sync()
+</script>
+</body></html>
+<style is:global>
+body .nctbar{display:flex;align-items:center;justify-content:center;gap:10px 24px;color:#bfcedb;background:#071520;padding:12px 16px;font:13px/1.5 system-ui;flex-wrap:wrap}
+.nctbar a,.nctbar a:visited{color:#f4fcff;font-weight:650;text-decoration:none}
+.nctbar a:hover{text-decoration:underline}
+.nctbar em,.nctbar [data-practice]{color:#7fedcb;font-style:normal}
+.nctbar a:focus-visible{outline:3px solid #ffd591;outline-offset:4px}
+.nctbar [hidden]{display:none}
+@media(max-width:560px){body .nctbar{gap:6px 14px;font-size:12px;padding:10px}}
+@media print{body .nctbar{display:none}}
+</style>
