@@ -17,6 +17,8 @@ export function isReusable({expected, before, afterDetach, afterDelete}) {
       if (leaf?.agentUid !== expected.agentUids[name] || leaf.fresh !== true ||
           leaf.absent !== (phase !== before) || !validGeneration(leaf.desired) ||
           leaf.applied !== leaf.desired || leaf.desired < previous) return false
+      // Removing the attachment changes this Agent's spec. Later cleanup may leave it alone.
+      if (phase === afterDetach && leaf.desired === previous) return false
       previous = leaf.desired
     }
     return true
