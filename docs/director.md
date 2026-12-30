@@ -10,6 +10,12 @@ Start with a short conversation. Write the answers back as a small brief and off
 6. Show the task, explain why, demonstrate one, guide another and change a detail for an unaided attempt. Give actionable recovery. The learner can finish without a lecture about the game. Avoid installing a cluster as an operator prerequisite.
 7. Present one short sample with the first observed misunderstanding and a narrower alternative. Request only decisions that require the director's field judgment. Record accepted and rejected changes and a falsifiable next test.
 
+## Does the other role have a decision?
+
+Start from one customer promise. Imagine the same event from the other desk. Would a choice there change the cost, timing or risk? If so, give the player a real alternative. If the result is routine, use a brief operating update or leave it out. A module can stand alone. Neither role waits for someone to play the other.
+
+For a shared event, reuse Tycoon’s incident reference, asset and timeline. Studio teaches the operator’s work and records the evidence they can defend. Tycoon applies the verified consequence once. Try the [Kite host move](entry/kite-incident.md). Would the CEO’s decision alone prove recovery? Could a learner replaying the assignment earn the same rent twice? Both answers should be no.
+
 ## Build a new study
 
 Use src/catalog.json for the ordered path. Stable ID, positive edition and minutes, level, activity title, briefing, evidence mode, observable outcome, completion label and source note are required. Keep the ID on editorial revisions. A changed skill needs its own evidence and explicit compatibility decision.
