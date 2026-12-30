@@ -1,0 +1,237 @@
+---
+import Frame from '../components/Frame.astro'
+const jobs=[
+  {server:'03',leaf:'01',port:'E1/7',gen:41,applied:41},
+  {server:'06',leaf:'02',port:'E1/11',gen:42,applied:41},
+  {server:'15',leaf:'03',port:'E1/5',gen:17,applied:17}
+]
+const connection=(j:typeof jobs[number])=>'server-'+j.server+'--unbundled--leaf-'+j.leaf
+const report=(j:typeof jobs[number])=>({
+  apiVersion:'agent.githedgehog.com/v1beta1',kind:'Agent',
+  metadata:{generation:j.gen,name:'leaf-'+j.leaf,namespace:'default'},
+  status:{lastAppliedGen:j.applied,lastHeartbeat:'2026-12-30T10:08:25Z',
+    state:{interfaces:{[j.port]:{admin:'up',oper:'up'}}},version:'v0.87.4'}
+})
+const agent=report(jobs[0])
+const outputs=[
+  'apiVersion: agent.githedgehog.com/v1beta1','kind: Agent','metadata:',
+  '  generation: 41','  name: leaf-01','  namespace: default','status:',
+  '  lastAppliedGen: 41','  lastHeartbeat: "2026-12-30T10:08:25Z"',
+  '  state:','    interfaces:','      E1/7:','        admin: up','        oper: up','  version: v0.87.4'
+]
+---
+<Frame title="Read a switch handover" optional>
+<main>
+  <div class="eyebrow">Northstar &nbsp; / &nbsp; Hall 01 &nbsp; / &nbsp; Frontend</div>
+  <h1>Did the switch apply the change?</h1>
+  <p>The crew says Kite’s links are up. Check the plan and switch reports before tenant tests.</p>
+  <div class="tag">Beginner · Simulated lab · Read-only excerpts · No credit</div>
+  <noscript>Enable JavaScript to trace the two endpoints and check the tickets.</noscript>
+  {jobs.map((j,index)=>(
+    <section hidden={index!==0} data-target={'leaf-'+j.leaf+'/'+j.port} data-ready={j.gen===j.applied?'yes':'no'}>
+      <div class="step"><span>{index===0?'01   /   CONNECTION':'0'+(index+2)+'   /   YOUR SHIFT'}</span><span>{index?'Ticket '+index+' of 2':'Worked example'}</span></div>
+      <h2 tabindex="-1">{index?'Inspect server '+j.server:'Trace server 03 to its switch'}</h2>
+      <p>{index?'Read the new Connection. Enter the complete switch endpoint to open its report.':'Both cable ends have a port. Select the switch end in the Connection YAML to see its JSONPath lookup.'}</p>
+      <div class="grid">
+        <article>
+          <div class="bar">Connection <small>YAML</small></div>
+          <code class="cmd">kubectl get connection {connection(j)} <span class="flag">-o yaml</span></code>
+          <pre class="yaml">{'apiVersion: wiring.githedgehog.com/v1beta1\nkind: Connection\nmetadata:\n  name: '+connection(j)+'\n  namespace: default\nspec:\n  unbundled:\n    link:\n      server:\n'}{index===0?<button data-field="server" aria-pressed="false">{'        port: server-03/enp2s1'}</button>:'        port: server-'+j.server+'/enp2s1'}{'\n      switch:\n'}{index===0?<button data-field="switch" aria-pressed="false">{'        port: leaf-01/E1/7'}</button>:'        port: leaf-'+j.leaf+'/'+j.port}</pre>
+        </article>
+        {index===0 ? <div class="side">
+          <h3>Wiring plan · Gitea revision H01-3</h3>
+          <div class="trace"><span>Server 03<br/><strong>enp2s1</strong></span><i></i><span>Leaf 01<br/><strong>E1/7</strong></span></div>
+          <p>This sample plan shows the intended cable. Compare it to the Connection on the controller. Under <code>link</code>, the two labels <code>server</code> and <code>switch</code> are at the same depth. Each owns the indented line below it.</p>
+          <output>Choose either port line to see which value the command returns.</output>
+          <button class="go" hidden data-next>Read the switch Agent →</button>
+        </div> : <div class="side">
+          <form>
+            <label for={'target'+index}>Switch name and port</label>
+            <input id={'target'+index} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="leaf-NN/E1/N" required maxlength="48"/>
+            <button class="go" type="submit">Inspect endpoint →</button>
+            <p role="status"></p>
+          </form>
+          <div data-report hidden>
+            <h3 tabindex="-1">{'leaf-'+j.leaf+' / '+j.port}</h3>
+            <code class="cmd">kubectl get agent leaf-{j.leaf} <span class="flag">-o yaml</span></code>
+            <pre>{'metadata:\n  name: leaf-'+j.leaf+'\n  generation: '+j.gen+'\nstatus:\n  lastAppliedGen: '+j.applied+'\n  lastHeartbeat: "2026-12-30T10:08:25Z"'}</pre>
+            <code class="cmd">kubectl fabric inspect switch <span class="flag">--name leaf-{j.leaf}</span> <span class="flag">--ports</span></code>
+            <p>At 10:09 UTC · {j.port} · Admin / Oper <strong>up / up</strong></p>
+            <h3>What would you tell the crew?</h3>
+            <div class="actions">
+              <button data-call="continue">Continue to tenant tests</button>
+              <button data-call="hold">Hold for the latest change</button>
+              <button data-call="clear">Clear Kite for training</button>
+            </div>
+            <div role="status"></div>
+            <aside tabindex="-1" hidden>{j.gen===j.applied?
+              'Server 15 · Generation 17 matches the applied change. Continue to the attachment and traffic checks. We still need to verify Kite can connect and the other tenant cannot.':
+              'Server 06 · The Agent reports 41 applied while 42 is requested. Keep this host on hold. Recheck now. In this exercise, ask support if the gap remains at 10:11 UTC. This deadline is separate from heartbeat freshness.'}</aside>
+            {index===1?<button class="go" hidden data-next>Inspect the next host →</button>:
+             <div hidden data-summary>
+               <h3>Handoff to the next operator</h3>
+               <p><strong>Server 06 · Hold.</strong> Leaf-02 applied 41 of 42. Recheck by 10:11 UTC.</p>
+               <p><strong>Server 15 · Test.</strong> Leaf-03 applied 17 of 17. Verify attachment, Kite access and tenant isolation before clearing training.</p>
+               <p>Practice the tenant checks in a separate scenario on server 17.</p>
+               <a class="go" href="../isolation/">Verify tenant isolation →</a>
+               <p><a href="../">Return to Engineering</a></p>
+             </div>}
+          </div>
+        </div>}
+      </div>
+    </section>
+  ))}
+  <section hidden id="agent">
+    <div class="step"><span>02   /   AGENT</span><span>Worked example</span></div>
+    <h2 tabindex="-1">Has leaf-01 caught up?</h2>
+    <p>The switch Agent reports what it applied. Compare the requested and applied generations. A generation is a revision number for the desired configuration.</p>
+    <div class="grid">
+      <article>
+        <div class="bar">Agent <div><button data-format="yaml" aria-pressed="true">YAML</button><button data-format="json" aria-pressed="false">JSON</button></div></div>
+        <code class="cmd">kubectl get agent leaf-01 <span class="flag">-o <span id="format">yaml</span></span></code>
+        <pre class="yaml">{outputs.map(line=><span class:list={{highlight:/generation|lastAppliedGen/.test(line)}}>{line+'\n'}</span>)}</pre>
+        <pre class="json" hidden>{JSON.stringify(agent,null,2)}</pre>
+      </article>
+      <div class="side">
+        <h3>Read the two numbers</h3>
+        <div class="pair"><span>Requested <b>41</b></span><span>Applied <b>41</b></span></div>
+        <p><code>metadata.generation</code> matches <code>status.lastAppliedGen</code>. At 10:09 UTC the heartbeat is 35 seconds old, inside this exercise’s three-minute window.</p>
+        <p>On E1/7, <code>admin: up</code> means enabled. <code>oper: up</code> means the Agent reports a live link. The fabric plugin shows the same observation as <strong>up/up</strong>.</p>
+        <details><summary>Check just the two numbers</summary>
+          <code class="cmd">{'kubectl get agent leaf-01 -o jsonpath=\'{.metadata.generation}{" / "}{.status.lastAppliedGen}\''}</code>
+          <pre>41 / 41</pre>
+        </details>
+        <p>If the numbers differ, hold and recheck. If they match, continue to tenant tests. Neither result alone proves Kite can train.</p>
+        <button class="go" data-next>Take two host tickets →</button>
+      </div>
+    </div>
+  </section>
+  <footer><a href="./">Restart</a><span>Fictional observations · Commands are never executed</span></footer>
+</main>
+</Frame>
+<script>
+  const tickets=[...document.querySelectorAll<HTMLElement>('main section[data-target]')]
+  const steps=[tickets[0],document.querySelector<HTMLElement>('#agent')!,...tickets.slice(1)]
+  function reveal(el:HTMLElement){
+    el.focus({preventScroll:true})
+    el.scrollIntoView({block:'nearest'})
+  }
+  steps.forEach((step,i)=>{
+    const next=step.querySelector<HTMLButtonElement>('[data-next]')
+    if(next)next.onclick=()=>{
+      step.hidden=true
+      steps[i+1].hidden=false
+      steps[i+1].querySelector('h2')!.focus({preventScroll:true})
+      steps[i+1].scrollIntoView()
+    }
+  })
+  const example=steps[0]
+  const fields=example.querySelectorAll<HTMLButtonElement>('[data-field]')
+  for(const btn of fields)btn.onclick=()=>{
+    for(const sibling of fields)sibling.setAttribute('aria-pressed',String(btn===sibling))
+    const isSwitch=btn.dataset.field==='switch'
+    const result=example.querySelector('output')!
+    const cmd=document.createElement('code')
+    cmd.className='cmd'
+    const path='.spec.unbundled.link.'+btn.dataset.field+'.port'
+    cmd.textContent="kubectl get connection server-03--unbundled--leaf-01 -o jsonpath='{"+path+"}'"
+    const tree=document.createElement('strong')
+    tree.textContent=path.slice(1).split('.').join(' → ')
+    result.replaceChildren(tree,cmd,isSwitch?'leaf-01/E1/7 · Matches the switch end of plan H01-3. This says where the cable should go.':'server-03/enp2s1 · This is the server interface. Now select the other end.')
+    example.querySelector<HTMLElement>('[data-next]')!.hidden=!isSwitch
+    result.scrollIntoView({block:'nearest'})
+    if(isSwitch)example.querySelector('[data-next]')!.scrollIntoView({block:'nearest'})
+  }
+  for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-format]'))btn.onclick=()=>{
+    const json=btn.dataset.format==='json'
+    for(const el of document.querySelectorAll('[data-format]'))el.setAttribute('aria-pressed',String(el===btn))
+    steps[1].querySelector<HTMLElement>('.yaml')!.hidden=json
+    steps[1].querySelector<HTMLElement>('.json')!.hidden=!json
+    document.querySelector('#format')!.textContent=json?'json':'yaml'
+  }
+  for(const job of tickets.slice(1)){
+    const form=job.querySelector('form')!
+    const report=job.querySelector<HTMLElement>('[data-report]')!
+    form.onsubmit=e=>{
+      e.preventDefault()
+      if(form.querySelector('input')!.value.trim()!==job.dataset.target){
+        form.querySelector('p')!.textContent='Use the entire port value directly under switch, including the leaf name.'
+        return
+      }
+      form.hidden=true
+      report.hidden=false
+      reveal(report.querySelector('h3')!)
+      if(report.getBoundingClientRect().bottom>innerHeight)report.scrollIntoView({block:'start'})
+    }
+    const buttons=report.querySelectorAll<HTMLButtonElement>('[data-call]')
+    for(const button of buttons)button.onclick=()=>{
+      const correct=job.dataset.ready==='yes'?'continue':'hold'
+      const hint=report.querySelector<HTMLElement>('[role=status]')!
+      if(button.dataset.call!==correct){
+        hint.textContent=button.dataset.call==='clear'?'The port report contains no tenant traffic test. Try another action.':'Compare generation to lastAppliedGen before deciding. Does the Agent confirm the latest revision?'
+        hint.scrollIntoView({block:'nearest'})
+        return
+      }
+      hint.textContent=''
+      button.setAttribute('aria-pressed','true')
+      button.textContent='✓ '+button.textContent
+      for(const option of buttons)option.disabled=true
+      const note=report.querySelector('aside')!
+      note.hidden=false
+      const next=report.querySelector<HTMLElement>('[data-next],[data-summary]')!
+      next.hidden=false
+      reveal(note)
+      if(next.hasAttribute('data-next'))next.scrollIntoView({block:'nearest'})
+      else note.scrollIntoView({block:'start'})
+    }
+  }
+</script>
+<style>
+:global(body){margin:0;background:#091620;color:#f1f7ff;font:16px/1.5 system-ui}
+main{max-width:1000px;margin:auto;padding:clamp(14px,2vw,24px)}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:10px 0}
+h1{font-size:clamp(30px,4vw,43px);line-height:1.12;letter-spacing:-1px}
+h2{font-size:clamp(23px,3vw,29px)}
+p{color:#c5d6e6;max-width:78ch}
+.eyebrow,.step,.tag{color:#8ceacd;font-size:13px;font-weight:650}
+.eyebrow,.step span:first-child{text-transform:uppercase;letter-spacing:1.2px}
+section{margin-top:14px;border-top:1px solid #385465;padding-top:16px}
+.bar,.step,.trace,.pair,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(15px,3vw,30px);align-items:start;margin-top:18px}
+.grid>*{min-width:0}
+article{border:1px solid #355367;background:#06121b;border-radius:14px;overflow:hidden}
+.bar{background:#173449;padding:10px 16px;font-weight:650}
+.bar button{font-size:13px;padding:7px 11px}
+.bar small{font:600 13px system-ui;color:#a1e9ff}
+pre,code{font:14px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#bcdeff}
+pre{margin:0;padding:14px}
+main :global(.cmd){display:block;padding:12px;background:#122c3b;color:#9be9d5;margin:0;overflow-wrap:anywhere}
+.yaml button{display:inline-block;border:1px solid #446e87;width:100%;font:inherit;padding:8px 0;white-space:pre-wrap;text-align:left;color:#fff;overflow-wrap:anywhere}
+.highlight{color:#ffd89c;font-weight:700}
+.trace,.pair{border:1px solid #355367;padding:14px;background:#0e2330;border-radius:12px;color:#c2d5e6;font-size:14px}
+.trace strong{font:600 16px ui-monospace,monospace;color:#88deff}
+.trace i{height:2px;background:#88deff;flex:1}
+.pair b{margin-left:8px;color:#ffd89c;font-size:21px}
+button,input,.go{font:600 16px/1.35 system-ui;padding:12px 15px;border:1px solid #527997;color:white;background:#19384c;border-radius:9px;cursor:pointer}
+button[aria-pressed=true],.yaml button[aria-pressed=true],.go{background:#87ebc6;color:#081920}
+.go{display:inline-block;text-decoration:none;margin-top:16px}
+input{display:block;font:16px ui-monospace,monospace;box-sizing:border-box;width:100%;margin-top:8px;background:#06121b;cursor:text}
+button:disabled{cursor:default}button:disabled:not([aria-pressed=true]){opacity:.7}
+button:enabled:hover{border-color:#fff}
+.actions{display:grid;gap:8px}
+output,aside{display:block;border-left:3px solid #87ebc6;padding:12px 14px;background:#133338;border-radius:5px;margin-top:16px}
+output :global(.cmd){padding:10px 0;background:transparent}
+main :global(.cmd){text-wrap:pretty;word-break:keep-all}.flag{white-space:nowrap}aside{scroll-margin-top:18px}
+@media(min-width:741px) and (max-height:830px){
+  main{padding-top:12px}h1{font-size:32px}h2{font-size:24px}
+  h1,h2,p{margin:5px 0}section,.grid{margin-top:10px}section{padding-top:10px}
+  pre{padding:10px;font-size:13px}.bar{padding:8px 12px}
+}
+[role=status]:not(:empty){margin:12px 0;color:#ffde9f}
+summary,a{cursor:pointer;color:#a0dcff}
+summary{padding:9px 0}
+footer{margin-top:30px;color:#b9cddb;font-size:14px}
+:focus-visible{outline:3px solid #ffcf87;outline-offset:2px}
+@media(max-width:740px){.grid{grid-template-columns:minmax(0,1fr)}pre,code{font-size:13px}pre{padding:10px}.side h3{margin-top:0}.step{font-size:12px}}
+</style>
