@@ -36,11 +36,25 @@ test('baseline follows the two assigned Agents through every checkpoint',()=>{
   const receipt=example()
   assert.deepEqual(receipt.expected.generations,{'leaf-01':42,'leaf-02':55})
   Object.assign(receipt.before.leaves['leaf-01'],{desired:43,applied:43})
+  Object.assign(receipt.afterDetach.leaves['leaf-01'],{desired:44,applied:44})
   Object.assign(receipt.afterDelete.leaves['leaf-01'],{desired:44,applied:44})
   assert.equal(isReusable(receipt),true)
 })
 
+for(const name of ['leaf-01','leaf-02']){
+  test('hold when '+name+' loses an attachment at the same generation',()=>{
+    const receipt=example()
+    const before=receipt.before.leaves[name]
+    const detached=receipt.afterDetach.leaves[name]
+    Object.assign(detached,{desired:before.desired,applied:before.applied})
+    assert.equal(isReusable(receipt),false)
+  })
+}
+
 for(const [name,change] of Object.entries({
+  'detach matches a pre-removal read newer than the baseline':x=>{
+    Object.assign(x.before.leaves['leaf-01'],{desired:43,applied:43})
+  },
   'rollback before both reset samples':x=>{
     for(const stage of [x.afterDetach,x.afterDelete]) Object.assign(stage.leaves['leaf-02'],{desired:1,applied:1})
   },
