@@ -8,7 +8,7 @@ try{
   const p=await ctx.newPage(), errors=[]
   p.setDefaultTimeout(8000)
   p.on('pageerror',e=>errors.push(e.message))
-  const click=name=>p.getByRole('button',{name}).first().click()
+  const click=name=>p.getByRole('button',{name}).filter({visible:true}).first().click()
   const go=()=>p.locator('#job .go').first().click()
   const fit=async()=>{assert.deepEqual(errors,[]);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url())}
   await p.goto(base);await fit()
@@ -24,6 +24,7 @@ try{
   await p.fill('#sw','scaleout-plane-b-leaf-03')
   await click('Check my answer')
   await p.locator('#complete a[href="../shift/"]').click()
+  await p.locator('#task h2').waitFor()
   await p.clock.setFixedTime(new Date('2026-12-28T00:00:00Z'))
   await click('Start my first shift')
   for(let i=0;i<5;i++){await click(i===4?'Open Grafana':'Run kubectl');await fit();await go()}
