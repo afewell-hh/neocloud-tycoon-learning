@@ -22,6 +22,10 @@ export async function inspect(ctx,base){
   assert.match(await stage.locator('output').innerText(),/server.port/)
   assert.equal(await stage.locator('[data-next]').isVisible(),false)
   await press('[data-field="switch"]')
+  assert(await stage.locator('[data-field="switch"]').evaluate(el=>{
+    const css=getComputedStyle(el)
+    return css.color==='rgb(8, 25, 32)' && css.backgroundColor==='rgb(135, 235, 198)'
+  }))
   assert.match(await stage.locator('output').innerText(),/spec.unbundled.link.switch.port/)
   await fit()
   await press('[data-next]')
@@ -33,7 +37,7 @@ export async function inspect(ctx,base){
   await fit()
   await press('[data-format="yaml"]')
   await press('[data-next]')
-  for(const [target,action] of [['leaf-02/E1/9','hold'],['leaf-03/E1/4','continue']]){
+  for(const [target,action] of [['leaf-02/E1/11','hold'],['leaf-03/E1/5','continue']]){
     const view=await yaml()
     assert.equal(view.spec.unbundled.link.switch.port,target)
     await stage.locator('input').fill(view.spec.unbundled.link.server.port)
@@ -48,9 +52,13 @@ export async function inspect(ctx,base){
     }
     await press('[data-call="'+action+'"]')
     await stage.locator('aside').waitFor()
+    assert.equal(await stage.locator('[data-call][aria-pressed=true]').count(),1)
     await fit()
     if(action==='hold')await press('[data-next]')
   }
+  const summary=stage.locator('[data-summary]')
+  assert.match(await summary.innerText(),/Server 06.*Hold[\s\S]*Server 15.*Test/)
+  assert.equal(await summary.locator('a.go').getAttribute('href'),'../isolation/')
   await p.reload()
   await p.locator('[data-field="server"]').waitFor()
   assert.equal(await saved(),before)
