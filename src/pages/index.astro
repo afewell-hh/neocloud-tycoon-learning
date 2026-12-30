@@ -7,11 +7,19 @@ import catalog from '../catalog.json'
 <main>
 <section><div><small>Northstar Compute &nbsp; / &nbsp; Hall 01</small>
 <h1>32 servers.<br/><em>One waiting customer.</em></h1>
-<p>Kite Robotics needs 256 GPUs for training. Join the team taking over Northstar’s first AI factory. Follow one cable, then turn the installed hall into a paying service.</p></div>
+<p>Kite Robotics needs 256 GPUs for training. Check the installation team’s handover, then connect Kite and keep its training job running.</p></div>
 <img src="./campus.svg" alt="Northstar’s first data hall and future expansion sites"/></section>
-<h2>Start with the handover or jump straight to a shift</h2>
+<h2 id="path-title">Your first assignment · Check the handover</h2>
+<p hidden id="prior-shift">Your earlier shift practice is saved. Finish the handover to count it here without repeating the shift.</p>
 <div class="path">{catalog.map((entry,index)=><Assignment entry={entry} index={index}/>)}</div>
-<p class="fine">Basic cloud networking helps. Each assignment supplies its own starting state. Practice marks and the shift save stay in this browser when storage is available. Practice never alters the founder campaign, awards money there or issues credentials.</p>
+<div id="next-case" hidden>
+<p>The cable plan and the service checks tell different stories. A link warning just came in. Can Kite start training?</p>
+<a href="../duty-desk/">Take the duty desk · 4 min practice →</a>
+</div>
+<p class="fine">This practice path uses simulated equipment and rent. Progress stays in this browser when storage is available. Your company earns no cash, capacity or ranking here.</p>
+<details class="practice"><summary>Need a specific assignment? Practice separately</summary>
+<p>Start with a supplied example or revisit an earlier task. We’ll remember a completed exercise here when its turn comes. You still need the earlier steps.</p>
+{catalog.map(e=><a href={'./'+e.id+'/'}>{e.title} · ~{e.minutes} min →</a>)}</details>
 <details><summary>How these examples work</summary>
 {catalog.map(e=><p><b>{e.title} · </b>{e.source}</p>)}<p>Hedgehog supports this educational work. Use fictional examples only in public feedback.</p></details>
 </main></Frame>
@@ -21,6 +29,13 @@ main{max-width:1100px;margin:auto;padding:clamp(18px,4vw,50px)}
 section{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:center}
 small,em,summary{font-style:normal;color:#87ebc6}small{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
 h1{font-size:clamp(32px,5vw,56px);line-height:1.06;letter-spacing:-1.6px;margin:14px 0}h2{font-size:18px;margin-top:24px}
-p{color:#c2d4df}img{width:100%;max-height:280px}.path{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fine,details{font-size:14px}summary{cursor:pointer}
-@media(max-width:700px){section,.path{grid-template-columns:1fr}section{gap:0}img{max-height:150px}h2{line-height:1.3}}
+p{color:#c2d4df}img{width:100%;max-height:280px}.path{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fine,details{font-size:14px}summary{cursor:pointer;padding-block:10px}
+.practice a{display:block;padding:10px 0;color:#92ceff}
+#next-case p{margin-bottom:16px}
+:global(.path a),#next-case a{background:#87ebc6;color:#061822;font-weight:700;text-decoration:none;align-self:flex-start;padding:11px 16px;border-radius:8px;font-size:16px}
+#next-case a{display:inline-block}
+:global(.path a:hover),#next-case a:hover{background:#b2f8e1}
+:global(.path a:focus-visible),a:focus-visible,summary:focus-visible{outline:3px solid #ffd591;outline-offset:4px}
+@media(min-width:701px){.path{align-items:start}}
+@media(max-width:700px){section,.path{grid-template-columns:1fr}section{gap:0}img{max-height:110px}h2{line-height:1.3}}
 </style>
