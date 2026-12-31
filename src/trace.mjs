@@ -1,4 +1,4 @@
-const connection='server-17--unbundled--leaf-03'
+export const connection='server-17--unbundled--leaf-03'
 const switchName='leaf-03'
 const socket='E1/12'
 export const endpoint=switchName+'/'+socket
@@ -85,7 +85,7 @@ metadata:
 spec:
   connection: ${connection}
   subnet: kite-practice/workers`,
-    read:'Under spec, subnet names the network segment for Kite’s workers. The connection value names the wiring record. Keep the double hyphens.'
+    read:'Under spec, subnet names the network segment for Kite’s workers. The highlighted value is one connection name. Keep both pairs of hyphens when you copy it.'
   },
   {
     title:'Follow the planned cable',

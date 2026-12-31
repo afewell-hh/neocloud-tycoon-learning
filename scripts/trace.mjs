@@ -36,9 +36,22 @@ export async function trace(ctx,base,width){
       assert.equal(await field.inputValue(),command)
       await field.press('Enter')
       const record=page.locator('article:focus')
+      if(i<2){
+        const name=record.locator('pre .connection-name')
+        assert.equal(await name.count(),1)
+        assert.equal(await name.textContent(),'server-17--unbundled--leaf-03')
+        assert.ok(await name.evaluate(el=>el.clientHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight))))
+        assert.match(await record.locator('pre').textContent(),/(connection|name): server-17--unbundled--leaf-03\n/)
+      }
       assert.match(await record.innerText(),[/kite-practice\/workers/,/leaf-03\/E1\/12/,index===1?/12:06:30Z/:/12:09:30Z/][i])
       await fit()
     }
+    const plan=page.locator('#report details')
+    assert.equal(await plan.count(),1)
+    await plan.locator('summary').press('Enter')
+    assert.equal(await plan.locator('pre').innerText(),await page.locator('article pre').nth(1).innerText())
+    await fit()
+    await plan.locator('summary').press('Enter')
     const port=page.locator('#report input')
     const choose=id=>page.locator('[data-call='+id+']').press('Enter')
     await port.fill('server-17/enp2s1')

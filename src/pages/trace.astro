@@ -12,7 +12,7 @@ import {records,endpoint} from '../trace.mjs'
     <p>Kite Robotics uses a worker to send camera images to a private AI service. Kite approved moving that job so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
   </details>
   <div class="strip"><span>12:00 UTC · Worker change</span><strong>server-04 → server-17</strong></div>
-  <p>Trace the active worker, <strong>server-17</strong>. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
+  <p>Trace <strong>server-17</strong> on the frontend network. It carries the worker’s camera images to Kite’s service. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
   <h2>How to read a record</h2>
   <p>In a terminal, you type a command to ask for information. Here <code>kubectl get</code> asks the Kubernetes API on the Hedgehog controller for one record. Give its type and name. End with <code>-o yaml</code> for YAML, a text format where indented lines belong to the label above.</p>
   <code class="pattern">kubectl get TYPE NAME -o yaml</code>
@@ -47,6 +47,10 @@ import {records,endpoint} from '../trace.mjs'
     <p>In this exercise the Agent checked the ports when it last reported in (<code>lastHeartbeat</code>). Read the time between T and Z. Opening a record now doesn’t refresh it.</p>
     <p>The technician accepts observations up to <strong>three minutes old</strong>, including exactly three minutes. At 12:10:00 the oldest usable time is 12:07:00. A link seen at 12:06 could have dropped since then. If the reading is too old, keep the plan and request a fresh observation even if it said down.</p>
     <h2>What can you report at 12:10:00?</h2>
+    <details>
+      <summary>Reopen the Connection YAML</summary>
+      <pre></pre>
+    </details>
     <label>Planned switch and port <span>(name/E1/number)</span>
       <input spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"/>
     </label>
@@ -90,12 +94,12 @@ import {records,endpoint} from '../trace.mjs'
 </main>
 </Frame>
 <script>
-  import {records,endpoint,assess,samples,accepts,correction,agentYaml} from '../trace.mjs'
+  import {records,connection,endpoint,assess,samples,accepts,correction,agentYaml} from '../trace.mjs'
   const params=new URLSearchParams(location.search)
   const index=['1','2','3'].indexOf(params.get('case')||'1')
   const sample=samples[index]||samples[0]
   const result=assess(sample)
-  if(params.get('from')==='former')document.querySelector('details')!.open=false
+  if(params.get('from')==='former')document.querySelector<HTMLDetailsElement>('#brief')!.open=false
   const steps=document.querySelectorAll<HTMLElement>('[data-step]')
   const report=document.querySelector<HTMLElement>('#report')!
   function reveal(node:HTMLElement){
@@ -130,7 +134,17 @@ import {records,endpoint} from '../trace.mjs'
       form.hidden=true
       const output=step.querySelector('article')!
       output.querySelector('code')!.textContent='$ '+command
-      output.querySelector('pre')!.textContent=i===2?agentYaml(sample):yaml
+      const excerpt=output.querySelector('pre')!
+      if(i===2)excerpt.textContent=agentYaml(sample)
+      else{
+        // Keep the identifier together visually without changing the YAML text.
+        const [prefix,suffix]=yaml.split(connection)
+        const name=document.createElement('span')
+        name.className='connection-name'
+        name.textContent=connection
+        excerpt.replaceChildren(prefix,name,suffix)
+        if(i===1)report.querySelector('details pre')!.replaceChildren(...Array.from(excerpt.childNodes,node=>node.cloneNode(true)))
+      }
       ;(steps[i+1]||report).hidden=false
       reveal(output)
     }
@@ -186,6 +200,7 @@ summary,button{cursor:pointer}
 .strip{justify-content:space-between;background:#113438;border-left:4px solid #90ecd7;padding:12px;margin:14px 0}
 section{margin:18px 0;padding:clamp(12px,3vw,20px);background:#102433;border:1px solid #345267;border-radius:14px}
 article,aside,#next{scroll-margin:12px}
+#report details{margin:12px 0}#report summary{padding-block:10px}
 .lesson,#next,aside{margin-top:16px}
 .lesson,#finding{padding:12px;border-left:3px solid #90ecd7;background:#14343d}
 .lesson{margin-bottom:14px}
@@ -200,6 +215,7 @@ code,pre,input,textarea{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywh
 code{color:#98efd9}
 .pattern,article code{display:block;border-left:3px solid #51c6aa;padding:6px 12px;background:#14343d}
 pre{margin:0;white-space:pre-wrap;background:#06111b;padding:12px;color:#e5f4ff}
+pre :global(.connection-name){display:inline-block;max-width:100%;background:#16463f;color:#aeffe7;user-select:all;-webkit-user-select:all;vertical-align:top}
 textarea,input{display:block;box-sizing:border-box;width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #7094aa;background:#07121d;color:white;margin:8px 0}
 button{border:1px solid #58778e;border-radius:8px;font:inherit;font-weight:650;padding:10px 14px;min-height:46px;cursor:pointer;background:#8ae9cf;color:#082030}
 .options{display:grid;gap:8px}
