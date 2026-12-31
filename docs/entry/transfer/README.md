@@ -27,3 +27,9 @@ Two synthetic readers finished Lark at e150cc4 and recovered from deliberate err
 - **Laptop, 1366 × 850.** The request question appeared around y=548 but its readings were below the screen at y=982 and y=1051. Move the original readings immediately above the question. Check that the policy record and question fit together on the first laptop screen.
 
 Both regression checks failed before revision. The worker assignment stays constant across each tenant’s files. Use the alternate tenant for a fresh review.
+
+## Second review · synthetic readers only
+
+Both readers answered all three Oriole files correctly on the first try at a9486db. The request IDs were easy to find. During a separate retry on the phone, the submit button stayed at y=528. The reader interpreted “Try again” as feedback on the edited answers. Relabel the hint “Last check” on edit and keep it in place until submission.
+
+An evidence reviewer also caught a claim of delivery in the wrong-server hint. A83 records a worker timeout. The plan identifies the intended destination, but arrival remains unknown. Check this wording on A83 and verify the hint and button positions during corrections.

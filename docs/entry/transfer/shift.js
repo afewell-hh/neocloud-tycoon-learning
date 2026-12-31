@@ -110,13 +110,16 @@ function exercise(index) {
   const form = main.querySelector('form')
   const feedback = document.querySelector('#feedback')
   const next = document.querySelector('#next')
+  form.onchange = () => {
+    if (!feedback.hidden && next.hidden) feedback.querySelector('strong').textContent = 'Last check'
+  }
   form.onsubmit = event => {
     event.preventDefault()
     const data = new FormData(form)
     const same = file.request === file.event
     let hint
     if (data.get('host') !== worker) {
-      hint = 'Trace the /workers subnet back to its connection. The service host receives the request.'
+      hint = 'Trace the /workers subnet back to its connection. The service host is the intended destination.'
     } else if (data.get('match') !== (same ? 'same' : 'different')) {
       hint = `Compare the outside ID (${file.request}) with the policy ID (${file.event}). Matching times alone cannot identify an attempt.`
     } else if (data.get('call') !== answer(file)) {
