@@ -75,6 +75,7 @@ const actions=[
            key==='escalate'?<p>“Hold the handback. Server-04 reached server-03 at {row.time} UTC after the move. Send the {row.request} reply to support for investigation. Include any matching network record.”</p>:
            <p>“Hold the handback. {stale?'Server-04’s reply at 11:58 predates the move.':'The denial covers '+row.event+'. We can’t explain the timeout on '+row.request+'.'} Request a fresh test from server-04 with its network record.”</p>}
           {last?<a href={i===3?'?case=2':'./'}>Try another set of records →</a>:<button data-next>Next independent case →</button>}
+          {last&&<p><a href="../trace/?from=former">Next shift · Trace the active worker’s switch port →</a></p>}
         </aside>
       </>}
     </section>
