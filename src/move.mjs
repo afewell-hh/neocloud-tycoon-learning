@@ -1,0 +1,25 @@
+import {assess} from './service.mjs'
+
+// One shift, UTC. All worker observations use enp2s1. Only the selected
+// request changes when the crew returns. Both guest attempts time out.
+function client(host,address,time){
+  return {host,address,time,leaseHost:host,lease:address,sourceHost:host,source:address,reply:'Kite ready'}
+}
+function attempt(time,request,event=request){
+  return {time,request,event,outside:'timeout',decision:'deny'}
+}
+export const before={worker:client('04','10.10.20.11','11:58'),guest:attempt('11:59','Q210')}
+const spare=client('17','10.10.20.42','12:02')
+const retained=attempt('12:03','Q218')
+const copied={...spare,time:before.worker.time,sourceHost:before.worker.host,source:before.worker.address}
+export const shifts=[
+  [{worker:copied,guest:retained},{worker:{...spare,time:'12:06'},guest:retained}],
+  [{worker:spare,guest:attempt('12:03','Q232','Q231')},{worker:spare,guest:attempt('12:06','Q235')}]
+]
+
+export function report({worker,guest}){
+  const result=assess({...worker,...guest})
+  if(worker.time<='12:00'||result.worker!=='verified')return 'worker'
+  if(guest.time<='12:00'||result.guest!=='blocked')return 'guest'
+  return 'pass'
+}
