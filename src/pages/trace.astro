@@ -1,0 +1,173 @@
+---
+import Frame from '../components/Frame.astro'
+import {records} from '../trace.mjs'
+---
+<Frame title="Which switch port serves Kite’s worker?" optional>
+<main>
+  <small>Northstar Compute &nbsp; / &nbsp; Hall 01 · Day 2 practice · No credit</small>
+  <h1>Which switch port serves Kite’s worker?</h1>
+  <p>A technician is updating the maintenance ticket after Kite moved its image processing job. The ticket still lists the old machine. As Northstar’s network operator, identify the <strong>switch port</strong> planned for the new worker and check whether the switch recently saw a link there.</p>
+  <details id="brief" open>
+    <summary>Why the job moved</summary>
+    <p>Kite Robotics uses a worker to send camera images to a private AI service. Kite approved moving that job so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
+  </details>
+  <div class="strip"><span>12:00 UTC · Worker change</span><strong>server-04 → server-17</strong></div>
+  <p>Trace the active worker, <strong>server-17</strong>. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
+  <h2>How to read a record</h2>
+  <p>In a terminal, you type a command to ask for information. Here <code>kubectl get</code> asks the Kubernetes API on the Hedgehog controller for one record. Give its type and name. End with <code>-o yaml</code> for YAML, a text format where indented lines belong to the label above.</p>
+  <code class="pattern">kubectl get TYPE NAME -o yaml</code>
+  <p>Replace TYPE and NAME below. Press Enter or choose Read. Choose <strong>Fill command</strong> for a worked example. This rehearsal only shows shortened fictional records in the default namespace. Nothing runs or gets sent.</p>
+  <noscript>Enable JavaScript to try the terminal.</noscript>
+  {records.map((record,i)=><section hidden={i>0} data-step>
+    <small>Lookup 0{i+1} / 03</small>
+    <h2>{record.title}</h2>
+    <p>{record.task}</p>
+    <form>
+      <label>Practice command
+        <textarea rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby={'error'+i}></textarea>
+      </label>
+      <div class="row"><button>Read →</button><button class="help" type="button">Fill command</button></div>
+      <p role="status" id={'error'+i}></p>
+    </form>
+    <article hidden tabindex="-1">
+      <small>Record {i+1} · YAML excerpt</small>
+      <code></code>
+      <pre>{record.yaml}</pre>
+      <p>{record.read}</p>
+    </article>
+  </section>)}
+  <section hidden id="report">
+    <small>Technician handoff · 30 Dec 2026 · UTC</small>
+    <h2>What can you report at 12:10:00?</h2>
+    <p>In this exercise the Agent checked the ports when it last reported in (<code>lastHeartbeat</code>). Read the time between T and Z. Opening a record now doesn’t refresh it.</p>
+    <p>The technician accepts observations up to <strong>three minutes old</strong>, including exactly three minutes. If it’s older, give the planned port and ask for a new reading.</p>
+    <label>Planned switch and port <span>(name/E1/number)</span>
+      <input spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"/>
+    </label>
+    <div class="options">
+      <button data-call="new">Ask for a new observation</button>
+      <button data-call="up">Report a recent link up</button>
+      <button data-call="down">Report a recent link down</button>
+    </div>
+    <p id="hint" role="status"></p>
+    <aside tabindex="-1" hidden>
+      <small>Your practice handoff</small>
+      <p></p>
+      <figure>
+        <figcaption>Planned cable · Frontend network</figcaption>
+        <div class="cable">
+          <div>Worker<strong>server-17</strong><code>enp2s1</code></div>
+          <i aria-hidden="true"></i>
+          <div>Switch<strong>leaf-03</strong><code>E1/12</code></div>
+        </div>
+      </figure>
+      <p>This identifies the planned port only. Confirm the actual cable peer separately. Service access and isolation need their own tests.</p>
+      <a>Try another observation →</a>
+    </aside>
+  </section>
+  <footer><a href="../worker-move/">Review the move</a><a href="../study/">Study catalog</a></footer>
+</main>
+</Frame>
+<script>
+  import {records,endpoint,current,samples,accepts} from '../trace.mjs'
+  const params=new URLSearchParams(location.search)
+  const alternate=params.get('case')==='2'
+  const time=samples[alternate?1:0]
+  if(params.get('from')==='former')document.querySelector('details')!.open=false
+  const steps=document.querySelectorAll<HTMLElement>('[data-step]')
+  const report=document.querySelector<HTMLElement>('#report')!
+  function reveal(node:HTMLElement){
+    node.hidden=false
+    node.focus({preventScroll:true})
+    node.scrollIntoView({block:'start'})
+  }
+  steps.forEach((step,i)=>{
+    const {command,yaml}=records[i]
+    const form=step.querySelector('form')!
+    const field=form.querySelector('textarea')!
+    const hint=form.querySelector('p')!
+    form.querySelector<HTMLButtonElement>('.help')!.onclick=()=>{
+      field.value=command
+      hint.textContent=''
+      field.focus()
+    }
+    field.onkeydown=event=>{
+      if(event.key==='Enter'&&!event.isComposing){
+        event.preventDefault()
+        form.requestSubmit()
+      }
+    }
+    form.onsubmit=event=>{
+      event.preventDefault()
+      if(!accepts(field.value,command)){
+        hint.textContent='Check the type, name and -o yaml ending. Only the requested lookup is available here. Use Fill command to compare.'
+        field.focus()
+        hint.scrollIntoView({block:'nearest'})
+        return
+      }
+      form.hidden=true
+      const output=step.querySelector('article')!
+      output.querySelector('code')!.textContent='$ '+command
+      output.querySelector('pre')!.textContent=yaml.replace('TIME',time)
+      ;(steps[i+1]||report).hidden=false
+      reveal(output)
+    }
+  })
+  const port=report.querySelector('input')!
+  const hint=report.querySelector('#hint')!
+  const buttons=report.querySelectorAll('button')
+  const note=report.querySelector('aside')!
+  for(const button of buttons)button.onclick=()=>{
+    if(port.value.trim()!==endpoint){
+      hint.textContent='Look under switch in the Connection. Include the full port value, starting with the switch name.'
+      port.focus()
+    }else if(button.dataset.call!==(current(time)?'up':'new')){
+      hint.textContent=current(time)?'This sample is 30 seconds old. Read oper for the socket in the plan.':'Compare the heartbeat with 12:07:00, the oldest acceptable time. Even an enabled port needs a recent observation.'
+    }else{
+      hint.textContent=''
+      port.disabled=true
+      buttons.forEach(b=>b.disabled=true)
+      note.querySelector('p')!.textContent='Kite’s server-17 is planned on '+endpoint+'. The Agent reported the link up at '+time.slice(11,19)+' UTC. '+(current(time)?'That was 30 seconds ago, within the requested window.':'That was 3 minutes 30 seconds ago. Please get a fresh port observation.')
+      note.querySelector('a')!.href=alternate?'./':'?case=2'
+      reveal(note)
+      return
+    }
+    hint.scrollIntoView({block:'nearest'})
+  }
+</script>
+<style>
+:global(body){margin:0;background:#091620;color:#f3faff;font:16px/1.55 system-ui}
+main{max-width:740px;margin:auto;padding:clamp(12px,3vw,32px)}
+h1,h2{line-height:1.14;letter-spacing:-.035em;margin:10px 0}
+h1{font-size:clamp(30px,4vw,44px)}
+h2{font-size:24px}
+p{margin:10px 0;color:#c6d5e2}
+strong,label{color:white;font-weight:650}
+small,summary,.strip span{color:#90ecd7;font-weight:650}
+summary,button{cursor:pointer}
+.strip,.row,footer{display:flex;flex-wrap:wrap;gap:10px}
+.strip{justify-content:space-between;background:#113438;border-left:4px solid #90ecd7;padding:12px;margin:14px 0}
+section{margin:18px 0;padding:clamp(12px,3vw,20px);background:#102433;border:1px solid #345267;border-radius:14px}
+article,aside{scroll-margin:12px}
+figure{margin:16px 0}
+figcaption{font-size:14px;color:#c6d5e2;margin-bottom:8px}
+.cable{display:grid;grid-template-columns:1fr minmax(16px,16%) 1fr;align-items:center;text-align:center}
+.cable div{border:1px solid #517887;border-radius:9px;background:#091620;padding:8px 2px;font-size:14px;color:#c6d5e2}
+.cable strong{display:block;font-size:16px}
+.cable i{border-top:2px dashed #90ecd7}
+
+code,pre,input,textarea{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+code{color:#98efd9}
+.pattern,article code{display:block;border-left:3px solid #51c6aa;padding:6px 12px;background:#14343d}
+pre{margin:0;white-space:pre-wrap;background:#06111b;padding:12px;color:#e5f4ff}
+textarea,input{display:block;box-sizing:border-box;width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #7094aa;background:#07121d;color:white;margin:8px 0}
+button{border:1px solid #58778e;border-radius:8px;font:inherit;font-weight:650;padding:10px 14px;min-height:46px;cursor:pointer;background:#8ae9cf;color:#082030}
+.options{display:grid;gap:8px}
+.options button,.help{background:#19394e;text-align:left;color:white}
+button:disabled{opacity:.65;cursor:default}
+[role=status]{color:#ffdb99}
+aside{background:#15383b;padding:14px;border-radius:12px}
+a{color:#a9dfff}
+:focus-visible{outline:3px solid #ffdb99;outline-offset:3px}
+@media(max-width:420px){textarea{height:108px}pre{font-size:14px;padding:8px}}
+</style>

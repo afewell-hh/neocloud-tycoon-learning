@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+
+export async function trace(ctx,base,width){
+  const page=await ctx.newPage(), errors=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  page.setDefaultTimeout(4000)
+  if(width===390)await page.setViewportSize({width:320,height:680})
+  const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+    Array.from(document.querySelectorAll('pre')).every(node=>node.scrollWidth<=node.clientWidth)))
+  const saved=()=>page.evaluate(()=>JSON.stringify(Object.entries(localStorage)))
+  await page.goto(base+'study/')
+  const before=await saved()
+  await page.locator('a[href="../trace/"]').press('Enter')
+  assert.match(await page.innerText('main'),/maintenance ticket.*server-17.*VPCAttachment.*virtual private cloud/is)
+  for(const [index,call] of ['up','new'].entries()){
+    await fit()
+    assert.equal(await page.locator('details[open]').count(),1)
+    assert.equal(await page.locator('article:visible').count(),0)
+    for(const [i,lookup] of ['vpcattachment kite-worker','connection server-17--unbundled--leaf-03','agent leaf-03'].entries()){
+      const form=page.locator('form:visible')
+      const field=form.locator('textarea')
+      const command='kubectl get '+lookup+' -o yaml'
+      await field.fill(command+' extra')
+      await field.press('Enter')
+      assert.match(await form.innerText(),/Check the type/)
+      if(index)await field.fill(command)
+      else await form.locator('.help').press('Enter')
+      assert.equal(await field.inputValue(),command)
+      await field.press('Enter')
+      const record=page.locator('article:focus')
+      assert.match(await record.innerText(),[/kite-practice\/workers/,/leaf-03\/E1\/12/,index?/12:06:30Z/:/12:09:30Z/][i])
+      await fit()
+    }
+    const port=page.locator('#report input')
+    const choose=id=>page.locator('[data-call='+id+']').press('Enter')
+    await port.fill('server-17/enp2s1')
+    await choose(call)
+    assert.match(await page.innerText('#hint'),/switch/)
+    await port.fill('leaf-03/E1/12')
+    for(const wrong of ['up','new','down'].filter(id=>id!==call)){
+      await choose(wrong)
+      assert.match(await page.innerText('#hint'),index?/12:07:00/:/oper/)
+      assert.equal(await page.locator('aside:visible').count(),0)
+    }
+    await choose(call)
+    assert.match(await page.innerText('aside:focus'),index?/fresh port observation/:/within the requested window/)
+    assert.match(await page.innerText('aside .cable'),/server-17.*enp2s1.*leaf-03.*E1\/12/s)
+    await fit()
+    if(!index)await page.locator('aside a').press('Enter')
+  }
+  await page.goto(base+'trace/?from=former')
+  assert.equal(await page.locator('details[open]').count(),0)
+  assert.equal(await page.locator('article:visible').count(),0)
+  assert.equal(await saved(),before)
+  assert.deepEqual(errors,[])
+  await page.close()
+}
