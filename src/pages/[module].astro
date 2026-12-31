@@ -12,7 +12,7 @@ const revision=createHash('sha256').update(readFileSync('public/'+current.id+'/m
 const markup=readFileSync('src/modules/'+current.id+'.html','utf8')
 ---
 <Frame title={current.title} current={current} previous={previous} next={next}>
-  <noscript>Enable JavaScript for the interactive simulation and checks.</noscript>
+  <noscript>Enable JavaScript for the interactive simulation and checks. <a href="../study/">Return to the study catalog →</a></noscript>
   <Fragment set:html={markup}/>
   <script is:inline src={'./module.js?v='+current.edition+'-'+revision}></script>
 </Frame>

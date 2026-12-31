@@ -1,11 +1,13 @@
 import {readFileSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const base='https://afewell-hh.github.io/neocloud-tycoon/engineering/'
-const routes=['','isolation/','handback/','inspect/',...JSON.parse(readFileSync('src/catalog.json')).map(x=>x.id+'/')]
+const modules=JSON.parse(readFileSync('src/catalog.json')).map(x=>x.id+'/')
+const routes=['','study/','isolation/','handback/','inspect/',...modules]
 for(const route of routes){
  const html=readFileSync('dist/'+route+'index.html','utf8')
  assert.match(html,/Game navigation/)
- if(route&&!['isolation/','handback/','inspect/'].includes(route))assert.match(html,/src=".\/module.js\?v=/)
+ if(!route)assert.doesNotMatch(html.split("<main")[1],/href="\.\/(study|isolation|inspect|handback)\/|duty-desk/)
+ if(modules.includes(route))assert.match(html,/src=".\/module.js\?v=/)
  for(const match of html.matchAll(/(?:href|src|poster)="([^"]+)"/g)){
   const url=new URL(match[1],base+route)
   if(!url.href.startsWith(base))continue

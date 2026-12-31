@@ -11,62 +11,76 @@ const home=(current||optional)?'../':'./';
 </head><body>
 <div class="nctbar" role="navigation" aria-label="Game navigation">
 <a href={home+'../'}>← Return to NeoCloud <em>Tycoon</em></a>
-{(current||optional) && <a href={home}>Engineering path</a>}
+{(current||optional) && <a data-return href={home}>Engineering path</a>}
 <span>Public preview · {current?.evidence || 'Practice'}</span>
 {current && <span data-practice={current.id} hidden>{current.completion} ✓</span>}
 <a href="https://github.com/afewell-hh/neocloud-tycoon/issues/1" target="_blank" rel="noreferrer">Feedback ↗</a>
 </div>
 {current && <div class="nctbar practice-context">
-{previous && <span data-early>Separate practice · This example supplies an installed hall. <a href="../connection/">Go to the handover →</a></span>}
-<span>Practice only · No changes to company cash or capacity.</span>
+{previous && <span data-early>Separate practice · This example supplies an installed hall. <a href="../">Return to the handover →</a></span>}
+<span>{current.path} · Practice only · No changes to company cash or capacity.</span>
 </div>}
+<div class="nctbar" data-unsaved hidden role="status">Storage unavailable. You can practice on this page, but the path can’t save your progress. {!optional && <a href={home+'study/'}>Open standalone practice →</a>}</div>
 <slot/>
 {current && <div class="nctbar" role="navigation" aria-label="Continue learning">
-<a href={home}>View my engineering path →</a>
+<a data-return href={home}>View my engineering path →</a>
 </div>}
 <script>
-  import catalog from '../catalog.json'
-  // Practice remembers this exercise edition only. Never send it to the company ledger.
-  const key=(entry:typeof catalog[number])=>'nct.studio.practice.v'+entry.edition+'.'+entry.id
-  const saved=(entry:typeof catalog[number])=>{
-    try {return localStorage.getItem(key(entry))==='yes'} catch {return false}
-  }
-  const badge=document.querySelector<HTMLElement>('.nctbar [data-practice]')
-  const current=catalog.find(e=>e.id===badge?.dataset.practice)
-  let completedHere=false
-  function sync(){
-    const marks=catalog.map(e=>saved(e)||(completedHere && e===current))
-    const due=marks.indexOf(false)
-    catalog.forEach((entry,i)=>{
-      const mark=document.querySelector<HTMLElement>('[data-practice="'+entry.id+'"]')
-      if(mark) mark.hidden=!marks[i]
-      const card=document.querySelector<HTMLElement>('[data-step="'+entry.id+'"]')
-      if(!card)return
-      const action=card.querySelector('a')!
-      card.dataset.current=i===due?'yes':'no'
-      action.hidden=i!==due
-      if(i===due) action.setAttribute('aria-current','step')
-      else action.removeAttribute('aria-current')
+  import {keys,nextStep} from '../path.mjs'
+  const mark=document.querySelector<HTMLElement>('.nctbar [data-practice]')
+  const current=mark?.dataset.practice
+  const studying=current && new URLSearchParams(location.search).get('study')==='1'
+  if(studying){
+    document.querySelectorAll<HTMLAnchorElement>('a[data-return]').forEach(link=>{
+      link.href='../study/'
+      link.textContent='Return to study catalog →'
     })
-    const shiftDone=marks[catalog.findIndex(entry=>entry.id==='shift')]
-    const title=document.getElementById('path-title')
-    if(title){
-      document.getElementById('prior-shift')!.hidden=due!==0 || !shiftDone
-      title.textContent=due<0?'Both practice tasks complete':due===0?'Your first assignment · Check the handover':'Your next assignment · '+catalog[due].title
-      document.getElementById('next-case')!.hidden=due>=0
-    }
-    const early=document.querySelector<HTMLElement>('[data-early]')
-    if(early && current)early.hidden=due<0 || due>=catalog.indexOf(current)
-    const handover=document.querySelector<HTMLAnchorElement>('[data-after-map]')
-    if(handover){
-      handover.href=shiftDone?'../':'../shift/'
-      handover.textContent=shiftDone?'Earlier shift counted · View my path →':'Start the operations shift →'
-    }
   }
+  const path=document.getElementById('path-title')
+  const warning=document.querySelector<HTMLElement>('[data-unsaved]')!
+  let completedHere=false
+  function read(key:string){
+    try {return localStorage.getItem(key)}
+    catch {warning.hidden=false;return null}
+  }
+  function save(key:string){
+    try {localStorage.setItem(key,'yes')}
+    catch {warning.hidden=false}
+  }
+  function sync(){
+    const due=nextStep(read)
+    const early=due==='connection'||due==='handover'
+    document.querySelectorAll<HTMLElement>('[data-practice]').forEach(el=>{
+      const id=el.dataset.practice!
+      el.hidden=!(read(keys[id])==='yes'||(completedHere&&id===current))
+    })
+    const separate=document.querySelector<HTMLElement>('[data-early]')
+    if(separate)separate.hidden=!!studying||!early
+    if(!path)return
+    document.getElementById('prior-shift')!.hidden=!early||read(keys.shift)!=='yes'
+    document.querySelectorAll<HTMLElement>('[data-phase]').forEach(el=>{
+      if(due!=='growth'&&el.dataset.phase===(early?'connection':'shift'))el.setAttribute('aria-current','step')
+      else el.removeAttribute('aria-current')
+    })
+    path.querySelectorAll<HTMLElement>('[data-step]').forEach(el=>{
+      el.hidden=el.dataset.step!==due
+      const link=el.querySelector('a')
+      if(el.hidden)link?.removeAttribute('aria-current')
+      else link?.setAttribute('aria-current','step')
+    })
+  }
+  path?.querySelectorAll<HTMLButtonElement>('[data-decision]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const decision=button.dataset.decision!
+      if(nextStep(read)===decision)save(keys[decision])
+      sync()
+      path.focus()
+    })
+  })
   window.addEventListener('northstar:practice-complete',()=>{
     if(!current)return
     completedHere=true
-    try {localStorage.setItem(key(current),'yes')} catch {}
+    save(keys[current])
     sync()
   })
   window.addEventListener('pageshow',sync)
@@ -81,7 +95,10 @@ body .nctbar{display:flex;align-items:center;justify-content:center;gap:10px 24p
 .nctbar a:hover{text-decoration:underline}
 .nctbar em,.nctbar [data-practice]{color:#7fedcb;font-style:normal}
 .nctbar a:focus-visible{outline:3px solid #ffd591;outline-offset:4px}
-.nctbar [hidden]{display:none}
+body .nctbar[hidden],.nctbar [hidden]{display:none}
+body [data-unsaved]{color:#ffda94}
 @media(max-width:560px){body .nctbar{gap:6px 14px;font-size:12px;padding:10px}}
+/* Reuse the phone's heading control on laptops so the first action stays in view. */
+@media(min-width:801px){body.opening .heading .first{display:block;margin-top:10px}body.opening #job .go{display:none}}
 @media print{body .nctbar{display:none}}
 </style>
