@@ -51,7 +51,7 @@ test('the pass cites the worker reply, the outside timeout and a matching denial
   assert.match(note, /worker.*Kite ready/i)
   assert.match(note, /Q28 (?:timed out|timeout)/i)
   const outside = note.slice(note.indexOf('Q28'))
-  assert.match(outside, /\b(?:denial|denied|deny|blocked)\b/i)
+  assert.match(outside, /\bobserver recorded a denial\b/i)
   assert.doesNotMatch(outside, /\b(?:allow|allowed|permit|permitted)\b/i)
   assert.ok(note.includes('09:14:03'))
 })
