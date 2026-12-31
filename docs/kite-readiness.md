@@ -11,3 +11,10 @@ A working link could still carry an earlier configuration. A matching generation
 Fictional Northstar replay 1, 30 December 2026 UTC. Independent snapshots in the same exercise as the Studio Connection and Agent v1beta1 excerpts. Labels abbreviate switch.port, metadata.generation, status.lastAppliedGen, status.lastHeartbeat and status.state.interfaces[port].admin and .oper. The Agent revision comparison is internal to that Agent. The time limit and synchronized samples are scenario assumptions. Retire on a changed runbook or field mapping. See [platform sources](platform.md).
 
 A later approved read-only lab would require each operator to fetch the Connection and matching Agent with kubectl, record observation time, verify actual port sample freshness and peer evidence independently, and submit a timestamped handoff against the installed version. Missing observations remain unknown. No writes or traffic probes here. Keep witnessed tenant tests and acceptance separate.
+
+## Round one · ddd2dd0
+
+Both synthetic readers chose the correct action and evidence on all four first attempts. No human results were collected.
+
+- At 1366 × 820 the expanded link began below the viewport at y=825. Scroll the link into view on expansion, leaving focus on the disclosure so Tab reaches it. Check before pressing Tab to catch regressions that keyboard focus could mask.
+- Repeated typing slowed the phone reader. Let readers select either end directly or type a value. Check that the server end and a port on the wrong switch still fail. Recheck this interaction on the next map exercise before generalizing.

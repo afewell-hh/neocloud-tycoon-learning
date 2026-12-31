@@ -31,9 +31,15 @@ const checks=[
           <article>
             <h3>Connection · planned cable</h3>
             <div class="trace">
-              <span>Server<code>server-{t.host}/enp2s1</code></span>
-              <i aria-hidden="true"></i>
-              <span>Switch<code>{endpoint}</code></span>
+              {i===0 ? <>
+                <span>Server<code>server-{t.host}/enp2s1</code></span>
+                <i aria-hidden="true"></i>
+                <span>Switch<code>{endpoint}</code></span>
+              </> : <>
+                <button data-end="server" aria-pressed="false">Server<code>server-{t.host}/enp2s1</code></button>
+                <i aria-hidden="true"></i>
+                <button data-end="switch" aria-pressed="false">Switch<code>{endpoint}</code></button>
+              </>}
             </div>
             <h3>Agent · {t.leaf}<span>Now 10:09:00 UTC</span></h3>
             <dl>
@@ -62,6 +68,7 @@ const checks=[
           <button data-next>Open the first ticket →</button>
         </div> : <form autocomplete="off">
           <h3>File your handoff</h3>
+          <p>Select a cable end or type it here.</p>
           <label>Switch endpoint
             <input name="endpoint" data-answer={endpoint} placeholder="leaf-NN/E1/N" autocapitalize="off" spellcheck="false" required maxlength="40"/>
           </label>
@@ -128,6 +135,20 @@ const checks=[
     const form=step.querySelector('form')
     if(!form)return
     const fields=[...form.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-answer]')]
+    const endpoint=form.querySelector('input')!
+    const ends=step.querySelectorAll<HTMLButtonElement>('[data-end]')
+    function syncEnds(){
+      for(const end of ends){
+        end.setAttribute('aria-pressed',String(endpoint.value.trim()===end.querySelector('code')!.textContent))
+      }
+    }
+    endpoint.addEventListener('input',syncEnds)
+    for(const end of ends)end.onclick=()=>{
+      endpoint.value=end.querySelector('code')!.textContent!
+      syncEnds()
+      form.querySelector('[role=status]')!.textContent=''
+      endpoint.scrollIntoView({block:'nearest'})
+    }
     let attempts=0
     form.onsubmit=e=>{
       e.preventDefault()
@@ -139,6 +160,7 @@ const checks=[
         form.scrollIntoView({block:'nearest'})
         return
       }
+      for(const end of ends)end.disabled=true
       form.hidden=true
       step.classList.add('reviewed')
       const note=step.querySelector('aside')!
@@ -189,6 +211,11 @@ input::placeholder{color:#a1b9c8}
 input,select,button{min-width:0;font:inherit;font-size:16px;color:white;background:#091926;padding:10px 8px;border:1px solid #547c95;border-radius:8px}
 button{cursor:pointer;background:#87ebc6;color:#061822;border:none;font-weight:700;margin-top:7px;padding:12px 18px}
 button:hover{background:#befce5}
+.trace button{margin:0;padding:5px 7px;border:1px solid #547c95;background:#091926;color:#c4ddeb;font:500 14px/1.4 system-ui}
+.trace button:enabled:hover{border-color:white}
+.trace button[aria-pressed=true]{background:#184344;border-color:#87ebc6}
+.trace button:disabled{cursor:default}
+form p{font-size:14px}
 a{color:#9ee9ff}
 summary{cursor:pointer;padding:12px 0;font-size:14px}
 [role=status]:not(:empty){color:#ffda9b;margin-top:10px}
@@ -215,5 +242,6 @@ label:last-of-type{grid-template-columns:1fr;gap:4px}
 @media(max-width:365px){
 label{grid-template-columns:1fr;gap:3px}
 .trace code{font-size:12px}
+.trace button{padding:4px 2px}
 }
 </style>

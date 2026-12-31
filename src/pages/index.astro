@@ -54,6 +54,12 @@ import '../path.css'
   <footer>Simulated service and rent. Practice stays in this browser when storage is available. No company cash, capacity or credentials change.</footer>
 </main>
 </Frame>
+<script>
+  const practice=document.querySelector<HTMLDetailsElement>('[data-step=handover] details')!
+  practice.addEventListener('toggle',()=>{
+    if(practice.open)practice.querySelector('a')!.scrollIntoView({block:'nearest'})
+  })
+</script>
 <style>
 main{display:grid;grid-template-columns:1.3fr 1fr;column-gap:clamp(24px,6vw,90px);align-items:start}
 aside{grid-column:2;grid-row:1/3;align-self:center}
@@ -64,6 +70,7 @@ li b{font:600 13px monospace;color:#99acb7}
 li[aria-current],li[aria-current] b,li span{color:#8af1cc}
 li span:not([hidden]){display:block;font-size:13px;font-weight:400}
 footer{grid-column:1/-1}
+details a{scroll-margin:16px}
 summary{cursor:pointer;color:#92e8ff;padding-top:16px;font-size:15px}
 #prior-shift{color:#f7d496;font-size:15px}
 @media(max-width:760px){

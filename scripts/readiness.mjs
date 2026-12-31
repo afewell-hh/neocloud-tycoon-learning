@@ -32,11 +32,19 @@ export async function readiness(ctx,base){
       for(const key of ['fresh','matched','up'])await choose(key,key!==reason)
       await choose('action',action)
       if(host==='12'){
+        await stage.locator('[data-end="server"]').click()
+        assert.equal(await input.inputValue(),'server-12/enp2s1')
+        await press('form button')
+        assert.match(await stage.locator('[role=status]').innerText(),/switch end/)
         await input.fill('leaf-03/E1/8')
+        assert.equal(await stage.locator('[aria-pressed=true]').count(),0)
         await press('form button')
         assert.match(await stage.locator('[role=status]').innerText(),/switch end/)
       }
-      await input.fill(endpoint)
+      if(host==='18')await input.fill(endpoint)
+      else await press('[data-end="switch"]')
+      assert.equal(await input.inputValue(),endpoint)
+      assert.equal(await stage.locator('[aria-pressed=true]').getAttribute('data-end'),'switch')
       if(reason!=='test'){
         await choose(reason,true)
         await press('form button')
@@ -54,6 +62,7 @@ export async function readiness(ctx,base){
       }
       await press('form button')
       await stage.locator('aside').waitFor()
+      assert.equal(await stage.locator('[data-end]:enabled').count(),0)
       assert.match(await stage.locator('aside h3').first().innerText(),action==='test'?/Start tests/:/Hold/)
       assert.equal(await stage.locator('[data-result]').innerText(),host==='19'?'First try':'Revised')
       await fit()
