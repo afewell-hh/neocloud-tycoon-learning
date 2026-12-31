@@ -98,9 +98,11 @@ box(row('Target','host-17-spare')+row('Switch agents','Desired and applied match
 case 9:title='Kite has all 32 again'
 body=box('<div class="eyebrow">Service update sent to Kite</div><p>We corrected server 17’s network attachment after its move. Tests reached all 32 hosts. The retired path and the separate tenant remain blocked. Please confirm your training job has resumed.</p>')+explain('The credit stops at recovery. Full rent resumes for the remaining service hours.')+
 box(row('Verified','32 reached · 32 isolated')+row('Time credited',time(a.lost))+row('Credit to Kite',usd(a.lost*unit/hour)))+
-explain('Keep the shift running, spin a practice drill, or advance to the first invoice. The jump includes all remaining hours at full service.')+next('Settle at month end →')+later(a);break
+'<p><a href="../">Shift practiced · Return to the engineering path →</a></p>'+
+explain('Optional · Advance to the first invoice. The jump includes all remaining hours at full service.')+next('Settle at month end →')+later(a);break
 case 10:title='First rent collected'
 body=explain('Kite paid the simulated invoice for month 3. This payment stays in the exercise.')+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+explain('That is rental income before operating costs. This practice month ends here.')+
+(s.fix===null?explain('You settled without retesting the move. This run adds no practice mark.')+btn('Restart to practice the move','resetAsk()'):'')+
 '<div class="row"><a href="../">Return to the engineering path →</a>'+btn('Spin a practice drill','spin()')+'</div>';break
 }
 $('task').innerHTML='<div class="steps">'+[0,1,2,3,4].map(i=>'<i class="'+(chapter>i?'done':chapter===i?'now':'')+'"></i>').join('')+'</div><div class="eyebrow">0'+(chapter+1)+' &nbsp; / &nbsp; '+['Handover','Provision','First rent','Restore service','Settlement'][chapter]+'</div>'+(title?'<h2>'+title+'</h2>':'')+body

@@ -2,45 +2,68 @@
 import Frame from '../components/Frame.astro'
 import Assignment from '../components/Assignment.astro'
 import catalog from '../catalog.json'
+import '../path.css'
 ---
-<Frame title="Engineering path">
+<Frame title="Kite Robotics · Engineering path">
 <main>
-<section><div><small>Northstar Compute &nbsp; / &nbsp; Hall 01</small>
-<h1>32 servers.<br/><em>One waiting customer.</em></h1>
-<p>Kite Robotics needs 256 GPUs for training. Check the installation team’s handover, then connect Kite and keep its training job running.</p></div>
-<img src="./campus.svg" alt="Northstar’s first data hall and future expansion sites"/></section>
-<h2 id="path-title">Your first assignment · Check the handover</h2>
-<p hidden id="prior-shift">Your earlier shift practice is saved. Finish the handover to count it here without repeating the shift.</p>
-<div class="path">{catalog.map((entry,index)=><Assignment entry={entry} index={index}/>)}</div>
-<p class="inspection"><a href="./inspect/">Read a switch handover in YAML →</a> <span>Optional · Simulated lab</span></p>
-<div id="next-case" hidden>
-<p>Could another tenant reach Kite’s server? Read two test results and a policy record before handing it over.</p>
-<a href="./isolation/">Verify tenant isolation · 4 min practice →</a>
-<p>The cable plan and the service checks tell different stories. A link warning just came in. Can Kite start training?</p>
-<a href="../duty-desk/">Take the duty desk · 4 min practice →</a>
-</div>
-<p class="fine">This practice path uses simulated equipment and rent. Progress stays in this browser when storage is available. Your company earns no cash, capacity or ranking here.</p>
-<details class="practice"><summary>Need a specific assignment? Practice separately</summary>
-<p>Start with a supplied example or revisit an earlier task. We’ll remember a completed exercise here when its turn comes. You still need the earlier steps.</p>
-{catalog.map(e=><a href={'./'+e.id+'/'}>{e.title} · ~{e.minutes} min →</a>)}
-<a href="./isolation/">Verify tenant isolation · ~4 min · Optional, no practice mark →</a></details>
-<details><summary>How these examples work</summary>
-{catalog.map(e=><p><b>{e.title} · </b>{e.source}</p>)}<p>Hedgehog supports this educational work. Use fictional examples only in public feedback.</p></details>
-</main></Frame>
+  <header>
+    <small>Northstar Compute &nbsp; / &nbsp; Hall 01</small>
+    <h1>Kite Robotics<br/><em>needs 256 GPUs.</em></h1>
+    <p>You run the network for Northstar’s first customer. Get all 32 servers ready for Kite’s training job, then keep the job running.</p>
+  </header>
+  <aside>
+    <img src="./campus.svg" alt="Northstar’s first data hall and two possible expansion sites"/>
+    <ol aria-label="Engineering path">
+      {catalog.map((entry,i)=><li data-phase={entry.id}>
+        <b>0{i+1}</b><div>{entry.path}<span hidden data-practice={entry.id}>Practiced · {entry.completion} ✓</span></div>
+      </li>)}
+    </ol>
+  </aside>
+  <section class="path" aria-label="Your next action" aria-live="polite" id="path-title" tabindex="-1">
+    <noscript>Enable JavaScript to play the engineering path.</noscript>
+    <p hidden id="prior-shift">Your earlier shift practice is saved. Accept the installation handover first. You won’t need to repeat the shift.</p>
+    {catalog.map(entry=><Assignment entry={entry}/>)}
+    <article data-step="handover" hidden>
+      <small>AI Factory Foundations · Map checked</small>
+      <h2>Take over Hall 01</h2>
+      <p>You matched one planned cable to its switch port. Professional Services has now installed and checked all 32 servers. Their handover gives you responsibility for tenant access.</p>
+      <p>Kite still needs a private network. The installed hall earns $0 until Kite accepts service.</p>
+      <button data-decision="handover">Accept installation handover →</button>
+    </article>
+    <article data-step="kite" hidden>
+      <small>Hedgehog AI Factory Operations · Shift practiced</small>
+      <h2>Can Kite resume training?</h2>
+      <p>After the move, your practice checks reached all 32 servers from Kite’s network. The retired connection and the test tenant stayed blocked.</p>
+      <p>Ask Kite to confirm the job resumed. Only Kite can tell you whether training is running again.</p>
+      <button data-decision="kite">Review Kite handoff →</button>
+    </article>
+    <article data-step="growth" id="next-case" hidden>
+      <small>Both practice examples complete</small>
+      <h2>What would a second hall take?</h2>
+      <p>You checked the handover and restored Kite’s access. Hall 01 has all 256 GPUs reserved in this example. Explore what another customer would need.</p>
+      <p>Planning only. This preview buys no equipment and adds no revenue.</p>
+      <a href="../#growth">Preview growth plans →</a>
+    </article>
+  </section>
+  <footer>Simulated service and rent. Practice stays in this browser when storage is available. No company cash, capacity or credentials change.</footer>
+</main>
+</Frame>
 <style>
-:global(body){margin:0;background:#091620;color:white;font:17px/1.55 system-ui}
-main{max-width:1100px;margin:auto;padding:clamp(18px,4vw,50px)}
-section{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:center}
-small,em,summary{font-style:normal;color:#87ebc6}small{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
-h1{font-size:clamp(32px,5vw,56px);line-height:1.06;letter-spacing:-1.6px;margin:14px 0}h2{font-size:18px;margin-top:24px}
-p{color:#c2d4df}img{width:100%;max-height:280px}.path{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fine,details{font-size:14px}summary{cursor:pointer;padding-block:10px}
-.inspection{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;padding:14px 0;border-block:1px solid #2a4656;font-size:15px}.inspection a{color:#8fe6ff;font-weight:600}.inspection span{font-size:14px}
-.practice a{display:block;padding:10px 0;color:#92ceff}
-#next-case p{margin-bottom:16px}
-:global(.path a),#next-case a{background:#87ebc6;color:#061822;font-weight:700;text-decoration:none;align-self:flex-start;padding:11px 16px;border-radius:8px;font-size:16px}
-#next-case a{display:inline-block}
-:global(.path a:hover),#next-case a:hover{background:#b2f8e1}
-:global(.path a:focus-visible),a:focus-visible,summary:focus-visible{outline:3px solid #ffd591;outline-offset:4px}
-@media(min-width:701px){.path{align-items:start}}
-@media(max-width:700px){section,.path{grid-template-columns:1fr}section{gap:0}img{max-height:110px}h2{line-height:1.3}}
+main{display:grid;grid-template-columns:1.3fr 1fr;column-gap:clamp(24px,6vw,90px);align-items:start}
+aside{grid-column:2;grid-row:1/3;align-self:center}
+img{width:100%;display:block}
+ol{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:14px;padding:14px;border-top:1px solid #294452;color:#b3c9d5;font-size:15px;font-weight:600}
+li b{font:600 13px monospace;color:#99acb7}
+li[aria-current],li[aria-current] b,li span{color:#8af1cc}
+li span:not([hidden]){display:block;font-size:13px;font-weight:400}
+footer{grid-column:1/-1}
+#prior-shift{color:#f7d496;font-size:15px}
+@media(max-width:760px){
+  main{display:block}
+  aside{margin-top:24px}
+  img{display:none}
+  li{padding:10px 0;font-size:14px}
+  ol{margin-bottom:18px}
+}
 </style>

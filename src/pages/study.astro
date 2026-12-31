@@ -1,0 +1,35 @@
+---
+import Frame from '../components/Frame.astro'
+import Assignment from '../components/Assignment.astro'
+import catalog from '../catalog.json'
+import '../path.css'
+---
+<Frame title="Engineering study catalog" optional>
+<main>
+  <small>Northstar Compute &nbsp; / &nbsp; Self-directed study</small>
+  <h1>Engineering practice</h1>
+  <p>Start anywhere with a supplied scenario. These are the same two exercises used on the <a href="../">Kite engineering path</a>. This browser can remember each completed edition when its turn comes. You still make both handoff decisions on the path.</p>
+  <p>Practice changes no company cash or capacity and earns no credential.</p>
+  <section aria-label="Kite exercises">
+    {catalog.map(entry=><Assignment entry={entry} study/>)}
+  </section>
+  <h2>More practice</h2>
+  <p>These optional cases have no path marks.</p>
+  <ul>
+    <li><a href="../inspect/">Read a switch handover in YAML →</a></li>
+    <li><a href="../isolation/">Verify tenant isolation →</a></li>
+    <li><a href="../handback/">Check a moved host →</a></li>
+    <li><a href="../../duty-desk/">Take the duty desk →</a></li>
+  </ul>
+  <details><summary>How these examples work</summary>
+    {catalog.map(e=><p><b>{e.title} · </b>{e.source}</p>)}
+    <p>Hedgehog supports this educational work. Use fictional examples only in public feedback.</p>
+  </details>
+</main>
+</Frame>
+<style>
+section{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin:26px 0}
+li{padding:8px 0}
+summary{cursor:pointer}
+p{max-width:75ch}
+</style>

@@ -5,11 +5,10 @@ export async function inspect(ctx,base){
   p.setDefaultTimeout(4000)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  await p.goto(base)
+  await p.goto(base+'study/')
   const saved=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage)))
   const before=await saved()
-  assert.ok(await p.locator('.path + .inspection').count())
-  await p.locator('a[href="./inspect/"]:visible').first().press('Enter')
+  await p.locator('a[href="../inspect/"]:visible').first().press('Enter')
   await p.waitForURL(base+'inspect/')
   const stage=p.locator('section:visible')
   const press=sel=>stage.locator(sel).press('Enter')

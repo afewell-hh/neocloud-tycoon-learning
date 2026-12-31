@@ -1,15 +1,15 @@
 [
   {
     "id": "connection", "edition": 1, "level": "Beginner", "minutes": 15,
-    "title": "Follow a GPU to the switch",
-    "brief": "Professional Services is installing 32 servers. Explore the two network planes and use the connection map to check a technician’s ticket.",
+    "path": "AI Factory Foundations", "title": "Follow a GPU to the switch",
+    "brief": "Professional Services is installing 32 servers. Trace one cable on the map and check the switch and port on the handover ticket.",
     "evidence": "illustration", "outcome": "Match a server port to the planned switch and interface.",
     "completion": "Map lookup", "source": "OPG-256 practice rows, 9e39c73. Training aliases. The introductory HGX example is a separate design."
   },
   {
     "id": "shift", "edition": 1, "level": "Beginner", "minutes": 5,
-    "title": "Bring Kite online",
-    "brief": "Start with a finished hall awaiting its first paying tenant. Inspect the fabric, connect your first tenant and protect rent when a server moves.",
+    "path": "Hedgehog AI Factory Operations", "title": "Bring Kite online",
+    "brief": "All 32 servers are installed. Rent starts at $0 until Kite accepts service. Connect Kite, then restore access and recheck isolation after a server move.",
     "evidence": "simulation", "outcome": "Restore tenant access and recheck isolation after a host move.",
     "completion": "Service restored", "source": "Fictional commands and dashboard summaries. Kite offer from Tycoon campaign 01. Service credits are a teaching assumption."
   }
