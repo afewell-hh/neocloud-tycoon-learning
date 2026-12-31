@@ -38,7 +38,7 @@ export async function service(ctx,base){
     assert.match(brief,/observed.*decision.*Q28/s)
     assert.match(brief,/Kite has asked for two checks/i)
     assert.match(brief,/review the recorded results/i)
-    assert.match(brief,/five.*tickets/i)
+    assert.match(brief,/five independent tickets.*use only the evidence in this ticket/is)
     await press('summary')
     assert.match(await step.locator('details').innerText(),/server-04--unbundled--leaf-02/)
     await fit()

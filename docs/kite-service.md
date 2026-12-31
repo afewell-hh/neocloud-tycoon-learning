@@ -23,3 +23,5 @@ Camera images and object recognition are fictional context for this private mode
 ### Retest on c03a346
 
 Before touching controls, both new synthetic readers described the assignment, roles and proof needed. The returning reader understood why the host changed. The direct reader inferred that the tests were already complete. On server-13 they saw a real reply but held the ticket because another host held the lease. Asking only whether a reply arrived was too narrow. State that Kite requested the checks, the test team ran them and the operator must judge whether the records confirm access. Keep these cues in the browser checks. These readings cannot establish unaided human transfer.
+
+The returning reader later flagged server-12 passing after an earlier stale switch check. A familiar name does not carry an earlier result into a new exercise. Make the fresh evidence boundary explicit before the first ticket.

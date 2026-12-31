@@ -23,7 +23,7 @@ const tickets=[example,...sets.flat()]
     </div>
   </figure>
   <p class="instructions">The test team already ran both checks. From each machine, they asked the service at <code>/ready</code> if it was available. The expected reply is <strong>“Kite ready”</strong>. No camera images were needed.</p>
-  <p class="instructions">Your job is to <strong>review the recorded results</strong>. Follow the example, then review five independent tickets. The assigned worker changes each time. For each ticket, report what happened to both requests and decide whether to pass, hold or escalate.</p>
+  <p class="instructions">Your job is to <strong>review the recorded results</strong>. After the example, you’ll review five independent tickets. Each covers a different worker and uses fresh reports. Even if you recognize a server from an earlier switch check, use only the evidence in this ticket. Report both findings and decide whether to pass, hold or escalate.</p>
   <noscript>Enable JavaScript to try new hosts after this example.</noscript>
   {tickets.map((t,i)=>{
     const {worker,guest,action}=assess(t)
