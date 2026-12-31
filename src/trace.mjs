@@ -18,6 +18,38 @@ export function current(time){
   return age>=0 && age<=180
 }
 
+const worker={host:'server-17',iface:'enp2s1'}
+export const workerPort=worker.host+'/'+worker.iface
+const reading={...worker,time:'2026-12-30T12:09:45Z',carrier:0}
+export const workerReplies=[
+  {...reading,carrier:1},
+  {...reading,iface:'enp2s2',carrier:1},
+  reading,
+  {...reading,time:'2026-12-30T12:06:59Z'}
+]
+
+// Compare a supplied Linux reading only after a recent switch-down report.
+export function compareWorker(reply){
+  const request='Please supply a fresh carrier reading for '+workerPort+' with its time.'
+  if(reply?.host!==worker.host || reply?.iface!==worker.iface)return {
+    call:'port',
+    hint:'Compare '+reply?.host+'/'+reply?.iface+' with '+workerPort+'. A different interface can have its own link.',
+    note:'The reply covers '+reply?.host+'/'+reply?.iface+'. '+request
+  }
+  if(!current(reply.time))return {
+    call:'time',
+    hint:'Check the time against 12:07:00 through 12:10:00 UTC before using the digit.',
+    note:(ageSeconds(reply.time)>180?'The reading at '+reply.time.slice(11,19)+' UTC is too old. ':'No usable timestamp. ')+request
+  }
+  if(![0,1].includes(reply.carrier))return {call:'unknown',note:'No usable carrier value. '+request}
+  const call=reply.carrier?'up':'down'
+  return {
+    call,
+    hint:'The worker port and time match the request. Read the digit under the command. A carrier of 1 means up and 0 means down.',
+    note:workerPort+' reported '+call+' at '+reply.time.slice(11,19)+' UTC (carrier '+reply.carrier+').'
+  }
+}
+
 function duration(age){
   const m=Math.floor(age/60),s=age%60
   return [m && m+' minute'+(m===1?'':'s'),(!m||s) && s+' second'+(s===1?'':'s')].filter(Boolean).join(' ')
@@ -26,7 +58,7 @@ function duration(age){
 const actions={
   new:'Please get a fresh port observation for '+endpoint+' with its timestamp.',
   up:'Record this link observation in the maintenance ticket. No repeat reading needed.',
-  down:'Please check the read-only link status of server-17/enp2s1 and share its timestamp so we can compare both ends.'
+  down:'Please check the read-only link status of '+workerPort+' and share its timestamp so we can compare both ends.'
 }
 
 export function assess(sample){
@@ -98,7 +130,7 @@ spec:
   unbundled:
     link:
       server:
-        port: server-17/enp2s1
+        port: ${workerPort}
       switch:
         port: ${endpoint}`,
     read:'Unbundled means one link here. Follow the indentation. The port under server belongs to the worker. The port under switch gives the switch name before the first slash and its socket after it. For example, leaf-02/E1/5 means socket E1/5 on leaf-02.'

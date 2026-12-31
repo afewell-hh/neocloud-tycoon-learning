@@ -1,6 +1,6 @@
 ---
 import Frame from '../components/Frame.astro'
-import {records,endpoint} from '../trace.mjs'
+import {records,endpoint,workerPort} from '../trace.mjs'
 ---
 <Frame title="Which switch port serves Kite’s worker?" optional>
 <main>
@@ -87,14 +87,52 @@ import {records,endpoint} from '../trace.mjs'
       <strong>Note for the technician</strong>
       <p id="action"></p>
       <p>The actual peer, cable condition and customer impact remain unverified. Service access and isolation need their own tests. No equipment changes requested.</p>
-      <a>Try another observation →</a>
+      <div class="row">
+        <button id="reply" hidden>Read the technician’s reply →</button>
+        <a>Try another observation →</a>
+      </div>
     </aside>
+  </section>
+  <section hidden id="worker" tabindex="-1">
+    <small>30 Dec 2026 · 12:10:00 UTC</small>
+    <h2>What can network support compare?</h2>
+    <p>Support needs a dated reading from each end. Keep both times because the link could change. If the reply doesn’t fit the request, ask the technician again.</p>
+    <div class="lesson">
+      <strong>How to read the Linux reply</strong>
+      <p>Each port here has a Linux <strong>interface</strong> name. Match the server and the interface in the file path to the plan. Accept readings from 12:07:00 through 12:10:00 UTC.</p>
+      <p><code>cat</code> reads a file. For example, a <code>1</code> from <code>enp5s0/carrier</code> means Linux saw a link on enp5s0 alone. A <code>0</code> means link down.</p>
+    </div>
+    <div class="strip">
+      <div>Planned worker<br/><strong>{workerPort}</strong></div>
+      <div>Switch report<br/><strong class="switch-reading"></strong></div>
+    </div>
+    <small>Simulated reply · Read-only</small>
+    <p id="captured"></p>
+    <pre>$ cat /sys/class/net/<wbr/><span></span></pre>
+    <div id="decision">
+      <h2>What should you record?</h2>
+      <div class="options">
+        <button data-worker="up">Worker reported link up</button>
+        <button data-worker="down">Worker reported link down</button>
+        <button data-worker="port">Request the planned interface</button>
+        <button data-worker="time">Request a more recent reading</button>
+      </div>
+      <p role="status"></p>
+    </div>
+    <div hidden id="draft" tabindex="-1">
+      <h2></h2>
+      <small>30 Dec 2026 · Plan for {workerPort}</small>
+      <p class="switch-reading"></p>
+      <p id="comparison"></p>
+      <p id="limit"></p>
+      <button id="another">Try another worker reply →</button>
+    </div>
   </section>
   <footer><a href="../worker-move/">Review the move</a><a href="../study/">Study catalog</a></footer>
 </main>
 </Frame>
 <script>
-  import {records,connection,endpoint,assess,samples,accepts,correction,agentYaml} from '../trace.mjs'
+  import {records,connection,endpoint,assess,samples,accepts,correction,agentYaml,workerReplies,compareWorker} from '../trace.mjs'
   const params=new URLSearchParams(location.search)
   const index=['1','2','3'].indexOf(params.get('case')||'1')
   const sample=samples[index]||samples[0]
@@ -135,8 +173,13 @@ import {records,endpoint} from '../trace.mjs'
       const output=step.querySelector('article')!
       output.querySelector('code')!.textContent='$ '+command
       const excerpt=output.querySelector('pre')!
-      if(i===2)excerpt.textContent=agentYaml(sample)
-      else{
+      if(i===2){
+        const [prefix,suffix]=agentYaml(sample).split('"'+sample.time+'"')
+        const stamp=document.createElement('time')
+        stamp.dateTime=sample.time
+        stamp.textContent='"'+sample.time+'"'
+        excerpt.replaceChildren(prefix,stamp,suffix)
+      }else{
         // Keep the identifier together visually without changing the YAML text.
         const [prefix,suffix]=yaml.split(connection)
         const name=document.createElement('span')
@@ -183,7 +226,54 @@ import {records,endpoint} from '../trace.mjs'
     note.querySelector('#observation')!.textContent=result.report
     note.querySelector('#action')!.textContent=result.action
     note.querySelector('a')!.href=index===2?'./':index===1?'?case=3':'?case=2'
+    reply.hidden=result.call!=='down'
     reveal(note)
+  }
+
+  const reply=note.querySelector<HTMLButtonElement>('#reply')!
+  const worker=document.querySelector<HTMLElement>('#worker')!
+  const decision=worker.querySelector<HTMLElement>('#decision')!
+  const feedback=decision.querySelector<HTMLElement>('[role=status]')!
+  const draft=worker.querySelector<HTMLElement>('#draft')!
+  const first=workerReplies.findIndex((_,i)=>String(i+1)===params.get('reply'))
+  let position=Math.max(0,first)
+  function showReply(){
+    const reading=workerReplies[position]
+    const finding=endpoint+' · '+result.call+' at '+sample.time.slice(11,19)+' UTC'
+    worker.querySelector('.switch-reading')!.textContent=finding
+    draft.querySelector('.switch-reading')!.textContent='Switch Agent · '+finding
+    worker.querySelector('#captured')!.textContent=reading.host+' · '+reading.time.slice(11,19)+' UTC'
+    worker.querySelector('pre span')!.textContent=reading.iface+'/carrier\n'+reading.carrier
+    feedback.textContent=''
+    decision.hidden=false
+    draft.hidden=true
+    reveal(worker)
+  }
+  reply.onclick=()=>{
+    reply.hidden=true
+    showReply()
+  }
+  for(const button of decision.querySelectorAll('button'))button.onclick=()=>{
+    const comparison=compareWorker(workerReplies[position])
+    if(button.dataset.worker!==comparison.call){
+      feedback.textContent=comparison.hint!
+      feedback.scrollIntoView({block:'nearest'})
+      return
+    }
+    decision.hidden=true
+    const usable=comparison.call==='up'||comparison.call==='down'
+    draft.querySelector('h2')!.textContent=usable?'Draft for network support':'Follow-up for the technician'
+    draft.querySelector('#comparison')!.textContent=comparison.note
+    draft.querySelector('#limit')!.textContent=(
+      comparison.call==='up'?'The readings differ. Do they cover the same physical link? ':
+      comparison.call==='down'?'Each reported down at its own time. We can’t tell what happened in between. ':
+      ''
+    )+'We haven’t confirmed the actual connection, cause or impact on Kite.'
+    reveal(draft)
+  }
+  draft.querySelector('button')!.onclick=()=>{
+    position=(position+1)%workerReplies.length
+    showReply()
   }
 </script>
 <style>
@@ -196,10 +286,11 @@ p{margin:10px 0;color:#c6d5e2}
 strong,label{color:white;font-weight:650}
 small,summary,.strip span{color:#90ecd7;font-weight:650}
 summary,button{cursor:pointer}
+.row{align-items:center}
 .strip,.row,footer{display:flex;flex-wrap:wrap;gap:10px}
 .strip{justify-content:space-between;background:#113438;border-left:4px solid #90ecd7;padding:12px;margin:14px 0}
 section{margin:18px 0;padding:clamp(12px,3vw,20px);background:#102433;border:1px solid #345267;border-radius:14px}
-article,aside,#next{scroll-margin:12px}
+article,aside,#next,#worker,#draft{scroll-margin:12px}
 #report details{margin:12px 0}#report summary{padding-block:10px}
 .lesson,#next,aside{margin-top:16px}
 .lesson,#finding{padding:12px;border-left:3px solid #90ecd7;background:#14343d}
@@ -215,6 +306,9 @@ code,pre,input,textarea{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywh
 code{color:#98efd9}
 .pattern,article code{display:block;border-left:3px solid #51c6aa;padding:6px 12px;background:#14343d}
 pre{margin:0;white-space:pre-wrap;background:#06111b;padding:12px;color:#e5f4ff}
+pre :global(time){white-space:nowrap}
+#worker pre{margin-bottom:16px}
+#draft{background:#15383b;padding:14px;border-radius:12px}
 pre :global(.connection-name){display:inline-block;max-width:100%;background:#16463f;color:#aeffe7;user-select:all;-webkit-user-select:all;vertical-align:top}
 textarea,input{display:block;box-sizing:border-box;width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #7094aa;background:#07121d;color:white;margin:8px 0}
 button{border:1px solid #58778e;border-radius:8px;font:inherit;font-weight:650;padding:10px 14px;min-height:46px;cursor:pointer;background:#8ae9cf;color:#082030}

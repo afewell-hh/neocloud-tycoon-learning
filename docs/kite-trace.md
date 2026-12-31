@@ -23,3 +23,11 @@ Ask the operator to select a follow-up after reporting the port. For fresh down,
 ## First synthetic rehearsal · 803c8db
 
 The direct phone reader and returning laptop reader both located the active worker and identified the down report on the first try. Both requested a dated worker-side reading and withheld a diagnosis. The phone reader saw a long identifier wrap at a double hyphen. The laptop reader had to scroll back to the plan and only encountered the term frontend in the recap. Keep the full name together, explain the network’s job at entry and let the operator reopen the same Connection while answering. Preserve the original YAML when copying. Browser checks failed before the display and recall changes and passed afterward. Recheck the other reports on swapped routes and record assisted actions separately on #48.
+
+## What can support compare? · Studio #50
+
+After the dated worker request in case 3, let the operator draft one more line for network support. Keep the switch observation and its time in view. Read a fictional technician reply, match the server and Linux interface to the server port in the Connection, then check the same three-minute window before interpreting the digit. Model a different interface first. Show the two observations with independent times in the draft. Even recent samples could bracket a change. Neither proves the peer, a cause or customer impact.
+
+Use the [Linux network interface ABI](https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-class-net) for the carrier file on an enabled physical Ethernet interface. The technician supplies the host and collection time separately. No command runs. A worker reporting carrier can differ from the earlier switch reading. A different interface can report the same carrier. An old zero can also look deceptively consistent with the switch. Replay alternative replies against the same switch evidence without repeating lookups. Keep the first two tickets unchanged. No new route, credit or saved state.
+
+Before implementation check the two valid readings, the wrong interface, old, future, unknown and missing data. Rehearse recovery, keyboard focus, replay, narrow timestamps and unchanged YAML text. Ask fresh readers what they would send, what they would ask for again and what remains unknown. Correct choices alone cannot establish independent troubleshooting.
