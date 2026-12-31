@@ -3,11 +3,27 @@ import Frame from '../components/Frame.astro'
 import {example,sets,assess} from '../service.mjs'
 const tickets=[example,...sets.flat()]
 ---
-<Frame title="Check Kite’s worker access" optional>
+<Frame title="Who can reach Kite’s private AI service?" optional>
 <main>
   <small>Northstar / Hall 01 · Simulated records · No credit</small>
-  <h1>Which worker reached Kite?</h1>
-  <p>The crew cleared earlier holds and attached the servers. Check that the assigned worker reached Kite’s model service and guest-2 stayed out. Use the supplied reports only.</p>
+  <h1>Who can reach Kite’s private AI service?</h1>
+  <div class="brief">
+    <p>You’re Northstar Compute’s <strong>network operator</strong> on duty. Your customer, <strong>Kite Robotics</strong>, is getting ready to run its first AI job on a new GPU cluster.</p>
+    <p>The installation team has connected a new batch of <strong>workers</strong> to Kite’s private network. These servers run Kite’s jobs. For this job, each worker sends camera images to a model on <strong>server-03</strong> that identifies objects for Kite’s robots.</p>
+    <p>Before handover, you need to check access from both sides. Can the assigned worker reach the service? Can you show that <strong>guest-2</strong>, a test machine belonging to another customer, was blocked?</p>
+  </div>
+  <figure>
+    <figcaption>What should happen in the worked example</figcaption>
+    <div class="plan">
+      <div class="client"><b data-worker>server-{example.host}</b><span>Kite’s worker</span></div>
+      <div class="path allow">Should get a reply<span aria-hidden="true"></span></div>
+      <div class="client"><b>guest-2</b><span>Other customer</span></div>
+      <div class="path block">Should be blocked<span aria-hidden="true"></span></div>
+      <div class="target"><b>server-03</b><span>Kite’s model service</span></div>
+    </div>
+  </figure>
+  <p class="instructions">The test team can check access without sending any images. They ask the service at <code>/ready</code> if it’s available. It answers <strong>“Kite ready”</strong> when a request gets through.</p>
+  <p class="instructions">Follow the example, then review five independent tickets. The assigned worker changes each time. For each ticket, report what happened to both requests and decide whether to pass, hold or escalate.</p>
   <noscript>Enable JavaScript to try new hosts after this example.</noscript>
   {tickets.map((t,i)=>{
     const {worker,guest,action}=assess(t)
@@ -21,7 +37,7 @@ const tickets=[example,...sets.flat()]
       : worker==='lease'
       ? ['The lease lists server-'+t.leaseHost+' at '+t.lease+'. The current host is server-'+t.host+' at '+t.address+'.','Ask support to reconcile the lease before retesting.']
       : ['The test source was server-'+t.sourceHost+' at '+t.source+'. The assigned worker is server-'+t.host+' at '+t.address+'.','Ask the test team for a fresh check from the assigned worker.']
-    return <section data-set={i===0?0:i<=5?1:2} hidden={!!i}>
+    return <section data-host={t.host} data-set={i===0?0:i<=5?1:2} hidden={!!i}>
       <header>
         <small>{i?'Ticket '+number+' of 5':'Worked example'} · <span data-set-label></span></small>
         <h2 tabindex="-1">Assigned worker <span>·</span> server-{t.host}</h2>
@@ -30,15 +46,19 @@ const tickets=[example,...sets.flat()]
       <form autocomplete="off">
         <div class="pair">
           <article>
-            <h3>1 · Check the worker</h3>
-            <p>Approved attachment · server-{t.host} <br/><code>kite-practice/workers</code> · 10.10.20.0/24</p>
+            <h3>1 · Did the assigned worker get a reply?</h3>
+            <p>The team assigned server-{t.host} to Kite’s worker subnet <code>kite-practice/workers</code> (<code>10.10.20.0/24</code>).</p>
+            <p><b>Test source</b> shows which machine sent the request, recorded before address translation.</p>
             <dl>
               <dt>Current host</dt><dd>server-{t.host} · enp2s1<br/>{t.address}/24</dd>
               <dt>Current lease</dt><dd>server-{t.leaseHost} · enp2s1<br/>{t.lease}</dd>
               <dt>Test source</dt><dd>server-{t.sourceHost} · enp2s1<br/>{t.source}</dd>
-              <dt>Reply</dt><dd>{t.reply}</dd>
+              <dt>Service reply</dt><dd>{t.reply}</dd>
             </dl>
-            {i===0?<p class="guide">DHCP assigns the worker an address for a limited time. Match the assigned server and interface across all three rows. Here all three addresses end in .11 and the test got the expected <b>Kite ready</b> reply.</p>:
+            {i===0?<div class="guide">
+              <p><b>Start with the worker.</b> Its network interface, <code>enp2s1</code>, has address <code>{t.address}</code>. The <code>/24</code> describes the subnet. DHCP lends the worker that address for a limited time. The lease records who has it now.</p>
+              <p><b>Now trace the request.</b> The host, lease and test source all identify server-{t.host}, the same interface and the same IP address. So the reply from server-03 proves this worker reached the service. A reply to a different machine would leave this worker untested.</p>
+            </div>:
               <label>Worker finding
                 <select name="worker" required data-key={worker}>
                   <option value="">Choose a finding…</option>
@@ -49,13 +69,17 @@ const tickets=[example,...sets.flat()]
               </label>}
           </article>
           <article>
-            <h3>2 · Check the guest</h3>
-            <p>Outside client · guest-2<br/>Both rows start at {t.time} UTC</p>
+            <h3>2 · Did the network block the guest?</h3>
+            <p>The guest machine guest-2 tried the same service. Compare its report with the observed decision from the network policy log.</p>
+            <p>Both records start at {t.time} UTC. Each request has its own ID, even when two start in the same second.</p>
             <dl>
               <dt>Client report</dt><dd>guest-2 · {t.request}<br/>{t.outside}</dd>
-              <dt>Network policy</dt><dd>guest-2 · {t.event}<br/>{t.decision}</dd>
+              <dt>Policy log</dt><dd>guest-2 · {t.event}<br/>{t.decision}</dd>
             </dl>
-            {i===0?<p class="guide">A timeout means silence. Look for an independent network decision of <b>deny</b> for the same request. Q28 matches here. Two attempts can start in the same second, so time alone is insufficient.</p>:
+            {i===0?<div class="guide">
+              <p><b>Start with the guest.</b> A timeout means guest-2 received no reply in time. A slow service could cause that too. You still need evidence that the network blocked this request.</p>
+              <p><b>Match the request ID.</b> The guest’s request ID was <code>{t.request}</code>. The policy log says <b>deny</b> for <code>{t.event}</code>. Those IDs match, so you can confirm the network blocked this attempt.</p>
+            </div>:
               <label>Guest finding
                 <select name="guest" required data-key={guest}>
                   <option value="">Choose a finding…</option>
@@ -78,12 +102,15 @@ spec:
   subnet: kite-practice/workers`}</pre>
           <code>server-{t.host} · ip -brief address</code>
           <pre>enp2s1  UP  {t.address}/24</pre>
-          <p>Compare the address before /24 with the lease and source. The test team recorded the source before any translation. A separate observer matched guest requests to policy decisions. Request IDs are fictional.</p>
+          <p>The attachment describes which subnet the server should use. The host output shows the address it actually has. Compare the address before /24 with the lease and test source. Request IDs in this exercise are fictional.</p>
         </details>
         {i===0?<div class="example">
-          <h3>Pass this pair only</h3>
-          <p>Hold and request a recheck if the worker evidence differs or a timeout lacks a matching denial. If the guest gets the expected reply, escalate to support immediately. Only Kite can accept service.</p>
-          <button type="button" data-next>Try five new hosts →</button>
+          <h3>What would you tell the next shift?</h3>
+          <p class="report">“The worker server-{t.host} reached Kite’s service on server-03. The network blocked guest-2’s request {t.request}.”</p>
+          <p><strong>Pass this pair only.</strong> These two requests tell us about this worker and this guest attempt. Only Kite can accept the cluster.</p>
+          <p><strong>Hold and request a recheck</strong> if the worker records disagree or the guest times out without a matching denial.</p>
+          <p><strong>Escalate immediately</strong> if the guest gets “Kite ready”. Another customer has reached Kite’s private service.</p>
+          <button type="button" data-next>Review five new tickets →</button>
         </div>:<div class="decision">
           <label>3 · What will you report?
             <select required name="action" data-key={action} data-hint={evidence}>
@@ -128,6 +155,8 @@ spec:
       step.hidden=true
       const next=steps[i+1]
       next.hidden=false
+      document.querySelector('[data-worker]')!.textContent='server-'+next.dataset.host
+      document.querySelector('figcaption')!.textContent='Expected access for ticket '+(i+1)+' of 5'
       next.querySelector('h2')!.focus({preventScroll:true})
       next.scrollIntoView()
     })
@@ -172,6 +201,33 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.04em}
 h2{line-height:1.2;font-size:24px}h3{font-size:19px}
 small,h2 span{color:#8ee9d2;font-weight:650}
 p,dt{color:#c0d0df}
+strong,.guide b,article p b{color:#f3faff}
+.brief,.instructions{max-width:81ch}
+.brief p,.guide p,.example p{margin:10px 0}
+figure{margin:18px 0;background:#102433;border:1px solid #345267;border-radius:14px;padding:14px 18px}
+figcaption{color:#8ee9d2;font-weight:650;margin-bottom:12px}
+.plan{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:10px 16px;font-size:15px}
+.client,.target{display:grid;background:#091c29;border-radius:9px;padding:9px 14px}
+.client span,.target span{color:#c0d0df}
+.target{grid-area:1/3/3/4;align-self:stretch;align-content:center;background:#173448;border:1px solid #4e7185}
+.path{font-weight:600;font-size:14px;text-align:center}
+.allow{color:#8ee9d2}
+.block{color:#ffdb99}
+.path span{display:block;position:relative;border-top:2px solid;margin:8px 3px 4px 0}
+.block span{border-top-style:dashed}
+.path span:after{content:"";position:absolute;right:0;top:-6px;height:10px;border-right:3px solid}
+.allow span:after{width:8px;height:8px;border-top:3px solid;transform:rotate(45deg)}
+.guide{border-left:2px solid #44928a;padding-left:12px}
+.report{font-style:italic;color:#ddfff7}
+@media(max-width:620px){
+  figure{padding:12px}
+  .plan{grid-template-columns:1fr 1fr;gap:8px 12px;font-size:14px}
+  .client,.target{padding:8px}
+  .target{grid-area:3/1/4/3;text-align:center}
+  .client:nth-child(3){grid-area:1/2}
+  .path{font-size:13px;align-self:stretch;display:flex;flex-direction:column;justify-content:end}
+  .path span{width:22px;transform:rotate(90deg);margin:16px auto}
+}
 section{margin-top:18px;scroll-margin-top:12px}
 header{padding:14px 18px;background:#173448;border-radius:15px 15px 0 0}
 form{padding:16px;background:#102433;border-radius:0 0 15px 15px}
