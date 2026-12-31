@@ -1,0 +1,201 @@
+---
+import Frame from '../components/Frame.astro'
+import {example,sets,assess} from '../service.mjs'
+const tickets=[example,...sets.flat()]
+---
+<Frame title="Check Kite’s worker access" optional>
+<main>
+  <small>Northstar / Hall 01 · Simulated records · No credit</small>
+  <h1>Which worker reached Kite?</h1>
+  <p>The crew attached the servers. Check that the assigned worker reached Kite’s model service and guest-2 stayed out. Use the supplied reports only.</p>
+  <noscript>Enable JavaScript to try new hosts after this example.</noscript>
+  {tickets.map((t,i)=>{
+    const {worker,guest,action}=assess(t)
+    const number=(i-1)%5+1
+    const note=action==='pass'?'The worker’s address, lease and test source agree. The guest denial matches. Report only these two requests. Kite decides whether to accept service.'
+      :guest==='exposed'?'Guest-2 received Kite’s response. Hold handover and send both results and the policy record to support immediately. Leave the configuration alone.'
+      :guest==='unknown'?'The denial covers '+t.event+'. Ask support for the policy record for '+t.request+' from guest-2 at '+t.time+' UTC.'
+      :worker==='lease'?'The current lease is for server-'+t.leaseHost+' at '+t.lease+'. Ask support to reconcile it with server-'+t.host+' at '+t.address+' before retesting.'
+      :'The reply came back to server-'+t.sourceHost+' at '+t.source+'. Ask the test team for a fresh check from server-'+t.host+' at '+t.address+'.'
+    return <section data-set={i===0?0:i<=5?1:2} hidden={!!i}>
+      <header>
+        <small>{i?'Ticket '+number+' of 5':'Worked example'} · <span data-set-label></span></small>
+        <h2 tabindex="-1">Server {t.host} <span>→</span> model service</h2>
+        <p>Current tests · server-03 · <code>10.10.10.20:8443/ready</code> · HTTPS</p>
+      </header>
+      <form autocomplete="off">
+        <div class="pair">
+          <article>
+            <h3>1 · Check the worker</h3>
+            <p>Approved attachment · server-{t.host} <br/><code>kite-practice/workers</code> · 10.10.20.0/24</p>
+            <dl>
+              <dt>Current host</dt><dd>server-{t.host} · enp2s1<br/>{t.address}/24</dd>
+              <dt>Current lease</dt><dd>server-{t.leaseHost} · enp2s1<br/>{t.lease}</dd>
+              <dt>Test source</dt><dd>server-{t.sourceHost} · enp2s1<br/>{t.source}</dd>
+              <dt>Reply</dt><dd>{t.reply}</dd>
+            </dl>
+            {i===0?<p class="guide">DHCP assigns the worker an address for a limited time. Match the assigned server and interface across all three rows. Here all three addresses end in .11 and the test got the expected <b>Kite ready</b> reply.</p>:
+              <label>Worker finding
+                <select name="worker" required data-key={worker}>
+                  <option value="">Choose a finding…</option>
+                  <option value="verified">Lease and test match</option>
+                  <option value="lease">Lease differs from host</option>
+                  <option value="source">Wrong test source</option>
+                </select>
+              </label>}
+          </article>
+          <article>
+            <h3>2 · Check the guest</h3>
+            <p>Outside client · guest-2<br/>Both rows start at {t.time} UTC</p>
+            <dl>
+              <dt>Client report</dt><dd>guest-2 · {t.request}<br/>{t.outside}</dd>
+              <dt>Network policy</dt><dd>guest-2 · {t.event}<br/>{t.decision}</dd>
+            </dl>
+            {i===0?<p class="guide">A timeout means silence. Look for an independent network decision of <b>deny</b> for the same request. Q28 matches here. Two attempts can start in the same second, so time alone is insufficient.</p>:
+              <label>Guest finding
+                <select name="guest" required data-key={guest}>
+                  <option value="">Choose a finding…</option>
+                  <option value="unknown">No matching denial for timeout</option>
+                  <option value="blocked">Denied this attempt</option>
+                  <option value="exposed">Guest reached the service</option>
+                </select>
+              </label>}
+          </article>
+        </div>
+        <details>
+          <summary>Read the attachment and host output</summary>
+          <p>Each ticket stands alone. The crew verified the physical link, the current attachment and the static service address. These are shortened simulated readings.</p>
+          <code>kubectl get vpcattachments -o yaml</code>
+          <pre>{`kind: VPCAttachment
+spec:
+  connection: server-${t.host}--unbundled--leaf-02
+  subnet: kite-practice/workers`}</pre>
+          <code>server-{t.host} · ip -brief address</code>
+          <pre>enp2s1  UP  {t.address}/24</pre>
+          <p>Compare the address before /24 with the lease and source. The test team recorded the source before any translation. A separate observer matched guest requests to policy decisions. Request IDs are fictional.</p>
+        </details>
+        {i===0?<div class="example">
+          <h3>Pass this pair only</h3>
+          <p>Hold and request a recheck if the worker evidence differs or a timeout lacks a matching denial. If the guest gets the expected reply, escalate to support immediately. Only Kite can accept service.</p>
+          <button type="button" data-next>Try five new hosts →</button>
+        </div>:<div class="decision">
+          <label>3 · What will you report?
+            <select required name="action" data-key={action}>
+              <option value="">Choose an action…</option>
+              <option value="pass">Pass this pair only</option>
+              <option value="hold">Hold and request a recheck</option>
+              <option value="escalate">Escalate guest access now</option>
+            </select>
+          </label>
+          <button>Check report</button>
+        </div>}
+        <div role="status"></div>
+      </form>
+      {i>0 && <aside hidden tabindex="-1">
+        <small data-result></small>
+        <h3>Server {t.host} · {action==='pass'?'Pass this pair':action==='hold'?'Hold for a recheck':'Escalate guest access'}</h3>
+        <p>{note}</p>
+        {number<5?<button type="button" data-next>Next ticket →</button>:<>
+          <h3>Shift log · Five reports</h3>
+          <ul></ul>
+          <p>These independent checks cannot establish training performance or customer acceptance. Reloading clears your reports.</p>
+          <a href="../isolation/">Practice more tenant checks →</a>
+        </>}
+      </aside>}
+    </section>
+  })}
+  <footer><a href="../study/">Study catalog</a><a href="../readiness/">Switch handover</a><a id="repeat" href="?set=2">Try another set</a></footer>
+</main>
+</Frame>
+<script>
+  const set=new URLSearchParams(location.search).get('set')==='2'?'2':'1'
+  if(set==='2') document.querySelector('#repeat')!.setAttribute('href','./')
+  const steps=document.querySelectorAll<HTMLElement>('section[data-set="0"],section[data-set="'+set+'"]')
+  const log:string[]=[]
+  const hints:Record<string,string>={
+    worker:'Check the lease host and address first. Compare both the test server and its address with the host before /24.',
+    guest:'Did the guest get a reply? For a timeout compare the request IDs and check the policy decision.',
+    action:'Escalate guest access. Pass only with a verified worker and a matching guest denial. Otherwise hold.'
+  }
+  steps.forEach((step,i)=>{
+    step.querySelector('[data-set-label]')!.textContent='Set '+set+(set==='2'&&!i?' · Same example, different hosts':'')
+    step.querySelector('[data-next]')?.addEventListener('click',()=>{
+      step.hidden=true
+      const next=steps[i+1]
+      next.hidden=false
+      next.querySelector('h2')!.focus({preventScroll:true})
+      next.scrollIntoView()
+    })
+    if(!i)return
+    let revised=false
+    const form=step.querySelector('form')!
+    const fields=[...form.querySelectorAll('select')]
+    const status=form.querySelector<HTMLElement>('[role=status]')!
+    form.onsubmit=e=>{
+      e.preventDefault()
+      const wrong=fields.find(field=>field.value!==field.dataset.key)
+      if(wrong){
+        revised=true
+        status.textContent='Last check · '+hints[wrong.name]
+        status.scrollIntoView({block:'nearest'})
+        return
+      }
+      status.textContent=''
+      for(const field of fields)field.disabled=true
+      form.querySelector('button')!.disabled=true
+      const result=step.querySelector('aside')!
+      const attempt=revised?'Revised':'First try'
+      result.querySelector('[data-result]')!.textContent='Report filed · '+attempt
+      log.push(result.querySelector('h3')!.textContent+' · '+attempt)
+      const list=result.querySelector('ul')
+      if(list)for(const line of log){
+        const item=document.createElement('li')
+        item.textContent=line
+        list.append(item)
+      }
+      result.hidden=false
+      result.focus({preventScroll:true})
+      result.scrollIntoView({block:'nearest'})
+    }
+  })
+</script>
+<style>
+:global(body){margin:0;background:#091620;color:#f3faff;font:16px/1.5 system-ui}
+main{max-width:920px;margin:auto;padding:clamp(12px,3vw,32px)}
+h1,h2,h3,p{margin:6px 0}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.04em}
+h2{line-height:1.2;font-size:24px}h3{font-size:19px}
+small,h2 span{color:#8ee9d2;font-weight:650}
+p,dt{color:#c0d0df}
+section{margin-top:18px;scroll-margin-top:12px}
+header{padding:14px 18px;background:#173448;border-radius:15px 15px 0 0}
+form{padding:16px;background:#102433;border-radius:0 0 15px 15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{padding:12px 16px;background:#091c29;border:1px solid #345267;border-radius:12px;display:flex;flex-direction:column}
+article p,header p,details{font-size:15px}
+dl{margin:8px 0 14px;display:grid;grid-template-columns:auto 1fr;gap:8px 4px;font-size:15px;border-block:1px solid #324d60;padding:10px 0}
+dd{margin:0;text-align:right}
+dd,code,pre{font:14px/1.5 ui-monospace,monospace;color:#d2eaff;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;background:#071722;padding:10px}
+label{display:block;font-weight:600;margin-top:auto;min-width:0}
+select,button{display:block;border:1px solid #58778e;border-radius:8px;background:#18364b;color:white;font:inherit;padding:10px;min-height:46px;cursor:pointer}
+select{width:100%;margin-top:6px;font-weight:400}
+button{background:#8ae9cf;color:#082030;font-weight:700}
+button:disabled{opacity:.65}select:disabled{opacity:1}
+summary,a{color:#a9dfff;cursor:pointer}
+summary{padding:12px 0}
+.example,aside{background:#15383b;padding:14px 16px;border-radius:12px}
+.example button,aside button,aside{margin-top:12px}
+.decision,footer{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.decision label{flex:1 1 280px}
+footer{justify-content:space-between;margin-top:20px;font-size:15px}
+[role=status]:not(:empty){color:#ffdb99;margin-top:12px}
+:focus-visible{outline:3px solid #ffdb99;outline-offset:3px}
+h2:focus{outline:none}
+@media(max-width:760px){
+.pair{grid-template-columns:minmax(0,1fr)}
+form{padding:10px}article,header{padding:10px}
+button{width:100%}
+dd{font-size:13px}
+}
+</style>
