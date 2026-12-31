@@ -18,3 +18,12 @@ TRANSFER_BROWSER=1 node --test test/tenant-transfer.test.mjs
 ```
 
 The second command also runs Chrome offline at phone and desktop widths. Check keyboard focus, recovery, replay and readable wrapping. Browser checks establish simulated behavior only. Independent review and learner outcomes remain separate.
+
+## First review · synthetic readers only
+
+Two synthetic readers finished Lark at e150cc4 and recovered from deliberate errors. These observations concern the interface. They provide no evidence of human learning or live access.
+
+- **Phone, 390 × 844.** Changing an answer dismissed the hint. The controls moved roughly 140 pixels and the reader selected an unintended answer. Keep the previous hint until the next submission. Check that the submit button stays put while the learner corrects the call.
+- **Laptop, 1366 × 850.** The request question appeared around y=548 but its readings were below the screen at y=982 and y=1051. Move the original readings immediately above the question. Check that the policy record and question fit together on the first laptop screen.
+
+Both regression checks failed before revision. The worker assignment stays constant across each tenant’s files. Use the alternate tenant for a fresh review.

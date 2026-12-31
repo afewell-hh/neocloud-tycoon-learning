@@ -26,7 +26,7 @@ h2 {font-size:1.3rem}
 p {color:#c5d5e5;margin:.5rem 0 1.2rem;max-width:73ch}
 main>p {font-size:1.05rem}
 .layout {display:grid;grid-template-columns:1.2fr 1fr;align-items:start;gap:clamp(1rem,3vw,2.5rem);margin-top:2rem}
-section,article,fieldset {min-width:0}
+.layout>*,fieldset {min-width:0}
 article {background:#142233;padding:clamp(1rem,2vw,1.6rem);border:1px solid var(--line);border-radius:1.1rem}
 main>article {margin:1rem 0}
 main>article div {margin-top:.5rem}
@@ -37,6 +37,10 @@ dt {font-size:.88rem;color:var(--pale);padding-top:.7rem}
 dd {margin:0;padding-bottom:.7rem}
 dd,dt {padding-inline:1rem}
 dd:not(:last-child) {border-bottom:1px solid var(--line)}
+form dl {margin:1rem 0}
+form dt,form dd {padding-inline:.8rem}
+form dt {padding-top:.4rem}
+form dd {padding-bottom:.4rem}
 aside,#feedback {margin:1rem 0;border-left:3px solid #ffd596;padding-left:1rem}
 aside strong,#feedback strong {color:#ffd596}
 fieldset {border:0;padding:0;margin:1.2rem 0}

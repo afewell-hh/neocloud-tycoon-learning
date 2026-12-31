@@ -7,26 +7,29 @@ function show(html) {
   window.scrollTo(0,0)
 }
 
-function evidence(team, file) {
+function plan(team) {
   const {tenant, target, address, guest} = team
-  const {request, event, time, exposed, workerTimeout} = file
   const ready = tenant + ' ready'
-  const scope = `${tenant} · ${target} · ${guest}`
   return `<section>
     <h2>01 &nbsp; Network plan</h2>
     <p>Each YAML block assigns one server link to a subnet, a section of the customer’s network. Find <code>/workers</code> and read the server number under <code>connection</code> in that block.</p>
     <pre><code>${attachments(team)}</code></pre>
     <h2>02 &nbsp; Service check</h2>
     <p>Both clients tried ${tenant}’s <strong>${target}</strong> service at <code>https://${address}</code>. Only the worker should get “${ready}”. The outside client, ${guest}, should time out.</p>
-    <dl>
+  </section>`
+}
+
+function records({tenant, target, guest}, {request, event, time, exposed, workerTimeout}) {
+  const ready = tenant + ' ready'
+  const scope = `${tenant} · ${target} · ${guest}`
+  return `<dl>
       <dt>Worker reply</dt>
       <dd>${workerTimeout ? 'timeout' : ready}</dd>
       <dt>Outside attempt · ${scope}</dt>
       <dd>${request} · ${time} UTC · ${exposed ? ready : 'timeout'}</dd>
       <dt>Policy record · ${scope}</dt>
       <dd>${event} · ${time} UTC · ${exposed ? 'allow' : 'deny'}</dd>
-    </dl>
-  </section>`
+  </dl>`
 }
 
 function example() {
@@ -34,7 +37,7 @@ function example() {
     <h1 tabindex="-1">Can Kite take over?</h1>
     <p>You're the incoming network operator. Kite rents space at Northstar. The last shift verified the links and addresses. Check who can reach the service using only these records. Leave the network unchanged.</p>
     <div class="layout">
-      ${evidence(shifts[0], shifts[0].files[0])}
+      <div>${plan(shifts[0])}${records(shifts[0], shifts[0].files[0])}</div>
       <article>
         <small>Read the evidence</small>
         <h2>Start with the worker</h2>
@@ -86,12 +89,13 @@ function exercise(index) {
     <h1 tabindex="-1">${tenant}’s shift</h1>
     <p>Decide whether to hand over this service. Treat each file as a separate shift with verified links and addresses. All records in a file come from the same day.</p>
     <div class="layout">
-      ${evidence(shift, file)}
+      ${plan(shift)}
       <article>
         <small>Decision desk</small>
         <h2>Your call</h2>
         <form>
           ${choices('host','Which server belongs to the workers subnet?', [worker, service].sort().map(id => [id, 'server-'+id]))}
+          ${records(shift, file)}
           ${choices('match',`Which attempt does the policy record cover?`, [
             ['same', `This outside request (${file.request})`], ['different','A different request']
           ])}
@@ -106,7 +110,6 @@ function exercise(index) {
   const form = main.querySelector('form')
   const feedback = document.querySelector('#feedback')
   const next = document.querySelector('#next')
-  form.onchange = () => { feedback.hidden = true }
   form.onsubmit = event => {
     event.preventDefault()
     const data = new FormData(form)
@@ -127,7 +130,7 @@ function exercise(index) {
     if (hint) {
       feedback.innerHTML = `<strong>Try again</strong><p>${hint}</p>`
     } else {
-      form.hidden = true
+      for (const item of form.querySelectorAll('fieldset, button')) item.hidden = true
       feedback.innerHTML = '<h2>Agreed · Shift note</h2>' + note(file)
       next.hidden = false
     }

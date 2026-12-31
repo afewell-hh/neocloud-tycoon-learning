@@ -39,8 +39,8 @@ if (process.env.TRANSFER_BROWSER) test('offline phone and desktop handovers', as
   const browser = await chromium.launch(process.env.CHROME_PATH ?
     {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
   try {
-    for (const width of [360, 1366]) {
-      const page = await browser.newPage({viewport:{width,height:800}, reducedMotion:'reduce'})
+    for (const [width,height] of [[360,800],[390,844],[1366,850]]) {
+      const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'})
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
       page.on('request', req => assert.equal(new URL(req.url()).protocol, 'file:'))
@@ -58,6 +58,11 @@ if (process.env.TRANSFER_BROWSER) test('offline phone and desktop handovers', as
         const calls = shift === 1 ? ['seek','pass','outside'] : ['pass','seek','worker']
         for (const action of calls) {
           await fit()
+          const policy = await page.locator('dd').last().boundingBox()
+          const question = await page.locator('legend').nth(1).boundingBox()
+          assert.ok(question.y > policy.y && question.y - policy.y < 100,
+            'read the policy record immediately before the request question')
+          if (width === 1366) assert.ok(question.y + question.height <= height)
           await click('Check my call')
           assert.equal(await page.locator('#next').isVisible(), false)
           if (action === calls[0]) {
@@ -75,8 +80,14 @@ if (process.env.TRANSFER_BROWSER) test('offline phone and desktop handovers', as
           await choose(action === 'pass' ? 'seek' : 'pass')
           await click('Check my call')
           assert.equal(await page.locator('#next').isVisible(), false)
-          assert.ok(await page.locator('#feedback').innerText())
+          const hint = page.locator('#feedback')
+          const message = await hint.innerText()
+          const submit = page.getByRole('button', {name:'Check my call'})
+          const before = await submit.boundingBox()
           await choose(action)
+          assert.ok(await hint.isVisible(), 'keep last hint while changing the call')
+          assert.equal(await hint.innerText(), message)
+          assert.equal((await submit.boundingBox()).y, before.y, 'submit target stays put')
           await click('Check my call')
           assert.ok(await page.locator('#next').isVisible())
           await fit()
