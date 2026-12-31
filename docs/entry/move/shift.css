@@ -70,3 +70,7 @@ article dd {padding-bottom:.4rem}
 pre {line-height:1.4}
 pre code {line-height:inherit}
 header {flex-wrap:wrap}
+summary {color:var(--mint);cursor:pointer;font-weight:650;padding-block:.6rem}
+summary:focus-visible {outline:3px solid #ffd596;outline-offset:3px}
+.fresh,.fresh + dd {color:var(--mint);background:#143538}
+dl {overflow:hidden}

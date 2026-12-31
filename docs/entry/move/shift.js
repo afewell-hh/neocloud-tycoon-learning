@@ -53,34 +53,37 @@ function options(name,question,rows) {
   ).join('') + '</fieldset>'
 }
 
-function evidence(file) {
+function evidence(file,retested = false) {
   const {host,time,request,event,guestTime} = file
+  const label = (text,changed) => retested && changed
+    ? `<dt class="fresh">New · ${text}</dt>` : `<dt>${text}</dt>`
   return `<dl>
-    <dt>Worker · server-${host} · ${time} UTC</dt><dd>Lark ready</dd>
-    <dt>Outside · guest-6 · ${guestTime} UTC</dt><dd>${request} · timeout</dd>
-    <dt>Policy observer · guest-6 · ${guestTime} UTC</dt><dd>${event} · deny</dd>
+    ${label(`Worker · server-${host} · ${time} UTC`,!alternate)}<dd>Lark ready</dd>
+    ${label(`Outside · guest-6 · ${guestTime} UTC`,alternate)}<dd>${request} · timeout</dd>
+    ${label(`Policy observer · guest-6 · ${guestTime} UTC`,alternate)}<dd>${event} · deny</dd>
   </dl>`
 }
 
 function exercise(retested) {
   const file = readings(alternate,retested)
   const action = call(file)
-  show(`<small>Lark &nbsp; / &nbsp; Case ${alternate ? 2 : 1} &nbsp; / &nbsp; ${retested ? 'Retest' : 'Change review'}</small>
-    <h1 tabindex="-1">Check the new worker</h1>
-    <p>Northstar’s shift lead approved replacing server-09 with spare server-17. The crew confirmed the move, links and addresses at <strong>10:00 UTC</strong> today. The catalog stayed on server-10.</p>
+  const planReview = `<small>Attachment plan &nbsp; / &nbsp; YAML excerpts</small>
+    <h2>Before the move</h2>
+    <pre><code>${plan('09')}</code></pre>
+    <h2>After the move</h2>
+    <pre><code>${plan('17')}</code></pre>`
+  const approval = 'Northstar’s shift lead approved replacing server-09 with spare server-17. The crew confirmed the move, links and addresses at <strong>10:00 UTC</strong> today. The catalog stayed on server-10.'
+  show(`<small>Lark &nbsp; / &nbsp; Case ${alternate ? 2 : 1} &nbsp; / &nbsp; ${retested ? 'Updated readings' : 'Change review'}</small>
+    <h1 tabindex="-1">${retested ? 'Retest complete' : 'Check the new worker'}</h1>
+    ${retested ? '' : `<p>${approval}</p>`}
     <div class="layout">
-      <section>
-        <small>Attachment plan &nbsp; / &nbsp; YAML excerpts</small>
-        <h2>Before the move</h2>
-        <pre><code>${plan('09')}</code></pre>
-        <h2>After the move</h2>
-        <pre><code>${plan('17')}</code></pre>
-      </section>
+      ${retested ? `<details><summary>Review the 10:00 UTC move and YAML</summary>
+        <p>${approval}</p>${planReview}</details>` : `<section>${planReview}</section>`}
       <article>
-        <small>Today &nbsp; / &nbsp; ${retested ? 'Updated readings' : 'Supplied readings'}</small>
+        <small>Today &nbsp; / &nbsp; ${retested ? (alternate ? 'Guest check repeated' : 'Worker check repeated') : 'Supplied readings'}</small>
         <h2>Lark · catalog</h2>
-        <p>Both clients targeted <code>https://10.31.10.24:9443/status</code>. Only the current worker should receive “Lark ready”.</p>
-        ${evidence(file)}
+        <p>Check two clients at <code>https://10.31.10.24:9443/status</code>. The new worker should receive “Lark ready” and the network should deny guest-6.</p>
+        ${evidence(file,retested)}
         <form>
           ${options('host','Which worker needs proven access now?',
             ['09','10','17'].map(id => [id,'server-'+id]))}
@@ -96,6 +99,7 @@ function exercise(retested) {
       </article>
     </div>`)
 
+  if (retested) main.querySelector('details').open = matchMedia('(min-width: 57rem)').matches
   const form = main.querySelector('form')
   const feedback = document.querySelector('#feedback')
   const next = document.querySelector('#next')
@@ -106,7 +110,7 @@ function exercise(retested) {
     event.preventDefault()
     const data = new FormData(form)
     const reason = {
-      worker:'The reply came from server-09 before the move. Guest-6 has a matching denial. Test server-17 against the catalog.',
+      worker:'Server-09 received the reply before the move. Guest-6 has a matching denial. Test server-17 against the catalog.',
       guest:`Server-17 got a fresh reply. The denial covers ${file.event}, leaving ${file.request} unexplained. Collect a new guest attempt and its policy record together.`,
       pass:`Server-17 got “Lark ready” after the move. Guest-6 timed out and the denial matches ${file.request}. Both checks are current.`
     }[action]
@@ -134,17 +138,19 @@ function debrief(file) {
         <h2>What we can report</h2>
         <p>${alternate ? 'The first guest timeout lacked a matching denial. We repeated the guest check.' : 'The old reply covered server-09. We tested its replacement.'} After the 10:00 UTC move, server-17 reached the catalog on server-10. The network denied guest-6’s request ${file.request}.</p>
         ${evidence(file)}
-        <p>This covers two requests. Performance, readiness of all 64 GPUs, customer acceptance and billing remain separate.</p>
+        <p>This covers two requests. Server-09’s current access remains unverified. Performance, readiness of all 64 GPUs, customer acceptance and billing remain separate.</p>
       </section>
       <article>
         <small>CEO desk &nbsp; / &nbsp; ${crew} crew</small>
         <h2>Does the job still fit?</h2>
         <p>The crew targets hour ${target}. Lark leaves at hour 36. That leaves ${36-target} hours if the team meets its target.</p>
-        <p>The ${term} job needs ${needed} hours. ${fits ? 'It fits at the target start time.' : 'The job would miss the deadline by six hours.'} The access checks alone cannot confirm a start time.</p>
+        <p>${term === 'short' ? `On the short term, Lark takes all remaining hours if at least ${needed} are available.` : `The full job requires ${needed} hours.`} ${fits ? 'It fits at the target start time.' : 'The job would miss the deadline by six hours.'}</p>
+        <p>The UTC times cover just these checks. The CEO models a possible six-hour delay separately if the whole cluster needs more time for clearance.</p>
         <a href="${ceo.getAttribute('href')}">Return to the CEO desk →</a>
       </article>
     </div>
-    <p><a href="?crew=${crew}&amp;term=${term}&amp;case=${alternate ? 1 : 2}">Try the other case →</a></p>`)
+    <p><a href="?crew=${crew}&amp;term=${term}&amp;case=${alternate ? 1 : 2}&amp;direct=1">Try the other case →</a></p>`)
 }
 
-example()
+if (params.get('direct') === '1') exercise(false)
+else example()
