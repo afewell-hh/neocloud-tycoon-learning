@@ -29,6 +29,11 @@ import '../path.css'
       <p>You matched one planned cable to its switch port. Professional Services has now installed and checked all 32 servers. Their handover gives you responsibility for tenant access.</p>
       <p>Kite still needs a private network. The installed hall earns $0 until Kite accepts service.</p>
       <button data-decision="handover">Accept installation handover →</button>
+      <details>
+        <summary>Optional practice · Check switch reports</summary>
+        <p>Can Kite start frontend tests? Try four handover tickets without advancing the shift.</p>
+        <a href="./readiness/">Inspect the reports →</a>
+      </details>
     </article>
     <article data-step="kite" hidden>
       <small>Hedgehog AI Factory Operations · Shift practiced</small>
@@ -59,6 +64,7 @@ li b{font:600 13px monospace;color:#99acb7}
 li[aria-current],li[aria-current] b,li span{color:#8af1cc}
 li span:not([hidden]){display:block;font-size:13px;font-weight:400}
 footer{grid-column:1/-1}
+summary{cursor:pointer;color:#92e8ff;padding-top:16px;font-size:15px}
 #prior-shift{color:#f7d496;font-size:15px}
 @media(max-width:760px){
   main{display:block}

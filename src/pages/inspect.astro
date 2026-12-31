@@ -72,6 +72,7 @@ const outputs=[
                <h3>Handoff to the next operator</h3>
                <p><strong>Server 06 · Hold.</strong> Leaf-02 applied 41 of 42. Recheck by 10:11 UTC.</p>
                <p><strong>Server 15 · Test.</strong> Leaf-03 applied 17 of 17. Verify attachment, Kite access and tenant isolation before clearing training.</p>
+               <p><a href="../readiness/">Try four more switch reports →</a></p>
                <p>Practice the tenant checks in a separate scenario on server 17.</p>
                <a class="go" href="../isolation/">Verify tenant isolation →</a>
                <p><a href="../">Return to Engineering</a></p>
@@ -101,7 +102,7 @@ const outputs=[
           <code class="cmd">{'kubectl get agent leaf-01 -o jsonpath=\'{.metadata.generation}{" / "}{.status.lastAppliedGen}\''}</code>
           <pre>41 / 41</pre>
         </details>
-        <p>If the numbers differ, hold and recheck. If they match, continue to tenant tests. Neither result alone proves Kite can train.</p>
+        <p>Hold and recheck if the report is stale, the numbers differ or either port state is down. Otherwise continue to tenant tests. Kite still needs to confirm training.</p>
         <button class="go" data-next>Take two host tickets →</button>
       </div>
     </div>
