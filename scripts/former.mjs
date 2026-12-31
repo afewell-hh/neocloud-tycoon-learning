@@ -39,7 +39,13 @@ export async function former(ctx,base){
       await fit()
       if(index!==2)await press('[data-next]')
     }
-    if(set==='1')await press('aside a')
+    if(set==='1')await press('aside a[href="?case=2"]')
+    else{
+      await press('aside a[href="../trace/?from=former"]')
+      await page.waitForURL(base+'trace/?from=former')
+      assert.equal(await page.locator('details[open]').count(),0)
+      await page.goBack()
+    }
   }
   await page.reload()
   assert.match(await step.innerText(),/Worked example/)

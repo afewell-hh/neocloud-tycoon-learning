@@ -1,3 +1,4 @@
+import {trace} from "./trace.mjs"
 import {former} from "./former.mjs"
 import {move} from "./move.mjs"
 import {service} from "./service.mjs"
@@ -190,6 +191,7 @@ try{
   await service(ctx,base)
   await move(ctx,base)
   await former(ctx,base)
+  await trace(ctx,base,width)
   await p.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
   })
