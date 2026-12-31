@@ -17,3 +17,9 @@ At 987cd53 both synthetic readers correctly requested the spare’s test, but th
 At df2c05c the new phone and desktop readers both explained the two checks and Kite’s decision before touching controls. Both kept the valid worker result and identified the mismatched guest IDs on the alternate case. One would first look for the missing log in practice. This simulation only offers a fresh supervised test. The identifier “unbundled” was unfamiliar to one reader and did not prevent the decision. No human learning claim follows. Test the same before-control explanation in the next lesson.
 
 Independent technical review also caught a missing time that could satisfy the comparison outside the supplied records. Require a valid UTC time after noon for each check. Keep a regression for a missing field and the exact boundary.
+
+## Introduce a test machine through its purpose
+
+A reader could identify guest-2 as a test machine but had to infer why that particular host appeared. Naming its owner was insufficient. Start with the access rule, then explain why a worker’s success alone cannot establish isolation. Show who deliberately sends the second request, from where, to which service, and the expected outcome before presenting the observed records. This is a planned test. Its result applies to that request only.
+
+Check the first mention of each new actor in future modules. Ask a reader why the team chose this machine and which question the operator could no longer answer if it were removed. A reader who guesses correctly still needs an explicit explanation. Keep expected behavior distinct from evidence of what actually happened.

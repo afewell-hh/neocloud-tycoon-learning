@@ -24,7 +24,11 @@ export async function move(ctx,base){
     await fit()
     const brief=await page.locator('main').innerText()
     assert.match(brief,/report both access checks.*Kite Robotics.*worker, a server.*server-03.*server-04.*server-17/is)
-    assert.match(brief,/Kite decides when to send images.*guest-2.*test team.*before and after/is)
+    const intro=brief.split('guest-2')[0]
+    assert.match(intro,/share.*network equipment.*tenant isolation/is)
+    assert.match(intro,/test team.*same request.*another customer/is)
+    assert.match(brief,/guest-2.*network should block/is)
+    assert.match(brief,/before and after.*Kite decides when to send images/is)
     assert.match(await page.locator('figure').innerText(),/server-04.*12:00 UTC.*server-17.*Same service throughout.*server-03/s)
     assert.match(await step.innerText(),/server-04.*11:58.*Q210/s)
     await press('[data-next]')
