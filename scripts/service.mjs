@@ -57,17 +57,28 @@ export async function service(ctx,base){
         ctx.font=getComputedStyle(select).font
         return ctx.measureText(select.selectedOptions[0].text).width<=select.clientWidth-40
       })), 'Selected findings must fit without clipping')
-      if(action!=='pass'){
+      const revise=action!=='pass'||index===1
+      if(revise){
         for(const [name,correct,wrong] of [
           ['worker',worker,worker==='verified'?'source':'verified'],
           ['guest',guest,guest==='blocked'?'unknown':'blocked'],
-          ['action',action,'pass']
+          ['action',action,action==='pass'?'hold':'pass']
         ]){
           await choose(name,wrong)
           await submit()
           assert.equal(await step.locator('aside').isVisible(),false)
           const hint=step.locator('[role=status]')
           assert.match(await hint.innerText(),/Last check/)
+          if(name==='action'){
+            const text=await hint.innerText()
+            assert.deepEqual(await step.locator('select').evaluateAll(fields=>fields.map(f=>f.value)),[worker,guest,wrong])
+            if(action!=='escalate')assert.doesNotMatch(text,/escalat/i)
+            if(host==='15')assert.match(text,/Q81.*timed out.*denial.*Q82/)
+            if(guest==='exposed')assert.match(text,/guest-2.*Kite ready/i)
+            if(worker==='lease')assert.match(text,/lease/i)
+            if(worker==='source')assert.match(text,/test source/i)
+            if(action==='pass')assert.match(text,/worker.*guest.*denial/i)
+          }
           await choose(name,correct)
           assert.match(await hint.innerText(),/Last check/)
           await fit()
@@ -76,7 +87,7 @@ export async function service(ctx,base){
       await submit()
       assert.equal(await step.locator('aside:focus').count(),1)
       assert.equal(await step.locator('select:enabled').count(),0)
-      assert.equal(await step.locator('[data-result]').innerText(),'Report filed · '+(action==='pass'?'First try':'Revised'))
+      assert.equal(await step.locator('[data-result]').innerText(),'Report filed · '+(revise?'Revised':'First try'))
       await fit()
     }
     assert.equal(await step.locator('aside li').count(),5)

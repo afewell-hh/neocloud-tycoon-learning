@@ -12,11 +12,15 @@ const tickets=[example,...sets.flat()]
   {tickets.map((t,i)=>{
     const {worker,guest,action}=assess(t)
     const number=(i-1)%5+1
-    const note=action==='pass'?'The worker’s address, lease and test source agree. The guest denial matches. Report only these two requests. Kite decides whether to accept service.'
-      :guest==='exposed'?'Guest-2 received Kite’s response. Hold handover and send both results and the policy record to support immediately. Leave the configuration alone.'
-      :guest==='unknown'?'The denial covers '+t.event+'. Ask support for the policy record for '+t.request+' from guest-2 at '+t.time+' UTC.'
-      :worker==='lease'?'The current lease is for server-'+t.leaseHost+' at '+t.lease+'. Ask support to reconcile it with server-'+t.host+' at '+t.address+' before retesting.'
-      :'The reply came back to server-'+t.sourceHost+' at '+t.source+'. Ask the test team for a fresh check from server-'+t.host+' at '+t.address+'.'
+    const [evidence,nextStep]=action==='pass'
+      ? ['The worker’s address, lease and test source agree. The guest denial matches '+t.request+'.','Report only these two requests. Kite decides whether to accept service.']
+      : guest==='exposed'
+      ? ['Guest-2 received “Kite ready” for '+t.request+'.','Escalate to support immediately with both results and the policy record. Pause handover and leave the configuration alone.']
+      : guest==='unknown'
+      ? ['Guest request '+t.request+' timed out. The denial covers '+t.event+', so the timeout is still unexplained.','Ask support for the policy record for '+t.request+' from guest-2 at '+t.time+' UTC.']
+      : worker==='lease'
+      ? ['The lease lists server-'+t.leaseHost+' at '+t.lease+'. The current host is server-'+t.host+' at '+t.address+'.','Ask support to reconcile the lease before retesting.']
+      : ['The test source was server-'+t.sourceHost+' at '+t.source+'. The assigned worker is server-'+t.host+' at '+t.address+'.','Ask the test team for a fresh check from the assigned worker.']
     return <section data-set={i===0?0:i<=5?1:2} hidden={!!i}>
       <header>
         <small>{i?'Ticket '+number+' of 5':'Worked example'} · <span data-set-label></span></small>
@@ -82,7 +86,7 @@ spec:
           <button type="button" data-next>Try five new hosts →</button>
         </div>:<div class="decision">
           <label>3 · What will you report?
-            <select required name="action" data-key={action}>
+            <select required name="action" data-key={action} data-hint={evidence}>
               <option value="">Choose an action…</option>
               <option value="pass">Pass this pair only</option>
               <option value="hold">Hold and request a recheck</option>
@@ -96,7 +100,7 @@ spec:
       {i>0 && <aside hidden tabindex="-1">
         <small data-result></small>
         <h3>Server {t.host} · {action==='pass'?'Pass this pair':action==='hold'?'Hold for a recheck':'Escalate guest access'}</h3>
-        <p>{note}</p>
+        <p>{evidence} {nextStep}</p>
         {number<5?<button type="button" data-next>Next ticket →</button>:<>
           <h3>Shift log · Five reports</h3>
           <ul></ul>
@@ -116,8 +120,7 @@ spec:
   const log:string[]=[]
   const hints:Record<string,string>={
     worker:'Check the lease host and address first. Compare both the test server and its address with the host before /24.',
-    guest:'Did the guest get a reply? For a timeout compare the request IDs and check the policy decision.',
-    action:'Escalate guest access. Pass only with a verified worker and a matching guest denial. Otherwise hold.'
+    guest:'Did the guest get a reply? For a timeout compare the request IDs and check the policy decision.'
   }
   steps.forEach((step,i)=>{
     step.querySelector('[data-set-label]')!.textContent='Set '+set+(set==='2'&&!i?' · Same example, different hosts':'')
@@ -138,7 +141,7 @@ spec:
       const wrong=fields.find(field=>field.value!==field.dataset.key)
       if(wrong){
         revised=true
-        status.textContent='Last check · '+hints[wrong.name]
+        status.textContent='Last check · '+(wrong.dataset.hint??hints[wrong.name])
         status.scrollIntoView({block:'nearest'})
         return
       }
