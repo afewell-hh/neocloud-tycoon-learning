@@ -44,14 +44,26 @@ export async function trace(ctx,base,width){
         assert.match(await record.locator('pre').textContent(),/(connection|name): server-17--unbundled--leaf-03\n/)
       }
       assert.match(await record.innerText(),[/kite-practice\/workers/,/leaf-03\/E1\/12/,index===1?/12:06:30Z/:/12:09:30Z/][i])
+      if(i===2){
+        const stamp=record.locator('pre time')
+        assert.equal(await stamp.count(),1)
+        assert.ok(await stamp.evaluate(el=>el.getClientRects().length===1))
+        assert.match(await record.locator('pre').textContent(),/lastHeartbeat: "2026-12-30T12:\d\d:30Z"\n/)
+      }
       await fit()
     }
-    const plan=page.locator('#report details')
+    const plan=page.locator('#report details').first()
     assert.equal(await plan.count(),1)
     await plan.locator('summary').press('Enter')
     assert.equal(await plan.locator('pre').innerText(),await page.locator('article pre').nth(1).innerText())
     await fit()
     await plan.locator('summary').press('Enter')
+    const agent=page.locator('#report details').nth(1)
+    assert.equal(await agent.count(),1)
+    await agent.locator('summary').press('Enter')
+    assert.equal(await agent.locator('pre').textContent(),await page.locator('article pre').nth(2).textContent())
+    await fit()
+    await agent.locator('summary').press('Enter')
     const port=page.locator('#report input')
     const choose=id=>page.locator('[data-call='+id+']').press('Enter')
     await port.fill('server-17/enp2s1')
@@ -82,7 +94,36 @@ export async function trace(ctx,base,width){
     assert.match(await page.innerText('aside'),/customer impact remain unverified/)
     assert.match(await page.innerText('aside .cable'),/server-17.*enp2s1.*leaf-03.*E1\/12/s)
     await fit()
-    if(index<2)await page.locator('aside a').press('Enter')
+    assert.equal(await page.locator('#worker:visible').count(),0)
+    if(index<2){
+      assert.equal(await page.locator('#reply:visible').count(),0)
+      await page.locator('aside a').press('Enter')
+      continue
+    }
+    await page.locator('#reply').press('Enter')
+    for(const [n,answer] of ['up','port','down','time'].entries()){
+      const worker=page.locator('#worker')
+      assert.equal(await page.locator('#worker:focus').count(),1)
+      assert.match(await worker.innerText(),/support.*server-17\/enp2s1.*leaf-03\/E1\/12.*down.*12:09:30 UTC/is)
+      assert.match(await worker.innerText(),n===3?/12:06:59 UTC/:/12:09:45 UTC/)
+      assert.equal(await worker.locator('pre').textContent(),'$ cat /sys/class/net/'+(n===1?'enp2s2':'enp2s1')+'/carrier\n'+(n<2?1:0))
+      assert.equal(await page.locator('#draft:visible').count(),0)
+      await fit()
+      for(const wrong of ['up','port','down','time'].filter(value=>value!==answer)){
+        await page.locator('[data-worker='+wrong+']').press('Enter')
+        assert.match(await worker.locator('[role=status]').innerText(),[/carrier/,/enp2s2/,/carrier/,/12:07:00/][n])
+        assert.equal(await page.locator('#draft:visible').count(),0)
+      }
+      await page.locator('[data-worker='+answer+']').press('Enter')
+      const draft=await page.innerText('#draft:focus')
+      assert.match(draft,n%2?/Follow-up for the technician/:/Draft for network support/)
+      assert.match(draft,/leaf-03\/E1\/12.*down.*12:09:30 UTC/s)
+      assert.match(draft,[/up.*12:09:45 UTC/,/enp2s2.*enp2s1/,/down.*12:09:45 UTC/,/12:06:59.*enp2s1/][n])
+      await fit()
+      if(n===0)assert.match(draft,/15 seconds apart/)
+      if(n===1||n===3)assert.match(await page.innerText('#another'),/follow-up/)
+      if(n<3)await page.locator('#another').press('Enter')
+    }
   }
   await page.goto(base+'trace/?from=former')
   assert.equal(await page.locator('details[open]').count(),0)

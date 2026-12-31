@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {current,records,accepts,samples,assess,correction,agentYaml} from '../src/trace.mjs'
+import {workerReplies,compareWorker,current,records,accepts,samples,assess,correction,agentYaml} from '../src/trace.mjs'
 
 test('Only the named read works, with optional extra spacing',()=>{
   for(const {command} of records){
@@ -48,4 +48,22 @@ test('A command correction isolates the field to change',()=>{
   assert.match(correction(cmd.replace('get','gett'),cmd),/kubectl get/)
   assert.match(correction(cmd.slice(0,-1),cmd),/-o yaml/)
   assert.match(correction('kubectl get agent leaf-03\/E1\/12 -o yaml',records[2].command),/before the first slash/)
+})
+
+test('Only a dated reading from the planned worker interface can enter the comparison',()=>{
+  const [up,other,down,old]=workerReplies
+  assert.equal(assess(samples[2]).call,'down')
+  assert.deepEqual(workerReplies.map(item=>compareWorker(item).call),['up','port','down','time'])
+  assert.deepEqual(other,{...up,iface:'enp2s2'})
+  assert.deepEqual(old,{...down,time:'2026-12-30T12:06:59Z'})
+  assert.deepEqual(up,{...down,carrier:1})
+  assert.match(compareWorker(up).note,/server-17\/enp2s1.*up.*12:09:45 UTC/)
+  assert.match(compareWorker(down).note,/server-17\/enp2s1.*down.*12:09:45 UTC/)
+  for(const change of [{host:'server-04'},{iface:''},{time:'2026-12-30T12:10:01Z'},
+    {time:undefined},{carrier:null},{carrier:false},{carrier:2},{carrier:undefined}]){
+    const {call,note}=compareWorker({...down,...change})
+    assert.ok(!['up','down'].includes(call))
+    assert.doesNotMatch(note,/reported (up|down)/)
+  }
+  assert.equal(compareWorker({...down,time:'2026-12-30T12:07:00Z'}).call,'down')
 })
