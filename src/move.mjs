@@ -19,7 +19,8 @@ export const shifts=[
 
 export function report({worker,guest}){
   const result=assess({...worker,...guest})
-  if(worker.time<='12:00'||result.worker!=='verified')return 'worker'
+  if(result.guest==='exposed')throw Error('Guest access requires escalation outside this move exercise')
+  if(worker.host!==spare.host||worker.time<='12:00'||result.worker!=='verified')return 'worker'
   if(guest.time<='12:00'||result.guest!=='blocked')return 'guest'
   return 'pass'
 }

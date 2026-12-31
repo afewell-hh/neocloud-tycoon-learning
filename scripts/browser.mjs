@@ -1,3 +1,4 @@
+import {move} from "./move.mjs"
 import {service} from "./service.mjs"
 import {readiness} from "./readiness.mjs"
 import {inspect} from "./inspect.mjs"
@@ -186,6 +187,7 @@ try{
   await inspect(ctx,base)
   await readiness(ctx,base)
   await service(ctx,base)
+  await move(ctx,base)
   await p.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
   })

@@ -23,3 +23,9 @@ test('A fresh time cannot turn the former client into the spare',()=>{
     assert.equal(report({...current,guest:{...current.guest,...change}}),'guest')
   }
 })
+
+test('The move exercise cannot offer a routine retest for guest access',()=>{
+  for(const row of shifts.flat()){
+    assert.throws(()=>report({...row,guest:{...row.guest,outside:'Kite ready'}}),/requires escalation/)
+  }
+})
