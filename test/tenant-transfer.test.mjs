@@ -23,7 +23,7 @@ test('each shift changes the Kite hosts and independently exercises both sides o
       if (i) assert.ok(!['03', '04'].includes(host))
     }
     if (i) {
-      const [gap, pass, fail] = shift.files
+      const [gap, pass, fail] = i === 1 ? shift.files : [shift.files[1], shift.files[0], shift.files[2]]
       assert.notEqual(gap.request, gap.event)
       assert.equal(answer(gap), 'seek')
       assert.equal(answer({...gap, event:gap.request}), 'pass')
@@ -55,10 +55,21 @@ if (process.env.TRANSFER_BROWSER) test('offline phone and desktop handovers', as
         const start = page.getByRole('button',{name:/Take over/})
         await start.focus()
         await page.keyboard.press('Enter')
-        for (const action of ['seek','pass',shift === 1 ? 'outside' : 'worker']) {
+        const calls = shift === 1 ? ['seek','pass','outside'] : ['pass','seek','worker']
+        for (const action of calls) {
           await fit()
           await click('Check my call')
           assert.equal(await page.locator('#next').isVisible(), false)
+          if (action === calls[0]) {
+            await choose(shift === 1 ? '10' : '11')
+            await choose(action === 'seek' ? 'same' : 'different')
+            await choose(action)
+            await click('Check my call')
+            assert.match(await page.locator('#feedback').innerText(), /workers subnet/)
+            await choose(shift === 1 ? '09' : '12')
+            await click('Check my call')
+            assert.match(await page.locator('#feedback').innerText(), /outside ID/)
+          }
           await choose(shift === 1 ? '09' : '12')
           await choose(action === 'seek' ? 'different' : 'same')
           await choose(action === 'pass' ? 'seek' : 'pass')
@@ -73,6 +84,8 @@ if (process.env.TRANSFER_BROWSER) test('offline phone and desktop handovers', as
         }
         assert.ok(await page.getByRole('heading',{name:/Debrief/}).isVisible())
         await fit()
+        await click('Review the example')
+        await start.click()
         await page.reload()
         assert.ok(await start.isVisible())
       }
