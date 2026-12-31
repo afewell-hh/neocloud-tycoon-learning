@@ -19,6 +19,9 @@ export async function readiness(ctx,base){
   ]){
     await fit()
     assert.match(await stage.innerText(),/Server 03/)
+    const label=stage.locator('[data-ticket-set]')
+    assert.equal(await label.innerText(),set[0][0]==='12'?'Ticket set 1 · Four hosts':'Ticket set 2 · Same example, new hosts')
+    assert(await label.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
     for(const [host,endpoint,reason] of set){
       await press('[data-next]')
       assert.equal(await stage.locator('h2').innerText(),'Server '+host)

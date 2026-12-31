@@ -25,6 +25,7 @@ const checks=[
       'Verify the network attachment, then test that Kite gets a reply and another tenant is blocked. Only Kite can accept service.'
     return (
     <section hidden={i!==0} data-set={i>4?2:i?1:0}>
+      {i===0 && <small data-ticket-set></small>}
       <header><h2 tabindex="-1">Server {t.host}</h2><small>{i?'Ticket '+number+' of 4':'Worked example'}</small></header>
       <div class="grid">
         <div>
@@ -113,6 +114,8 @@ const checks=[
 </Frame>
 <script>
   const set=new URLSearchParams(location.search).get('set')==='2'?'2':'1'
+  document.querySelector('[data-ticket-set]')!.textContent=set==='2'
+    ?'Ticket set 2 · Same example, new hosts':'Ticket set 1 · Four hosts'
   if(set==='2')document.querySelector('a#repeat')!.setAttribute('href','./')
   const steps=[...document.querySelectorAll<HTMLElement>('section[data-set="0"],section[data-set="'+set+'"]')]
   const hints:Record<string,string>={
