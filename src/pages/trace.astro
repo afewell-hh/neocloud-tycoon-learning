@@ -104,7 +104,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     <div class="lesson">
       <strong>How to read the Linux reply</strong>
       <p>Each port here has a Linux <strong>interface</strong> name. Check the server name above the command. Then find the interface between <code>net/</code> and <code>/carrier</code>. Both names must match the plan. Accept readings from 12:07:00 through 12:10:00 UTC.</p>
-      <p><code>cat</code> reads a file. For example, a <code>1</code> from <code>enp5s0/carrier</code> means Linux saw a link on enp5s0 alone. A <code>0</code> means link down.</p>
+      <p><code>cat</code> reads a file. For example, a <code>1</code> from <code>enp5s0/carrier</code> means Linux saw a link on enp5s0. A <code>0</code> means link down. This reading tells you nothing about other interfaces.</p>
     </div>
     <div class="strip">
       <div>Planned worker<br/><strong>{workerPort}</strong></div>
