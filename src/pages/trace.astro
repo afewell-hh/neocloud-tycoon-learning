@@ -1,18 +1,18 @@
 ---
 import Frame from '../components/Frame.astro'
-import {records} from '../trace.mjs'
+import {records,endpoint} from '../trace.mjs'
 ---
 <Frame title="Which switch port serves Kite’s worker?" optional>
 <main>
   <small>Northstar Compute &nbsp; / &nbsp; Hall 01 · Day 2 practice · No credit</small>
   <h1>Which switch port serves Kite’s worker?</h1>
-  <p>A technician is updating the maintenance ticket after Kite moved its image processing job. The ticket still lists the old machine. As Northstar’s network operator, identify the <strong>switch port</strong> planned for the new worker and check whether the switch recently saw a link there.</p>
+  <p>A technician is updating the maintenance ticket after Kite moved its image processing job. The ticket still lists the old machine. As Northstar’s network operator, identify the <strong>switch port</strong> planned for the new worker and check whether the switch recently saw a link there. Tell the technician what to check next, if anything.</p>
   <details id="brief" open>
     <summary>Why the job moved</summary>
     <p>Kite Robotics uses a worker to send camera images to a private AI service. Kite approved moving that job so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
   </details>
   <div class="strip"><span>12:00 UTC · Worker change</span><strong>server-04 → server-17</strong></div>
-  <p>Trace the active worker, <strong>server-17</strong>. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
+  <p>Trace <strong>server-17</strong> on the frontend network. It carries the worker’s camera images to Kite’s service. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
   <h2>How to read a record</h2>
   <p>In a terminal, you type a command to ask for information. Here <code>kubectl get</code> asks the Kubernetes API on the Hedgehog controller for one record. Give its type and name. End with <code>-o yaml</code> for YAML, a text format where indented lines belong to the label above.</p>
   <code class="pattern">kubectl get TYPE NAME -o yaml</code>
@@ -22,6 +22,11 @@ import {records} from '../trace.mjs'
     <small>Lookup 0{i+1} / 03</small>
     <h2>{record.title}</h2>
     <p>{record.task}</p>
+    {i===2&&<div class="lesson">
+      <strong>Enabled and connected are separate questions.</strong>
+      <p>Imagine a spare socket, E1/5. With <code>admin: up</code> the switch allows a link. If the other machine is powered off, the switch might still see no link (<code>oper: down</code>). With <code>oper: up</code> it saw a link at that moment.</p>
+      <p>Neither reading tells you which machine is attached. A down reading alone can’t tell you whether a cable failed or Kite lost service.</p>
+    </div>}
     <form>
       <label>Practice command
         <textarea rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby={'error'+i}></textarea>
@@ -38,9 +43,14 @@ import {records} from '../trace.mjs'
   </section>)}
   <section hidden id="report">
     <small>Technician handoff · 30 Dec 2026 · UTC</small>
-    <h2>What can you report at 12:10:00?</h2>
+    <h2>Check the time before reporting</h2>
     <p>In this exercise the Agent checked the ports when it last reported in (<code>lastHeartbeat</code>). Read the time between T and Z. Opening a record now doesn’t refresh it.</p>
-    <p>The technician accepts observations up to <strong>three minutes old</strong>, including exactly three minutes. If it’s older, give the planned port and ask for a new reading.</p>
+    <p>The technician accepts observations up to <strong>three minutes old</strong>, including exactly three minutes. At 12:10:00 the oldest usable time is 12:07:00. A link seen at 12:06 could have dropped since then. If the reading is too old, keep the plan and request a fresh observation even if it said down.</p>
+    <h2>What can you report at 12:10:00?</h2>
+    <details>
+      <summary>Reopen the Connection YAML</summary>
+      <pre></pre>
+    </details>
     <label>Planned switch and port <span>(name/E1/number)</span>
       <input spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"/>
     </label>
@@ -50,9 +60,20 @@ import {records} from '../trace.mjs'
       <button data-call="down">Report a recent link down</button>
     </div>
     <p id="hint" role="status"></p>
+    <div hidden id="next" tabindex="-1">
+      <h2>What should the technician do next?</h2>
+      <p id="finding"></p>
+      <p>A recent up reading answers the ticket’s link question. Record it. For an old reading, ask for a new one on the same switch port first.</p>
+      <p>For a recent down reading, compare both ends. The Agent only covers the switch. Ask the technician for the worker’s link status and time so you can compare readings taken close together. Keep this check read-only.</p>
+      <div class="options">
+        <button data-action="up">Record the link finding and finish this check</button>
+        <button data-action="down">Request the worker’s link reading and time</button>
+        <button data-action="new">Request a fresh switch reading and time</button>
+      </div>
+      <p role="status"></p>
+    </div>
     <aside tabindex="-1" hidden>
       <small>Your practice handoff</small>
-      <p></p>
       <figure>
         <figcaption>Planned cable · Frontend network</figcaption>
         <div class="cable">
@@ -61,7 +82,11 @@ import {records} from '../trace.mjs'
           <div>Switch<strong>leaf-03</strong><code>E1/12</code></div>
         </div>
       </figure>
-      <p>This identifies the planned port only. Confirm the actual cable peer separately. Service access and isolation need their own tests.</p>
+      <strong>Switch observation · {endpoint}</strong>
+      <p id="observation"></p>
+      <strong>Note for the technician</strong>
+      <p id="action"></p>
+      <p>The actual peer, cable condition and customer impact remain unverified. Service access and isolation need their own tests. No equipment changes requested.</p>
       <a>Try another observation →</a>
     </aside>
   </section>
@@ -69,11 +94,12 @@ import {records} from '../trace.mjs'
 </main>
 </Frame>
 <script>
-  import {records,endpoint,current,samples,accepts} from '../trace.mjs'
+  import {records,connection,endpoint,assess,samples,accepts,correction,agentYaml} from '../trace.mjs'
   const params=new URLSearchParams(location.search)
-  const alternate=params.get('case')==='2'
-  const time=samples[alternate?1:0]
-  if(params.get('from')==='former')document.querySelector('details')!.open=false
+  const index=['1','2','3'].indexOf(params.get('case')||'1')
+  const sample=samples[index]||samples[0]
+  const result=assess(sample)
+  if(params.get('from')==='former')document.querySelector<HTMLDetailsElement>('#brief')!.open=false
   const steps=document.querySelectorAll<HTMLElement>('[data-step]')
   const report=document.querySelector<HTMLElement>('#report')!
   function reveal(node:HTMLElement){
@@ -100,7 +126,7 @@ import {records} from '../trace.mjs'
     form.onsubmit=event=>{
       event.preventDefault()
       if(!accepts(field.value,command)){
-        hint.textContent='Check the type, name and -o yaml ending. Only the requested lookup is available here. Use Fill command to compare.'
+        hint.textContent=correction(field.value,command)+' Use Fill command to compare.'
         field.focus()
         hint.scrollIntoView({block:'nearest'})
         return
@@ -108,31 +134,56 @@ import {records} from '../trace.mjs'
       form.hidden=true
       const output=step.querySelector('article')!
       output.querySelector('code')!.textContent='$ '+command
-      output.querySelector('pre')!.textContent=yaml.replace('TIME',time)
+      const excerpt=output.querySelector('pre')!
+      if(i===2)excerpt.textContent=agentYaml(sample)
+      else{
+        // Keep the identifier together visually without changing the YAML text.
+        const [prefix,suffix]=yaml.split(connection)
+        const name=document.createElement('span')
+        name.className='connection-name'
+        name.textContent=connection
+        excerpt.replaceChildren(prefix,name,suffix)
+        if(i===1)report.querySelector('details pre')!.replaceChildren(...Array.from(excerpt.childNodes,node=>node.cloneNode(true)))
+      }
       ;(steps[i+1]||report).hidden=false
       reveal(output)
     }
   })
   const port=report.querySelector('input')!
   const hint=report.querySelector('#hint')!
-  const buttons=report.querySelectorAll('button')
+  const buttons=report.querySelectorAll<HTMLButtonElement>('[data-call]')
+  const next=report.querySelector<HTMLElement>('#next')!
   const note=report.querySelector('aside')!
   for(const button of buttons)button.onclick=()=>{
     if(port.value.trim()!==endpoint){
       hint.textContent='Look under switch in the Connection. Include the full port value, starting with the switch name.'
       port.focus()
-    }else if(button.dataset.call!==(current(time)?'up':'new')){
-      hint.textContent=current(time)?'This sample is 30 seconds old. Read oper for the socket in the plan.':'Compare the heartbeat with 12:07:00, the oldest acceptable time. Even an enabled port needs a recent observation.'
+    }else if(button.dataset.call!==result.call){
+      hint.textContent=result.call!=='new'?'The time is within the window. Read oper for the socket in the plan, even when admin says up.':'Compare the heartbeat with 12:07:00, the oldest acceptable time. Even an enabled port needs a recent observation.'
     }else{
       hint.textContent=''
       port.disabled=true
       buttons.forEach(b=>b.disabled=true)
-      note.querySelector('p')!.textContent='Kite’s server-17 is planned on '+endpoint+'. The Agent reported the link up at '+time.slice(11,19)+' UTC. '+(current(time)?'That was 30 seconds ago, within the requested window.':'That was 3 minutes 30 seconds ago. Please get a fresh port observation.')
-      note.querySelector('a')!.href=alternate?'./':'?case=2'
-      reveal(note)
+      next.querySelector('#finding')!.textContent=endpoint+' · '+result.report
+      reveal(next)
       return
     }
     hint.scrollIntoView({block:'nearest'})
+  }
+  for(const button of next.querySelectorAll('button'))button.onclick=()=>{
+    if(button.dataset.action!==result.call){
+      const feedback=next.querySelector<HTMLElement>('[role=status]')!
+      feedback.textContent=result.call==='new'?'The switch reading is too old. Start there before comparing ends.':
+        result.call==='up'?'This recent observation answers the link question. What can you record without another check?':
+        'The switch reading is recent. Which end of the planned cable still lacks a reading?'
+      feedback.scrollIntoView({block:'nearest'})
+      return
+    }
+    next.hidden=true
+    note.querySelector('#observation')!.textContent=result.report
+    note.querySelector('#action')!.textContent=result.action
+    note.querySelector('a')!.href=index===2?'./':index===1?'?case=3':'?case=2'
+    reveal(note)
   }
 </script>
 <style>
@@ -148,7 +199,11 @@ summary,button{cursor:pointer}
 .strip,.row,footer{display:flex;flex-wrap:wrap;gap:10px}
 .strip{justify-content:space-between;background:#113438;border-left:4px solid #90ecd7;padding:12px;margin:14px 0}
 section{margin:18px 0;padding:clamp(12px,3vw,20px);background:#102433;border:1px solid #345267;border-radius:14px}
-article,aside{scroll-margin:12px}
+article,aside,#next{scroll-margin:12px}
+#report details{margin:12px 0}#report summary{padding-block:10px}
+.lesson,#next,aside{margin-top:16px}
+.lesson,#finding{padding:12px;border-left:3px solid #90ecd7;background:#14343d}
+.lesson{margin-bottom:14px}
 figure{margin:16px 0}
 figcaption{font-size:14px;color:#c6d5e2;margin-bottom:8px}
 .cable{display:grid;grid-template-columns:1fr minmax(16px,16%) 1fr;align-items:center;text-align:center}
@@ -160,6 +215,7 @@ code,pre,input,textarea{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywh
 code{color:#98efd9}
 .pattern,article code{display:block;border-left:3px solid #51c6aa;padding:6px 12px;background:#14343d}
 pre{margin:0;white-space:pre-wrap;background:#06111b;padding:12px;color:#e5f4ff}
+pre :global(.connection-name){display:inline-block;max-width:100%;background:#16463f;color:#aeffe7;user-select:all;-webkit-user-select:all;vertical-align:top}
 textarea,input{display:block;box-sizing:border-box;width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #7094aa;background:#07121d;color:white;margin:8px 0}
 button{border:1px solid #58778e;border-radius:8px;font:inherit;font-weight:650;padding:10px 14px;min-height:46px;cursor:pointer;background:#8ae9cf;color:#082030}
 .options{display:grid;gap:8px}
