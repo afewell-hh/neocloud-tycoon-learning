@@ -1,3 +1,4 @@
+import {former} from "./former.mjs"
 import {move} from "./move.mjs"
 import {service} from "./service.mjs"
 import {readiness} from "./readiness.mjs"
@@ -188,6 +189,7 @@ try{
   await readiness(ctx,base)
   await service(ctx,base)
   await move(ctx,base)
+  await former(ctx,base)
   await p.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
   })
