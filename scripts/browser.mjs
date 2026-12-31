@@ -1,3 +1,4 @@
+import {readiness} from "./readiness.mjs"
 import {inspect} from "./inspect.mjs"
 import {handback} from "./handback.mjs"
 import {isolationPractice} from "./isolation.mjs"
@@ -122,6 +123,19 @@ try{
   await click('Check my answer')
   await p.locator('#complete a[href="../"]').press('Enter')
   await p.waitForURL(base)
+  await p.setViewportSize({width,height:820})
+  await p.locator('[data-step=handover] summary').press('Enter')
+  await p.waitForFunction(()=>{
+    const box=document.querySelector('[data-step=handover] details a').getBoundingClientRect()
+    return box.height>0 && box.top>=0 && box.bottom<=innerHeight
+  })
+  await p.keyboard.press('Tab')
+  assert.equal(await p.locator(':focus').getAttribute('href'),'./readiness/')
+  await p.keyboard.press('Enter')
+  await p.setViewportSize({width,height:850})
+  await p.waitForURL(base+'readiness/')
+  await p.locator('main footer a[href="../"]').press('Enter')
+  await p.waitForURL(base)
   await decide('handover')
   assert.equal(await active(),'./shift/')
   await p.locator('.path a[aria-current=step]').press('Enter')
@@ -169,6 +183,7 @@ try{
   await isolationPractice(ctx,base)
   await handback(ctx,base)
   await inspect(ctx,base)
+  await readiness(ctx,base)
   await p.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
   })
