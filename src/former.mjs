@@ -13,7 +13,7 @@ export const sets=[
 ]
 
 export function decision(row){
-  if(typeof row.time!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.time)||row.time<='12:00')return 'recheck'
+  if(typeof row.time!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.time)||row.time<='12:00'||row.time>'12:10')return 'recheck'
   if(row.reply==='Kite ready')return 'escalate'
-  return row.reply==='timeout' && row.request && row.request===row.event && row.decision==='deny' ? 'pass' : 'recheck'
+  return row.reply==='timeout' && typeof row.request==='string' && row.request.trim() && row.request===row.event && row.decision==='deny' ? 'pass' : 'recheck'
 }

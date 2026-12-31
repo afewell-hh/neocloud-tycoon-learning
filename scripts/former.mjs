@@ -21,6 +21,7 @@ export async function former(ctx,base){
     await press('[data-next]')
     for(const [index,choice] of choices.entries()){
       assert.equal(await step.locator('h2:focus').count(),1)
+      assert.match(await step.locator('[data-action=escalate]').innerText(), /Report continued access to support/)
       const evidence=await step.locator('.pair').innerText()
       if(index!==2){
         for(const wrong of choices.filter(id=>id!==choice)){

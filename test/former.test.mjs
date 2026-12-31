@@ -12,7 +12,7 @@ test('Each set needs all three reports on independent versions of the move',()=>
 test('Only a matching denial explains a current timeout',()=>{
   const [exposed,pass,miss]=sets[0]
   assert.equal(decision({...miss,event:miss.request}),'pass')
-  for(const change of [{event:'R1'},{request:'',event:''},{decision:'allow'},{reply:undefined}]){
+  for(const change of [{event:'R1'},{request:' ',event:' '},{time:'12:11'},{time:'13:07'},{request:'',event:''},{decision:'allow'},{reply:undefined}]){
     assert.equal(decision({...pass,...change}),'recheck')
   }
   assert.equal(decision({...exposed,event:undefined,decision:undefined}),'escalate')

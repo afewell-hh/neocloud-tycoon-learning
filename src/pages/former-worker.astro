@@ -3,7 +3,7 @@ import Frame from '../components/Frame.astro'
 import {example,sets,decision} from '../former.mjs'
 const actions=[
   ['recheck','Request another check from server-04'],
-  ['escalate','Escalate access from server-04 to support'],
+  ['escalate','Report continued access to support'],
   ['pass','Pass this access check for server-04']
 ]
 ---
@@ -48,14 +48,14 @@ const actions=[
     const stale=row.time<='12:00'
     const last=i%3===0
     return <section hidden={i>0} data-key={key}>
-      <small>{i?'Your turn · Case '+((i-1)%3+1)+' of 3':'Worked example'} · Report received 12:10 UTC</small>
+      <small>{i?'Your turn · Case '+((i-1)%3+1)+' of 3':'Worked example'}</small>
       <h2 tabindex="-1">Access to server-03</h2>
-      <p>Today’s tests · UTC · Move at 12:00</p>
+      <p>Move at 12:00 · Report received at 12:10 · Today, UTC</p>
       <p class="control"><strong>Active worker · server-17</strong> received “Kite ready” at 12:06. The network denied guest-2’s request at 12:03.</p>
       <h3>Former worker · server-04</h3>
       <div class="pair">
-        <article>Test team · {row.time}<br/><code>{row.request} · {row.reply}</code></article>
-        <article>Network log · {row.time}<br/><code>{row.event} · {row.decision}</code></article>
+        <article>Test team · <strong>{row.time}</strong><br/><code>{row.request} · {row.reply}</code></article>
+        <article>Network log · <strong>{row.time}</strong><br/><code>{row.event} · {row.decision}</code></article>
       </div>
       {!i?<div>
         <p>Both entries are after noon. Server-04 heard nothing on <strong>A2</strong>. The log shows the network blocked <strong>A1</strong>, a different attempt. We can’t tell why A2 timed out.</p>
@@ -72,7 +72,7 @@ const actions=[
         <aside hidden tabindex="-1">
           <small>Report filed in practice · <span></span></small>
           {key==='pass'?<p>“The network blocked server-04’s request {row.request} to server-03 at {row.time} UTC. This access check passes. The crew still needs to finish its other checks before handback.”</p>:
-           key==='escalate'?<p>“Hold the handback. Server-04 reached server-03 at {row.time} UTC after the move. Send the {row.request} reply and matching allow record to support for investigation.”</p>:
+           key==='escalate'?<p>“Hold the handback. Server-04 reached server-03 at {row.time} UTC after the move. Send the {row.request} reply to support for investigation. Include any matching network record.”</p>:
            <p>“Hold the handback. {stale?'Server-04’s reply at 11:58 predates the move.':'The denial covers '+row.event+'. We can’t explain the timeout on '+row.request+'.'} Request a fresh test from server-04 with its network record.”</p>}
           {last?<a href={i===3?'?case=2':'./'}>Try another set of records →</a>:<button data-next>Next independent case →</button>}
         </aside>
