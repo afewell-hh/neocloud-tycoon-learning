@@ -24,8 +24,14 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.we-results dt { font-size: .9rem; color: #b7cedd; }
-.we-results dd { margin: 0; font-weight: 700; }
+.we-results { display: block; }
+.we-results dt {
+  font-size: .9rem;
+  color: #b7cedd;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.we-results dd { margin: 0; font-size: 1rem; font-weight: 700; }
 .we-results dd + dt { margin-top: .45rem; }
 .we-actions {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));

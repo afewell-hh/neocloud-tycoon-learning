@@ -17,3 +17,7 @@ As in the [policy guide](../policy-guide.md), the endpoint, observed reply and c
 ## Integration
 
 Load clear.css and clear.js locally. Call `WorkerEvidence.render(host, kind, onDecision)` with a dedicated element and one of `uncertain`, `exposed`, `clear`. Feedback stays in place for retries. A correct report calls the callback once per render with the case name. The host owns case changes and outcomes. Run `node --test test/worker-clear.test.mjs` for the isolated checks. Verify keyboard recovery and narrow layouts in the combined Tycoon preview.
+
+## First synthetic review · 7c72b98
+
+Both readers chose correctly. The laptop reader hesitated over timeout guidance when both workers got replies. Explain the result actually shown and keep the mismatched request exercise for timeouts. The phone reader was unsure whether the report went through. Confirm filing only after a correct decision and preserve the evidence. Keep each result directly below its source even when the dashboard arranges other lists in columns. Recheck these cues on the next embedded exercise.

@@ -8,7 +8,7 @@
     },
     exposed: {
       reply: 'Lark ready', event: 'R42 · allow',
-      reason: 'The catalog answered server-09 after the move. Send the R42 reply and network record to support.'
+      reason: 'The catalog answered server-09 after the move. Support needs the R42 reply and network record to investigate.'
     },
     clear: {
       reply: 'timeout', event: 'R42 · deny',
@@ -24,6 +24,9 @@
   function render(host, kind, onDecision) {
     if (!Object.hasOwn(cases, kind)) throw new Error('Unknown worker case')
     const record = cases[kind]
+    const guidance = record.reply === 'timeout'
+      ? 'A timeout means no reply. Match the request ID to a network denial to confirm a block. For example, a denial for A1 leaves A2 unexplained.'
+      : 'A “Lark ready” reply means that worker reached the catalog. Match its request ID to an “allow” record to see which attempt the network let through.'
     host.innerHTML = `<div class="we-panel">
       <div class="we-grid">
         <div>
@@ -48,7 +51,7 @@ spec:
           </dl>
         </div>
       </div>
-      <p>Only the new worker should get “Lark ready”. A timeout means no reply. Match the request ID to a network denial to confirm a block. For example, a denial for A1 leaves A2 unexplained.</p>
+      <p>Only the new worker should get “Lark ready”. ${guidance}</p>
       <strong class="we-title">What should you report?</strong>
       <div class="we-actions">${choices.map(([,label]) =>
         `<button type="button" class="we-choice">${label}</button>`).join('')}</div>
@@ -63,7 +66,7 @@ spec:
         if (done) return
         const [choice, label] = choices[index]
         done = choice === kind
-        feedback.textContent = done ? label + '. ' + record.reason : record.reason + ' Try again.'
+        feedback.textContent = done ? 'Report filed · ' + label + '. ' + record.reason : record.reason + ' Try again.'
         if (done) {
           buttons.forEach(item => { item.disabled = true })
           feedback.focus()

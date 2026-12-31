@@ -31,6 +31,13 @@ test('same post-move plan and new worker reply, different request in the denial'
   assert.match(rehearse('exposed').host.innerHTML, /server-09.*R42.*Lark ready.*R42.*allow/s)
 })
 
+test('guidance distinguishes a successful reply from an unexplained timeout', () => {
+  const success = rehearse('exposed').host.innerHTML
+  assert.match(success, /reply.*reached the catalog.*allow/s)
+  assert.doesNotMatch(success, /timeout/i)
+  assert.match(rehearse('uncertain').host.innerHTML, /timeout.*denial for A1 leaves A2 unexplained/s)
+})
+
 const choices = {uncertain:'Recheck', exposed:'Escalate', clear:'Pass'}
 for (const [kind, answer] of Object.entries(choices)) {
   test(kind + ' allows retry and reports exactly once with evidence intact', () => {
@@ -40,10 +47,12 @@ for (const [kind, answer] of Object.entries(choices)) {
       if (choice === answer) continue
       choose(choice)
       assert.match(feedback.textContent, /Try again/)
+      assert.doesNotMatch(feedback.textContent, /Report filed/)
       assert.deepEqual(reports, [])
     }
     choose(answer)
     choose(answer)
+    assert.ok(feedback.textContent.startsWith('Report filed · ' + answer))
     assert.deepEqual(reports, [kind])
     assert.equal(host.innerHTML, before)
   })
