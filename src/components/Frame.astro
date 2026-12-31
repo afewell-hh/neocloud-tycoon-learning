@@ -11,7 +11,7 @@ const home=(current||optional)?'../':'./';
 </head><body>
 <div class="nctbar" role="navigation" aria-label="Game navigation">
 <a href={home+'../'}>← Return to NeoCloud <em>Tycoon</em></a>
-{(current||optional) && <a href={home}>Engineering path</a>}
+{(current||optional) && <a data-return href={home}>Engineering path</a>}
 <span>Public preview · {current?.evidence || 'Practice'}</span>
 {current && <span data-practice={current.id} hidden>{current.completion} ✓</span>}
 <a href="https://github.com/afewell-hh/neocloud-tycoon/issues/1" target="_blank" rel="noreferrer">Feedback ↗</a>
@@ -23,12 +23,19 @@ const home=(current||optional)?'../':'./';
 <div class="nctbar" data-unsaved hidden role="status">Storage unavailable. You can practice on this page, but the path can’t save your progress. {!optional && <a href={home+'study/'}>Open standalone practice →</a>}</div>
 <slot/>
 {current && <div class="nctbar" role="navigation" aria-label="Continue learning">
-<a href={home}>View my engineering path →</a>
+<a data-return href={home}>View my engineering path →</a>
 </div>}
 <script>
   import {keys,nextStep} from '../path.mjs'
   const mark=document.querySelector<HTMLElement>('.nctbar [data-practice]')
   const current=mark?.dataset.practice
+  const studying=current && new URLSearchParams(location.search).get('study')==='1'
+  if(studying){
+    document.querySelectorAll<HTMLAnchorElement>('a[data-return]').forEach(link=>{
+      link.href='../study/'
+      link.textContent='Return to study catalog →'
+    })
+  }
   const path=document.getElementById('path-title')
   const warning=document.querySelector<HTMLElement>('[data-unsaved]')!
   let completedHere=false
@@ -48,7 +55,7 @@ const home=(current||optional)?'../':'./';
       el.hidden=!(read(keys[id])==='yes'||(completedHere&&id===current))
     })
     const separate=document.querySelector<HTMLElement>('[data-early]')
-    if(separate)separate.hidden=!early
+    if(separate)separate.hidden=!!studying||!early
     if(!path)return
     document.getElementById('prior-shift')!.hidden=!early||read(keys.shift)!=='yes'
     document.querySelectorAll<HTMLElement>('[data-phase]').forEach(el=>{
@@ -91,5 +98,7 @@ body .nctbar{display:flex;align-items:center;justify-content:center;gap:10px 24p
 body .nctbar[hidden],.nctbar [hidden]{display:none}
 body [data-unsaved]{color:#ffda94}
 @media(max-width:560px){body .nctbar{gap:6px 14px;font-size:12px;padding:10px}}
+/* Reuse the phone's heading control on laptops so the first action stays in view. */
+@media(min-width:801px){body.opening .heading .first{display:block;margin-top:10px}body.opening #job .go{display:none}}
 @media print{body .nctbar{display:none}}
 </style>
