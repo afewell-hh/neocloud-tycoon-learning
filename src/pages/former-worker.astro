@@ -1,0 +1,147 @@
+---
+import Frame from '../components/Frame.astro'
+import {example,sets,decision} from '../former.mjs'
+const actions=[
+  ['recheck','Request another check from server-04'],
+  ['escalate','Escalate access from server-04 to support'],
+  ['pass','Pass this access check for server-04']
+]
+---
+<Frame title="Did the former worker lose access?" optional>
+<main>
+  <small>Northstar Compute / Hall 01 · Fictional practice · No credit</small>
+  <h1>Did the former worker lose access?</h1>
+  <p>Northstar runs servers for several customers and keeps each customer’s private services separate. You’re the network operator. The maintenance crew needs your access report before it takes back <strong>server-04</strong>.</p>
+
+  <h2>What changed at noon?</h2>
+  <p>Kite Robotics used server-04 as a <strong>worker</strong>. Its job was to send camera images to Kite’s private AI service on <strong>server-03</strong>. The service identifies objects for Kite’s robots.</p>
+  <p>Server-04 needs maintenance. To keep the job running, Kite approved moving it to a spare, <strong>server-17</strong>. At 12:00 UTC the crew moved the job and removed server-04’s assignment to Kite’s worker network. The AI service stayed put.</p>
+  <p>What if the old permission still works? Someone using the machine during maintenance could reach Kite’s private service. The change order tells us what should happen. We need a test to see what actually happened.</p>
+
+  <h2>Why ask from three machines?</h2>
+  <p>Northstar’s test team deliberately asks the same question from each machine. “Are you ready?” checks access without sending any images. Only the assigned worker should get a “Kite ready” reply.</p>
+  <p>To check whether another customer could get in, the team also uses a machine set aside on that customer’s network, <strong>guest-2</strong>. That machine should always be blocked. Server-04 is different. It used to be allowed in.</p>
+  <figure>
+    <figcaption>Expected after noon · All requests go to <strong>server-03</strong></figcaption>
+    {[
+      ['server-17','Spare worker','Reply','Can the replacement reach the service?'],
+      ['guest-2','Outside test machine','Block','Does the network keep another customer out?'],
+      ['server-04','Former worker','Block','Did the old worker lose its access?']
+    ].map(([host,role,expected,why])=><div class="route">
+      <div><strong>{host}</strong><br/>{role}</div>
+      <div class="line" aria-hidden="true"><i></i>{expected==='Reply'?'▶':'┃'}</div>
+      <div><b>{expected}</b><br/>{why}</div>
+    </div>)}
+  </figure>
+  <p>The spare’s success shows the service can answer. A denial for guest-2 covers that guest’s request. Neither came from server-04. That’s why the team tests <strong>server-04 itself</strong> before handing it back.</p>
+  <p>The team ran the tests and confirmed which machine sent each request to server-03. Review the supplied records and report the result to maintenance. The crew owns the remaining checks and decides when to take the machine back. You won’t send traffic or change access.</p>
+
+  <h2>How to read the records</h2>
+  <ol>
+    <li><strong>Check the time.</strong> Use tests after 12:00 UTC today. Before noon, a reply to server-04 was normal.</li>
+    <li><strong>Look for a reply.</strong> If server-04 gets “Kite ready” after the move, it reached the service. Escalate to support and keep the handback on hold. An <code>allow</code> record shows the network let a request through.</li>
+    <li><strong>Explain silence.</strong> A <code>timeout</code> means no reply arrived in time. A delay could do that. To pass this check, find a <code>deny</code> in the network log for the exact request that timed out. Each attempt has its own ID, even in the same minute. Ask for a recheck if proof is missing.</li>
+  </ol>
+
+  {[example,...sets.flat()].map((row,i)=>{
+    const key=decision(row)
+    const stale=row.time<='12:00'
+    const last=i%3===0
+    return <section hidden={i>0} data-key={key}>
+      <small>{i?'Your turn · Case '+((i-1)%3+1)+' of 3':'Worked example'} · Report received 12:10 UTC</small>
+      <h2 tabindex="-1">Access to server-03</h2>
+      <p>Today’s tests · UTC · Move at 12:00</p>
+      <p class="control"><strong>Spare · server-17</strong> received “Kite ready” at 12:06. The network denied guest-2’s request at 12:03.</p>
+      <h3>Former worker · server-04</h3>
+      <div class="pair">
+        <article>Test team · {row.time}<br/><code>{row.request} · {row.reply}</code></article>
+        <article>Network log · {row.time}<br/><code>{row.event} · {row.decision}</code></article>
+      </div>
+      {!i?<div>
+        <p>Both entries are after noon. Server-04 heard nothing on <strong>A2</strong>. The log shows the network blocked <strong>A1</strong>, a different attempt. We can’t tell why A2 timed out.</p>
+        <p><strong>Request another check.</strong> Keep the handback on hold and ask the team for a fresh test from server-04 with its matching log.</p>
+        <p>Now judge three independent versions of the same move. Start fresh each time. Only the former worker’s evidence changes.</p>
+        <noscript>Enable JavaScript to try the cases.</noscript>
+        <button data-next>Open the first case →</button>
+      </div>:<>
+        <h3>What will you report to maintenance?</h3>
+        <div class="actions">{actions.map(([id,title])=><button data-action={id}>{title}</button>)}</div>
+        <p role="status" data-hint={stale?'Compare the test time with the move. When did server-04 have permission?':
+          key==='escalate'?'Which machine got “Kite ready” at 12:07? Should it still have access?':
+          'A timeout alone is inconclusive. Compare the two IDs. Which request did the network block?'}></p>
+        <aside hidden tabindex="-1">
+          <small>Report filed in practice · <span></span></small>
+          {key==='pass'?<p>“The network blocked server-04’s request {row.request} to server-03 at {row.time} UTC. This access check passes. The crew still needs to finish its other checks before handback.”</p>:
+           key==='escalate'?<p>“Hold the handback. Server-04 reached server-03 at {row.time} UTC after the move. Send the {row.request} reply and matching allow record to support for investigation.”</p>:
+           <p>“Hold the handback. {stale?'Server-04’s reply at 11:58 predates the move.':'The denial covers '+row.event+'. We can’t explain the timeout on '+row.request+'.'} Request a fresh test from server-04 with its network record.”</p>}
+          {last?<a href={i===3?'?case=2':'./'}>Try another set of records →</a>:<button data-next>Next independent case →</button>}
+        </aside>
+      </>}
+    </section>
+  })}
+  <footer><a href="../worker-move/">Review Kite’s move</a><a href="../study/">Study catalog</a></footer>
+</main>
+</Frame>
+<script>
+  const [example,...cases]=document.querySelectorAll<HTMLElement>('section[data-key]')
+  const first=new URLSearchParams(location.search).get('case')==='2'?3:0
+  const steps=[example,...cases.slice(first,first+3)]
+  steps.forEach((section,index)=>{
+    section.querySelector('[data-next]')?.addEventListener('click',()=>{
+      section.hidden=true
+      const next=steps[index+1]
+      next.hidden=false
+      next.querySelector('h2')!.focus({preventScroll:true})
+      next.scrollIntoView()
+    })
+    const actions=section.querySelectorAll<HTMLButtonElement>('[data-action]')
+    for(const button of actions)button.onclick=()=>{
+      const hint=section.querySelector<HTMLElement>('[role=status]')!
+      if(button.dataset.action!==section.dataset.key){
+        hint.textContent=hint.dataset.hint!
+        hint.scrollIntoView({block:'nearest'})
+        return
+      }
+      for(const choice of actions)choice.disabled=true
+      const result=section.querySelector('aside')!
+      result.querySelector('span')!.textContent=hint.textContent?'Revised':'First try'
+      hint.textContent=''
+      result.hidden=false
+      result.focus({preventScroll:true})
+      result.scrollIntoView({block:'nearest'})
+    }
+  })
+</script>
+<style>
+:global(body){margin:0;background:#091620;color:#f3faff;font:16px/1.55 system-ui}
+main{max-width:760px;margin:auto;padding:clamp(12px,3vw,32px)}
+h1,h2,h3,p{margin:10px 0}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.04em}
+h2{font-size:24px;line-height:1.2}
+main>h2{margin-top:26px}
+p,li,.route{color:#c0d0df}
+ol{padding-left:1.4em}li+li{margin-top:10px}
+strong{color:#fff}
+small,li::marker,b,figcaption{color:#8ee9d2;font-weight:650}
+figure,section{background:#102433;border:1px solid #345267;border-radius:14px;margin:18px 0;padding:clamp(12px,3vw,20px)}
+figcaption{padding-bottom:10px}
+.route{display:grid;grid-template-columns:26% 13% 1fr;align-items:center;gap:2%;padding:12px 0;border-top:1px solid #345267;font-size:15px}
+.route:last-child{padding-bottom:0}
+.line{display:flex;align-items:center;color:#8ee9d2}
+.line i{flex:1;border-top:2px dashed}
+.route:last-child .line,.route:last-child b,[role=status]{color:#ffdb99}
+.pair,.actions{display:grid;gap:8px}
+.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:16px}
+article{background:#091c29;border:1px solid #345267;border-radius:10px;padding:12px;color:#c0d0df}
+code{color:#e3f4ff;font:1em/1.6 ui-monospace,monospace}
+article code{font-weight:700}
+.control{border-left:3px solid #58778e;padding-left:12px}
+button{border:1px solid #58778e;border-radius:8px;font:inherit;font-weight:650;padding:10px 14px;min-height:46px;cursor:pointer;background:#8ae9cf;color:#082030}
+.actions button{text-align:left;background:#18364b;color:white}
+button:disabled{opacity:.65;cursor:default}
+aside{background:#15383b;padding:14px;border-radius:12px}
+footer{display:flex;flex-wrap:wrap;gap:16px}
+a{color:#a9dfff}
+:focus-visible{outline:3px solid #ffdb99;outline-offset:3px}
+@media(max-width:470px){.route{grid-template-columns:32% 10% 1fr;font-size:14px}}
+</style>

@@ -52,7 +52,12 @@ export async function move(ctx,base){
     assert.match(await step.locator('aside:focus').innerText(),new RegExp('Report filed.*server-17.*server-03.*'+request,'is'))
     assert.equal(await step.locator('.actions button:enabled').count(),0)
     await fit()
-    if(id==='worker')await press('aside a')
+    if(id==='worker')await press('aside a[href="?case=2"]')
+    else{
+      await press('aside a[href="../former-worker/"]')
+      await page.waitForURL(base+'former-worker/')
+      await page.goBack()
+    }
   }
   await page.reload()
   assert.match(await step.innerText(),/Worked example/)
