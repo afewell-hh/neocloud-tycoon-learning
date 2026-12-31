@@ -28,7 +28,12 @@ function readings(alternate,retested) {
   }
 }
 
-function call({host,time,event,request}) {
-  if (host !== '17' || time <= '10:00') return 'worker'
+function afterMove(time) {
+  return typeof time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time) && time > '10:00'
+}
+
+function call({host,time,guestTime,event,request}) {
+  if (host !== '17' || !afterMove(time)) return 'worker'
+  if (!afterMove(guestTime) || typeof request !== 'string' || !/^L\d+$/.test(request)) return 'guest'
   return event === request ? 'pass' : 'guest'
 }

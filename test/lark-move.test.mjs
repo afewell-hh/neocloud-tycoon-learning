@@ -36,6 +36,27 @@ test('old source, old time and wrong denial each block a pass', () => {
   for (const alternate of [true,false]) assert.equal(call(readings(alternate,true)),'pass')
 })
 
+test('require both same-day observations strictly after the move', () => {
+  const {readings,call} = load()
+  const valid = readings(false,true)
+  for (const time of [undefined,null,'',1001,['10:01'],'9:59','09:59','10:00','10:1','10:60','24:00','11:00 UTC']) {
+    assert.equal(call({...valid,time}),'worker')
+    assert.equal(call({...valid,guestTime:time}),'guest')
+  }
+  assert.equal(call({...valid,time:'10:01',guestTime:'23:59'}),'pass')
+})
+
+test('matching missing or malformed request IDs cannot prove a denial', () => {
+  const {readings,call} = load()
+  const valid = readings(true,true)
+  for (const id of [undefined,null,'',' ',123,['L123'],'L','L-1','X123','L123 ']) {
+    assert.equal(call({...valid,request:id,event:id}),'guest')
+  }
+  assert.equal(call({...valid,request:undefined}),'guest')
+  assert.equal(call({...valid,event:undefined}),'guest')
+  assert.equal(call({...valid,request:'L1',event:'L1'}),'pass')
+})
+
 test('only a standard crew on a full term misses the window', () => {
   const {schedule} = load()
   for (const crew of ['standard','priority']) for (const term of ['short','full']) {
