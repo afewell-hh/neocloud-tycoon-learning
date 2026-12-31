@@ -19,3 +19,7 @@ The director found the setup rushed after two synthetic passes on ticket decisio
 For the next operator lesson, stop a direct entrant and a returning operator before the first control. Ask them to retell what changed, who asked for the check, which machines are involved, what each should do and what they must report. Record any answer inferred from earlier lessons or hidden notes, even on a correct attempt. Reuse the same labels for the plan and evidence. Vary the assigned worker and keep the service fixed. A successful reply to someone else must leave the assigned worker unverified. Test whether this review catches an omission in another lesson before adopting a broader rule.
 
 Camera images and object recognition are fictional context for this private model service. The readiness requests carry no images and measure neither model accuracy nor job performance. The diagram shows intended access for the current ticket, never its observed result.
+
+### Retest on c03a346
+
+Before touching controls, both new synthetic readers described the assignment, roles and proof needed. The returning reader understood why the host changed. The direct reader inferred that the tests were already complete. On server-13 they saw a real reply but held the ticket because another host held the lease. Asking only whether a reply arrived was too narrow. State that Kite requested the checks, the test team ran them and the operator must judge whether the records confirm access. Keep these cues in the browser checks. These readings cannot establish unaided human transfer.

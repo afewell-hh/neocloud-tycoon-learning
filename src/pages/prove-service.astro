@@ -10,7 +10,7 @@ const tickets=[example,...sets.flat()]
   <div class="brief">
     <p>You’re Northstar Compute’s <strong>network operator</strong> on duty. Your customer, <strong>Kite Robotics</strong>, is getting ready to run its first AI job on a new GPU cluster.</p>
     <p>The installation team has connected a new batch of <strong>workers</strong> to Kite’s private network. These servers run Kite’s jobs. For this job, each worker sends camera images to a model on <strong>server-03</strong> that identifies objects for Kite’s robots.</p>
-    <p>Before handover, you need to check access from both sides. Can the assigned worker reach the service? Can you show that <strong>guest-2</strong>, a test machine belonging to another customer, was blocked?</p>
+    <p>Kite has asked for two checks before handover. Can the assigned worker reach the service? Can you show that <strong>guest-2</strong>, a test machine belonging to another customer, was blocked?</p>
   </div>
   <figure>
     <figcaption>What should happen in the worked example</figcaption>
@@ -22,8 +22,8 @@ const tickets=[example,...sets.flat()]
       <div class="target"><b>server-03</b><span>Kite’s model service</span></div>
     </div>
   </figure>
-  <p class="instructions">The test team can check access without sending any images. They ask the service at <code>/ready</code> if it’s available. It answers <strong>“Kite ready”</strong> when a request gets through.</p>
-  <p class="instructions">Follow the example, then review five independent tickets. The assigned worker changes each time. For each ticket, report what happened to both requests and decide whether to pass, hold or escalate.</p>
+  <p class="instructions">The test team already ran both checks. From each machine, they asked the service at <code>/ready</code> if it was available. The expected reply is <strong>“Kite ready”</strong>. No camera images were needed.</p>
+  <p class="instructions">Your job is to <strong>review the recorded results</strong>. Follow the example, then review five independent tickets. The assigned worker changes each time. For each ticket, report what happened to both requests and decide whether to pass, hold or escalate.</p>
   <noscript>Enable JavaScript to try new hosts after this example.</noscript>
   {tickets.map((t,i)=>{
     const {worker,guest,action}=assess(t)
@@ -46,7 +46,7 @@ const tickets=[example,...sets.flat()]
       <form autocomplete="off">
         <div class="pair">
           <article>
-            <h3>1 · Did the assigned worker get a reply?</h3>
+            <h3>1 · Do the records confirm the assigned worker’s access?</h3>
             <p>The team assigned server-{t.host} to Kite’s worker subnet <code>kite-practice/workers</code> (<code>10.10.20.0/24</code>).</p>
             <p><b>Test source</b> shows which machine sent the request, recorded before address translation.</p>
             <dl>
