@@ -51,6 +51,10 @@ import {records,endpoint,workerPort} from '../trace.mjs'
       <summary>Reopen the Connection YAML</summary>
       <pre></pre>
     </details>
+    <details id="switch-record">
+      <summary>Reopen the Agent YAML</summary>
+      <pre></pre>
+    </details>
     <label>Planned switch and port <span>(name/E1/number)</span>
       <input spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="hint"/>
     </label>
@@ -99,7 +103,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     <p>Support needs a dated reading from each end. Keep both times because the link could change. If the reply doesn’t fit the request, ask the technician again.</p>
     <div class="lesson">
       <strong>How to read the Linux reply</strong>
-      <p>Each port here has a Linux <strong>interface</strong> name. Match the server and the interface in the file path to the plan. Accept readings from 12:07:00 through 12:10:00 UTC.</p>
+      <p>Each port here has a Linux <strong>interface</strong> name. Check the server name above the command. Then find the interface between <code>net/</code> and <code>/carrier</code>. Both names must match the plan. Accept readings from 12:07:00 through 12:10:00 UTC.</p>
       <p><code>cat</code> reads a file. For example, a <code>1</code> from <code>enp5s0/carrier</code> means Linux saw a link on enp5s0 alone. A <code>0</code> means link down.</p>
     </div>
     <div class="strip">
@@ -110,7 +114,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     <p id="captured"></p>
     <pre>$ cat /sys/class/net/<wbr/><span></span></pre>
     <div id="decision">
-      <h2>What should you record?</h2>
+      <h2>What can you report for {workerPort}?</h2>
       <div class="options">
         <button data-worker="up">Worker reported link up</button>
         <button data-worker="down">Worker reported link down</button>
@@ -179,6 +183,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
         stamp.dateTime=sample.time
         stamp.textContent='"'+sample.time+'"'
         excerpt.replaceChildren(prefix,stamp,suffix)
+        report.querySelector('#switch-record pre')!.replaceChildren(...Array.from(excerpt.childNodes,node=>node.cloneNode(true)))
       }else{
         // Keep the identifier together visually without changing the YAML text.
         const [prefix,suffix]=yaml.split(connection)
@@ -264,8 +269,10 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     const usable=comparison.call==='up'||comparison.call==='down'
     draft.querySelector('h2')!.textContent=usable?'Draft for network support':'Follow-up for the technician'
     draft.querySelector('#comparison')!.textContent=comparison.note
+    draft.querySelector('button')!.textContent=usable?'Try another worker reply →':'Check a follow-up from the technician →'
+    const gap=Math.abs(Date.parse(workerReplies[position].time)-Date.parse(sample.time))/1000
     draft.querySelector('#limit')!.textContent=(
-      comparison.call==='up'?'The readings differ. Do they cover the same physical link? ':
+      comparison.call==='up'?'The timestamps are '+gap+' seconds apart. The link could have changed. Please verify whether both readings cover the same physical link. ':
       comparison.call==='down'?'Each reported down at its own time. We can’t tell what happened in between. ':
       ''
     )+'We haven’t confirmed the actual connection, cause or impact on Kite.'

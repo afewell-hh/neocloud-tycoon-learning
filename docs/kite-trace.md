@@ -31,3 +31,9 @@ After the dated worker request in case 3, let the operator draft one more line f
 Use the [Linux network interface ABI](https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-class-net) for the carrier file on an enabled physical Ethernet interface. The technician supplies the host and collection time separately. No command runs. A worker reporting carrier can differ from the earlier switch reading. A different interface can report the same carrier. An old zero can also look deceptively consistent with the switch. Replay alternative replies against the same switch evidence without repeating lookups. Keep the first two tickets unchanged. No new route, credit or saved state.
 
 Before implementation check the two valid readings, the wrong interface, old, future, unknown and missing data. Rehearse recovery, keyboard focus, replay, narrow timestamps and unchanged YAML text. Ask fresh readers what they would send, what they would ask for again and what remains unknown. Correct choices alone cannot establish independent troubleshooting.
+
+## Technician’s reply · 84e4841
+
+The first synthetic phone reader used two worked commands, then reported different states with both times. The returning laptop reader typed the lookups, rejected the wrong interface and recognized two separate down observations. Neither established peer identity or customer impact. The phone reader needed to scroll back to the switch record. The laptop reader thought a follow-up sounded like starting over.
+
+Offer the unchanged Agent excerpt at the handoff, distinguish the server heading from the interface in the path, name the planned interface in the question and make follow-up distinct from replay. Explain why two different readings can both be valid. Compare the revised wording with fresh readers on an older sample and a current corroborating reading. A learner who can complete this with supplied evidence still needs separate practice obtaining it.

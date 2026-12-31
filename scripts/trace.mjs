@@ -52,12 +52,18 @@ export async function trace(ctx,base,width){
       }
       await fit()
     }
-    const plan=page.locator('#report details')
+    const plan=page.locator('#report details').first()
     assert.equal(await plan.count(),1)
     await plan.locator('summary').press('Enter')
     assert.equal(await plan.locator('pre').innerText(),await page.locator('article pre').nth(1).innerText())
     await fit()
     await plan.locator('summary').press('Enter')
+    const agent=page.locator('#report details').nth(1)
+    assert.equal(await agent.count(),1)
+    await agent.locator('summary').press('Enter')
+    assert.equal(await agent.locator('pre').textContent(),await page.locator('article pre').nth(2).textContent())
+    await fit()
+    await agent.locator('summary').press('Enter')
     const port=page.locator('#report input')
     const choose=id=>page.locator('[data-call='+id+']').press('Enter')
     await port.fill('server-17/enp2s1')
@@ -114,6 +120,8 @@ export async function trace(ctx,base,width){
       assert.match(draft,/leaf-03\/E1\/12.*down.*12:09:30 UTC/s)
       assert.match(draft,[/up.*12:09:45 UTC/,/enp2s2.*enp2s1/,/down.*12:09:45 UTC/,/12:06:59.*enp2s1/][n])
       await fit()
+      if(n===0)assert.match(draft,/15 seconds apart/)
+      if(n===1||n===3)assert.match(await page.innerText('#another'),/follow-up/)
       if(n<3)await page.locator('#another').press('Enter')
     }
   }
