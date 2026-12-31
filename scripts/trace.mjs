@@ -12,23 +12,31 @@ export async function trace(ctx,base,width){
   const before=await saved()
   await page.locator('a[href="../trace/"]').press('Enter')
   assert.match(await page.innerText('main'),/maintenance ticket.*server-17.*VPCAttachment.*virtual private cloud/is)
-  for(const [index,call] of ['up','new'].entries()){
+  for(const [index,call] of ['up','new','down'].entries()){
     await fit()
     assert.equal(await page.locator('details[open]').count(),1)
     assert.equal(await page.locator('article:visible').count(),0)
+    assert.equal(await page.locator('#report:visible').count(),0)
     for(const [i,lookup] of ['vpcattachment kite-worker','connection server-17--unbundled--leaf-03','agent leaf-03'].entries()){
       const form=page.locator('form:visible')
       const field=form.locator('textarea')
       const command='kubectl get '+lookup+' -o yaml'
       await field.fill(command+' extra')
       await field.press('Enter')
-      assert.match(await form.innerText(),/Check the type/)
+      assert.match(await form.innerText(),/extra text/)
+      if(index===2){
+        const typo=[command.replace('vpcattachment','vpcattchment'),command.replace('--','-'),command.replace('leaf-03','leaf-03/E1/12')][i]
+        await field.fill(typo)
+        await field.press('Enter')
+        assert.match(await form.innerText(),[/type vpcattachment/,/double hyphens/,/before the first slash/][i])
+        assert.equal(await page.locator('#report:visible').count(),0)
+      }
       if(index)await field.fill(command)
       else await form.locator('.help').press('Enter')
       assert.equal(await field.inputValue(),command)
       await field.press('Enter')
       const record=page.locator('article:focus')
-      assert.match(await record.innerText(),[/kite-practice\/workers/,/leaf-03\/E1\/12/,index?/12:06:30Z/:/12:09:30Z/][i])
+      assert.match(await record.innerText(),[/kite-practice\/workers/,/leaf-03\/E1\/12/,index===1?/12:06:30Z/:/12:09:30Z/][i])
       await fit()
     }
     const port=page.locator('#report input')
@@ -36,17 +44,32 @@ export async function trace(ctx,base,width){
     await port.fill('server-17/enp2s1')
     await choose(call)
     assert.match(await page.innerText('#hint'),/switch/)
+    await port.fill('leaf-03/E1/11')
+    await choose(call)
+    assert.match(await page.innerText('#hint'),/Connection/)
+    assert.equal(await page.locator('#next:visible').count(),0)
     await port.fill('leaf-03/E1/12')
     for(const wrong of ['up','new','down'].filter(id=>id!==call)){
       await choose(wrong)
-      assert.match(await page.innerText('#hint'),index?/12:07:00/:/oper/)
+      assert.match(await page.innerText('#hint'),index===1?/12:07:00/:/oper/)
       assert.equal(await page.locator('aside:visible').count(),0)
     }
     await choose(call)
-    assert.match(await page.innerText('aside:focus'),index?/fresh port observation/:/within the requested window/)
+    const observation=[/link up at 12:09:30 UTC/,/link up at 12:06:30 UTC/,/link down at 12:09:30 UTC/][index]
+    assert.match(await page.innerText('#next:focus #finding'),observation)
+    await fit()
+    for(const wrong of ['up','new','down'].filter(id=>id!==call)){
+      await page.locator('[data-action='+wrong+']').press('Enter')
+      assert.match(await page.innerText('#next [role=status]'),[/without another check/,/too old/,/which end/i][index])
+      assert.equal(await page.locator('aside:visible').count(),0)
+    }
+    await page.locator('[data-action='+call+']').press('Enter')
+    assert.match(await page.innerText('aside:focus'),observation)
+    assert.match(await page.innerText('#action'),[/No repeat reading/,/fresh port observation/,/server-17\/enp2s1/][index])
+    assert.match(await page.innerText('aside'),/customer impact remain unverified/)
     assert.match(await page.innerText('aside .cable'),/server-17.*enp2s1.*leaf-03.*E1\/12/s)
     await fit()
-    if(!index)await page.locator('aside a').press('Enter')
+    if(index<2)await page.locator('aside a').press('Enter')
   }
   await page.goto(base+'trace/?from=former')
   assert.equal(await page.locator('details[open]').count(),0)

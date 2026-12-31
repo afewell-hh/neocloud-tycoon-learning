@@ -1,14 +1,77 @@
 const connection='server-17--unbundled--leaf-03'
-export const endpoint='leaf-03/E1/12'
-export const samples=['2026-12-30T12:09:30Z','2026-12-30T12:06:30Z']
+const switchName='leaf-03'
+const socket='E1/12'
+export const endpoint=switchName+'/'+socket
+export const samples=[
+  {name:switchName,time:'2026-12-30T12:09:30Z',interfaces:{'E1/11':'down','E1/12':'up'}},
+  {name:switchName,time:'2026-12-30T12:06:30Z',interfaces:{'E1/11':'down','E1/12':'up'}},
+  {name:switchName,time:'2026-12-30T12:09:30Z',interfaces:{'E1/11':'up','E1/12':'down'}}
+]
+
+function ageSeconds(time){
+  if(typeof time!=='string'||!/^2026-12-30T12:[0-5]\d:[0-5]\dZ$/.test(time))return NaN
+  return (Date.parse('2026-12-30T12:10:00Z')-Date.parse(time))/1000
+}
 
 export function current(time){
-  return /^2026-12-30T12:[0-5]\d:[0-5]\dZ$/.test(time)
-    && time>='2026-12-30T12:07:00Z' && time<='2026-12-30T12:10:00Z'
+  const age=ageSeconds(time)
+  return age>=0 && age<=180
+}
+
+function duration(age){
+  const m=Math.floor(age/60),s=age%60
+  return [m && m+' minute'+(m===1?'':'s'),(!m||s) && s+' second'+(s===1?'':'s')].filter(Boolean).join(' ')
+}
+
+const actions={
+  new:'Please get a fresh port observation for '+endpoint+' with its timestamp.',
+  up:'Record this link observation in the maintenance ticket. No repeat reading needed.',
+  down:'Please check the read-only link status of server-17/enp2s1 and share its timestamp so we can compare both ends.'
+}
+
+export function assess(sample){
+  const age=ageSeconds(sample?.time)
+  const oper=sample?.interfaces?.[socket]
+  if(sample?.name!==switchName || !['up','down'].includes(oper) || !(age>=0))
+    return {call:'new',report:'No usable dated observation for '+endpoint+'.',action:actions.new}
+  const call=current(sample.time)?oper:'new'
+  const report='The Agent reported the link '+oper+' at '+sample.time.slice(11,19)+' UTC. That was '+duration(age)+' ago, '+(call==='new'?'outside':'within')+' the requested window.'
+  return {call,report,action:actions[call]}
+}
+
+export function agentYaml(sample){
+  return `kind: Agent
+metadata:
+  name: ${sample.name}
+status:
+  lastHeartbeat: "${sample.time}"
+  state:
+    interfaces:
+${Object.entries(sample.interfaces).map(([port,oper])=>`      ${port}:
+        admin: up
+        oper: ${oper}`).join('\n')}`
+}
+
+function normalize(input){
+  return input.trim().replace(/[ \t]+/g,' ')
 }
 
 export function accepts(input,command){
-  return input.trim().replace(/[ \t]+/g,' ')===command
+  return normalize(input)===command
+}
+
+export function correction(input,command){
+  const [tool,verb,type,name,...tail]=normalize(input).split(' ')
+  const [,,kind,id]=command.split(' ')
+  if(tool!=='kubectl'||verb!=='get')return 'Start with kubectl get to read one record.'
+  if(type!==kind)return 'Use the type '+kind+' immediately after get.'
+  if(name!==id){
+    if(kind==='connection')return 'Copy the full connection name from the attachment. Keep the double hyphens on both sides of unbundled.'
+    if(kind==='agent')return 'Use only the switch name before the first slash in the switch port.'
+    return 'Use kite-worker as the attachment name, including the hyphen.'
+  }
+  if(tail.join(' ')!=='-o yaml')return 'Finish with exactly -o yaml (lowercase letter o). Remove any extra text.'
+  return ''
 }
 
 export const records=[
@@ -44,19 +107,7 @@ spec:
     title:'Read the switch report',
     command:'kubectl get agent leaf-03 -o yaml',
     task:'The Agent reports what the switch saw. Use agent as the type and just the switch name from the planned cable above.',
-    yaml:`kind: Agent
-metadata:
-  name: leaf-03
-status:
-  lastHeartbeat: "TIME"
-  state:
-    interfaces:
-      E1/11:
-        admin: up
-        oper: down
-      E1/12:
-        admin: up
-        oper: up`,
-    read:'Under interfaces, find the socket from the plan. An admin value of up means enabled. The oper value tells you whether the switch saw a link. Up means yes, down means no. A link alone can’t identify the machine at the other end or tell you who can reach the service.'
+    yaml:agentYaml(samples[0]),
+    read:'Match the socket under interfaces to the plan. Read its own pair of lines. The neighboring socket can have a different link state.'
   }
 ]
