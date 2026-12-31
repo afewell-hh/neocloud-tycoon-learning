@@ -17,10 +17,15 @@ export const shifts=[
   [{worker:spare,guest:attempt('12:03','Q232','Q231')},{worker:spare,guest:attempt('12:06','Q235')}]
 ]
 
+// Times are UTC on one day. A missing observation cannot prove freshness.
+function afterMove(time){
+  return typeof time==='string' && /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(time) && time>'12:00'
+}
+
 export function report({worker,guest}){
   const result=assess({...worker,...guest})
   if(result.guest==='exposed')throw Error('Guest access requires escalation outside this move exercise')
-  if(worker.host!==spare.host||worker.time<='12:00'||result.worker!=='verified')return 'worker'
-  if(guest.time<='12:00'||result.guest!=='blocked')return 'guest'
+  if(worker.host!==spare.host||!afterMove(worker.time)||result.worker!=='verified')return 'worker'
+  if(!afterMove(guest.time)||result.guest!=='blocked')return 'guest'
   return 'pass'
 }

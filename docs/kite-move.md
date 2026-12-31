@@ -9,3 +9,11 @@ Reuse the decision patterns of the [move](https://github.com/afewell-hh/neocloud
 ## First synthetic readings · 987cd53
 
 One reader thought the headline might put the operator in charge of starting the job. Another initially read “After the move” as a guarantee that all enclosed evidence was current. Name the access report in the heading, reserve the image decision for Kite and date the receipt separately from the observations. The timeline follows the worker assignment while the service stays put. Check whether a fresh reader distinguishes the two clocks on a different report. These simulated readings cannot establish human attainment.
+
+## What the cold readers could explain
+
+At 987cd53 both synthetic readers correctly requested the spare’s test, but the first headline implied authority over sending images. The second reader wondered if a report received after noon implied every observation was new. Give the operator an explicit reporting decision, keep the change visible, and distinguish the report time from the test time.
+
+At df2c05c the new phone and desktop readers both explained the two checks and Kite’s decision before touching controls. Both kept the valid worker result and identified the mismatched guest IDs on the alternate case. One would first look for the missing log in practice. This simulation only offers a fresh supervised test. The identifier “unbundled” was unfamiliar to one reader and did not prevent the decision. No human learning claim follows. Test the same before-control explanation in the next lesson.
+
+Independent technical review also caught a missing time that could satisfy the comparison outside the supplied records. Require a valid UTC time after noon for each check. Keep a regression for a missing field and the exact boundary.

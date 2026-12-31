@@ -29,3 +29,13 @@ test('The move exercise cannot offer a routine retest for guest access',()=>{
     assert.throws(()=>report({...row,guest:{...row.guest,outside:'Kite ready'}}),/requires escalation/)
   }
 })
+
+test('Only a well-formed time after the noon move counts for either observation',()=>{
+  const [,valid]=shifts[0]
+  for(const role of ['worker','guest']){
+    for(const time of [undefined,null,1201,'12:00','11:59','9:30','24:00','12:60','later']){
+      assert.equal(report({...valid,[role]:{...valid[role],time}}),role)
+    }
+    assert.equal(report({...valid,[role]:{...valid[role],time:'12:01'}}),'pass')
+  }
+})
