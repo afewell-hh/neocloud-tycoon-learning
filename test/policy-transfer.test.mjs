@@ -46,6 +46,16 @@ test('the debrief distinguishes a near miss, a working control and a confirmed o
   assert.ok(answers[0][2].includes('Q16'))
 })
 
+test('the pass cites the worker reply, the outside timeout and a matching denial', () => {
+  const [, , note] = rows(guide()).find(([file]) => file === '2')
+  assert.match(note, /worker.*Kite ready/i)
+  assert.match(note, /Q28 (?:timed out|timeout)/i)
+  const outside = note.slice(note.indexOf('Q28'))
+  assert.match(outside, /\b(?:denial|denied|deny|blocked)\b/i)
+  assert.doesNotMatch(outside, /\b(?:allow|allowed|permit|permitted)\b/i)
+  assert.ok(note.includes('09:14:03'))
+})
+
 test('one change to the passing file can remove evidence or contradict it', () => {
   const swaps = rows(guide()).filter(row => row[0].startsWith('Change '))
   assert.deepEqual(swaps.map(([field,value,result]) => [field,value,result]), [
@@ -55,7 +65,15 @@ test('one change to the passing file can remove evidence or contradict it', () =
     ['Change request','Q27','Hold'],
     ['Change time','08:14:03','Hold'],
     ['Change policy record','missing','Hold'],
+    ['Change action','allow','Hold'],
     ['Change outside result','Kite ready','Hold'],
     ['Change worker reply','timeout','Hold']
   ])
+})
+
+test('an allow means the rule permitted Q28 even when the outside client timed out', () => {
+  const change = rows(guide()).find(([field]) => field === 'Change action')
+  assert.ok(change)
+  assert.match(change[3], /\b(?:permitted|allowed) Q28\b/i)
+  assert.match(change[3], /\b(?:timeout|timed out)\b/i)
 })

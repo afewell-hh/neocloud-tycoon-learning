@@ -14,7 +14,7 @@ For file 1, a matching denial for Q17 with the other facts intact would support 
 
 ## Change one fact
 
-Give the operator file 2 again with just one replacement below. Use the original each time. Change only the policy observation for the first six variations. For the last two change only the client observation. Ask which part of the handover note must change and why.
+Give the operator file 2 again with just one replacement below. Start from the original each time. Change the client observations for the last two variations and the policy observations for the rest. Ask which part of the handover note must change and why.
 
 | Field | Replacement | Decision | Reason |
 | --- | --- | --- | --- |
@@ -24,6 +24,7 @@ Give the operator file 2 again with just one replacement below. Use the original
 | Change request | Q27 | Hold | The event covers another attempt. |
 | Change time | 08:14:03 | Hold | The older event cannot confirm this attempt. |
 | Change policy record | missing | Hold | Silence leaves enforcement unknown. |
+| Change action | allow | Hold | The effective rule permitted Q28 even though guest-2 timed out. We cannot tell whether the request reached the service. Ask support to check the rule for guest-2. |
 | Change outside result | Kite ready | Hold | An outside reply contradicts the denial. Report both observations to support as possible exposure. |
 | Change worker reply | timeout | Hold | The worker saw no reply, so the access check failed. Ask support to check the service response for the worker even though the outside denial matches. |
 
