@@ -11,12 +11,13 @@ export async function former(ctx,base){
   await page.goto(base+'study/')
   const before=await saved()
   await page.locator('a[href="../former-worker/"]').press('Enter')
-  for(const [set,choices] of [['1',['recheck','escalate','pass']],['2',['pass','recheck','escalate']]]){
+  for(const [set,choices] of [['1',['escalate','pass','recheck']],['2',['pass','recheck','escalate']]]){
     await fit()
     const brief=await page.locator('main').innerText()
     assert.match(brief,/maintenance crew.*server-04.*camera images.*server-03.*approved.*spare.*server-17.*removed.*permission/is)
-    assert.match(brief,/Expected after noon.*server-03.*server-17.*Reply.*guest-2.*Block.*another customer.*server-04.*Block.*Neither came from server-04/s)
+    assert.match(brief,/Expected after noon.*server-03.*server-17.*Active worker.*Reply.*guest-2.*Block.*another customer.*server-04.*Block.*Neither came from server-04/s)
     assert.match(await step.innerText(),/Worked example.*A2.*A1.*different attempt/s)
+    assert.match(brief,/11:58.*server-04.*Kite ready.*same request.*server-03/s)
     await press('[data-next]')
     for(const [index,choice] of choices.entries()){
       assert.equal(await step.locator('h2:focus').count(),1)

@@ -5,12 +5,12 @@ import {example,sets,decision} from '../src/former.mjs'
 test('Each set needs all three reports on independent versions of the move',()=>{
   assert.equal(decision(example),'recheck')
   assert.deepEqual(sets.map(set=>set.map(decision)),[
-    ['recheck','escalate','pass'],['pass','recheck','escalate']
+    ['escalate','pass','recheck'],['pass','recheck','escalate']
   ])
 })
 
 test('Only a matching denial explains a current timeout',()=>{
-  const [miss,exposed,pass]=sets[0]
+  const [exposed,pass,miss]=sets[0]
   assert.equal(decision({...miss,event:miss.request}),'pass')
   for(const change of [{event:'R1'},{request:'',event:''},{decision:'allow'},{reply:undefined}]){
     assert.equal(decision({...pass,...change}),'recheck')

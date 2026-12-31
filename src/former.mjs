@@ -8,7 +8,7 @@ function answered(request,time='12:07'){
 }
 export const example=timeout('A2','A1')
 export const sets=[
-  [timeout('R42','R41'),answered('R53'),timeout('R67')],
+  [answered('R53'),timeout('R67'),timeout('R42','R41')],
   [timeout('T85'),answered('T12','11:58'),answered('T74')]
 ]
 
