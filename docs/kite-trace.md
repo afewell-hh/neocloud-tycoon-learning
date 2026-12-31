@@ -45,3 +45,7 @@ Can Northstar report an interruption? A technician still has the wrong machine o
 Even two recent down observations do not establish a failed camera request or an interruption to training. After a usable comparison, keep both timestamps in the draft and ask for a fresh service check from the moved worker. An old or mismatched reply still needs a corrected observation first. Keep any practice with other workers clearly separate. Offer a direct return to the engineering path. No new ticket data, progress, payment, contact or change to the shared frame.
 
 Check the disclosure after confirmation and reload, its absence on earlier steps, keyboard navigation to the draft and back, narrow layout, a direct visit with no earned progress and unchanged browser storage. Rehearse the alternative replies. Ask fresh readers which job Kite confirmed, what they would do next and what evidence would change their report.
+
+## First return rehearsal · 5965175
+
+Both synthetic readers typed three guided lookups and knew the draft made no change to the company. Both scrolled to the header to find the company instead of using the engineering path link. The direct reader was surprised to return to founding after seeing a working hall. Describe where practice ends, put Northstar at the point of decision, and keep the engineering route available. Check the destination with a fresh company and a completed shift. A request to repeat a reading should still look actionable.
