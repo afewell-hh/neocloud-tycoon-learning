@@ -5,6 +5,9 @@ const {crew,term,target,needed,fits} = schedule(params.get('crew'),params.get('t
 const ceo = document.querySelector('#ceo')
 ceo.href = `../index.html?crew=${crew}&term=${term}`
 
+const crewName = crew === 'priority' ? 'Priority' : 'Standard'
+document.querySelector('#schedule').textContent = `${crewName} crew · Target hour ${target} · ${needed} h minimum`
+
 function show(html) {
   main.innerHTML = html
   main.querySelector('h1').focus({preventScroll:true})
@@ -14,7 +17,7 @@ function show(html) {
 function example() {
   show(`<small>Engineering &nbsp; / &nbsp; Worked example</small>
     <h1 tabindex="-1">Can the spare reach the catalog?</h1>
-    <p>You’re on network duty. Lark needs eight B300 servers with eight GPUs each for one job. One worker has moved. Check its access to the catalog, where the job looks up data. Leave all switches and settings alone.</p>
+    <p>First, follow Kite’s worked example. Then take over for Lark. Its job needs eight B300 servers with eight GPUs each. One worker has moved. Check its access to the catalog, where the job looks up data. Leave all switches and settings alone.</p>
     <div class="layout">
       <section>
         <small>Learn the move &nbsp; / &nbsp; Kite</small>
@@ -116,7 +119,10 @@ function exercise(retested) {
     }[action]
     const wrongHost = data.get('host') !== '17'
     if (wrongHost || data.get('call') !== action) {
-      const hint = wrongHost ? 'Read the /workers connection after the move. The service host is the intended destination.' : reason
+      const role = data.get('host') === '09'
+        ? 'Server-09 was the old worker.'
+        : 'Server-10 is the service host, the intended destination.'
+      const hint = wrongHost ? `${role} Read the /workers connection after the move.` : reason
       feedback.innerHTML = `<strong>Try again</strong><p>${hint}</p>`
     } else {
       form.hidden = true
@@ -146,7 +152,8 @@ function debrief(file) {
         <p>The crew targets hour ${target}. Lark leaves at hour 36. That leaves ${36-target} hours if the team meets its target.</p>
         <p>${term === 'short' ? `On the short term, Lark takes all remaining hours if at least ${needed} are available.` : `The full job requires ${needed} hours.`} ${fits ? 'It fits at the target start time.' : 'The job would miss the deadline by six hours.'}</p>
         <p>The UTC times cover just these checks. The CEO models a possible six-hour delay separately if the whole cluster needs more time for clearance.</p>
-        <a href="${ceo.getAttribute('href')}">Return to the CEO desk →</a>
+        <p>If you opened practice in a new tab, your previous forecast stays in the original tab.</p>
+        <a href="${ceo.getAttribute('href')}">Open fresh CEO forecast →</a>
       </article>
     </div>
     <p><a href="?crew=${crew}&amp;term=${term}&amp;case=${alternate ? 1 : 2}&amp;direct=1">Try the other case →</a></p>`)

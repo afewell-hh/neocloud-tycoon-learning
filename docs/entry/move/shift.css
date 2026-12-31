@@ -74,3 +74,9 @@ summary {color:var(--mint);cursor:pointer;font-weight:650;padding-block:.6rem}
 summary:focus-visible {outline:3px solid #ffd596;outline-offset:3px}
 .fresh,.fresh + dd {color:var(--mint);background:#143538}
 dl {overflow:hidden}
+#schedule {color:#ffd596;font-size:clamp(.8rem,3.6vw,.95rem);margin:.45rem 0 0}
+@media (max-width:56rem) {
+  header {padding-block:.8rem}
+  main {margin-top:.8rem}
+  .layout:has(details) {margin-top:.6rem}
+}

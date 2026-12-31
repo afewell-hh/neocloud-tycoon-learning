@@ -52,7 +52,7 @@ if (process.env.MOVE_BROWSER) test('offline shift, recovery, retest and return',
   const browser = await chromium.launch(process.env.CHROME_PATH ?
     {executablePath:process.env.CHROME_PATH} : {channel:'chrome'})
   try {
-    for (const width of [360,390,1366]) {
+    for (const width of [320,360,390,1366]) {
       const page = await browser.newPage({viewport:{width,height:850},reducedMotion:'reduce'})
       const errors = []
       page.on('pageerror',error => errors.push(error.message))
@@ -68,17 +68,28 @@ if (process.env.MOVE_BROWSER) test('offline shift, recovery, retest and return',
         await page.goto(new URL('index.html?'+query,root).href)
         assert.equal(await page.locator('#ceo').getAttribute('href'),'../index.html?'+expected)
         await fit()
+        const banner = page.locator('#schedule')
+        const scheduleText = alt ? 'Standard crew · Target hour 18 · 18 h minimum' : 'Priority crew · Target hour 12 · 24 h minimum'
+        assert.match(await page.locator('#ceo').innerText(),/fresh CEO forecast/)
+        assert.match(await page.locator('main > p').innerText(),/Kite.*example.*Lark/)
+        assert.equal(await banner.innerText(),scheduleText)
+        assert.ok((await banner.boundingBox()).height < 32, 'one line schedule')
         await page.locator('#start').focus()
         await page.keyboard.press('Enter')
         for (const action of [alt ? 'guest' : 'worker','pass']) {
           await fit()
+          assert.equal(await banner.innerText(),scheduleText)
           await click('Check my call')
           assert.equal(await page.locator('#next').isVisible(),false)
           await choose('10')
           await choose(action === 'pass' ? 'guest' : 'pass')
           await click('Check my call')
           const feedback = page.locator('#feedback')
-          assert.match(await feedback.innerText(),/workers/)
+          assert.match(await feedback.innerText(),/service host/)
+          await choose('09')
+          await click('Check my call')
+          assert.match(await feedback.innerText(),/old worker/)
+          assert.doesNotMatch(await feedback.innerText(),/service host/)
           await choose('17')
           await click('Check my call')
           assert.equal(await page.locator('#next').isVisible(),false)
@@ -104,6 +115,8 @@ if (process.env.MOVE_BROWSER) test('offline shift, recovery, retest and return',
         const note = await page.locator('main').innerText()
         assert.match(note,/server-09’s current access remains unverified/i)
         assert.match(note,/six-hour delay/)
+        assert.match(note,/fresh CEO forecast/)
+        assert.match(note,/original tab/)
         assert.match(note,alt ? /all remaining hours.*at least 18/ : /requires 24 hours/)
         await page.getByRole('link',{name:/Try the other/}).click()
         assert.ok(await page.locator('form').isVisible())
