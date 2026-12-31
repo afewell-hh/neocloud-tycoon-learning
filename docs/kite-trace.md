@@ -9,3 +9,7 @@ Compare direct entry with a shorter return from former-worker. Ask fresh synthet
 ## Source check for 5b583b2
 
 Fabric v0.148.2 defines the [VPCAttachment](https://github.com/githedgehog/fabric/blob/v0.148.2/config/crd/bases/vpc.githedgehog.com_vpcattachments.yaml) fields for the subnet and connection, [Connection](https://github.com/githedgehog/fabric/blob/v0.148.2/config/crd/bases/wiring.githedgehog.com_connections.yaml) fields for each end of the unbundled link and [Agent](https://github.com/githedgehog/fabric/blob/v0.148.2/config/crd/bases/agent.githedgehog.com_agents.yaml) fields for the heartbeat and interface state. The attachment name, socket number, observation times and three-minute rule are exercise fixtures. A heartbeat alone cannot date arbitrary production interface samples.
+
+## First synthetic reading · 5b583b2
+
+Before acting the direct phone reader and returning laptop operator identified the technician, the active worker and the two parts of the report. Both typed the three commands with the visible prompts and without filling the commands automatically. Both distinguished the neighboring down port and gave the right answer on the first try. The long Connection name, double hyphens and transition from a complete endpoint to just the switch name required attention. Give the technician a concrete reason to ask. Introduce the attachment and VPC before typing. Echo the two cable ends in the final report so the operator can verify what they traced. Keep the older observation for the next readers. Results and limitations belong on #46.

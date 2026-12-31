@@ -11,6 +11,7 @@ export async function trace(ctx,base,width){
   await page.goto(base+'study/')
   const before=await saved()
   await page.locator('a[href="../trace/"]').press('Enter')
+  assert.match(await page.innerText('main'),/maintenance ticket.*server-17.*VPCAttachment.*virtual private cloud/is)
   for(const [index,call] of ['up','new'].entries()){
     await fit()
     assert.equal(await page.locator('details[open]').count(),1)
@@ -43,6 +44,7 @@ export async function trace(ctx,base,width){
     }
     await choose(call)
     assert.match(await page.innerText('aside:focus'),index?/fresh port observation/:/within the requested window/)
+    assert.match(await page.innerText('aside .cable'),/server-17.*enp2s1.*leaf-03.*E1\/12/s)
     await fit()
     if(!index)await page.locator('aside a').press('Enter')
   }

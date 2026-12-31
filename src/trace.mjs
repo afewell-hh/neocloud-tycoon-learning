@@ -22,7 +22,7 @@ metadata:
 spec:
   connection: ${connection}
   subnet: kite-practice/workers`,
-    read:'The plan (spec) assigns this connection to workers, the section of Kite’s private network for workers. The connection value names the wiring record. Keep the double hyphens.'
+    read:'Under spec, subnet names the network segment for Kite’s workers. The connection value names the wiring record. Keep the double hyphens.'
   },
   {
     title:'Follow the planned cable',

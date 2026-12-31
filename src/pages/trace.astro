@@ -6,17 +6,17 @@ import {records} from '../trace.mjs'
 <main>
   <small>Northstar Compute &nbsp; / &nbsp; Hall 01 · Day 2 practice · No credit</small>
   <h1>Which switch port serves Kite’s worker?</h1>
-  <p>A technician needs to check the right socket on a network switch after a job moved. Following the old label could send them to another machine. You’re the network operator. Give them the planned socket (the <strong>port</strong>) and decide whether you can report a recent link there.</p>
+  <p>A technician is updating the maintenance ticket after Kite moved its image processing job. The ticket still lists the old machine. As Northstar’s network operator, identify the <strong>switch port</strong> planned for the new worker and check whether the switch recently saw a link there.</p>
   <details id="brief" open>
     <summary>Why the job moved</summary>
     <p>Kite Robotics uses a worker to send camera images to a private AI service. Kite approved moving that job so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
   </details>
   <div class="strip"><span>12:00 UTC · Worker change</span><strong>server-04 → server-17</strong></div>
-  <p>Trace the active worker, <strong>server-17</strong>. Start with its network assignment, follow the wiring plan, then read the switch’s own report.</p>
+  <p>Trace the active worker, <strong>server-17</strong>. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
   <h2>How to read a record</h2>
-  <p>In a terminal, you type a command to ask for information. Here <code>kubectl get</code> asks the network controller for one record. Give its type and name. End with <code>-o yaml</code> for YAML, a text format where indented lines belong to the label above.</p>
+  <p>In a terminal, you type a command to ask for information. Here <code>kubectl get</code> asks the Kubernetes API on the Hedgehog controller for one record. Give its type and name. End with <code>-o yaml</code> for YAML, a text format where indented lines belong to the label above.</p>
   <code class="pattern">kubectl get TYPE NAME -o yaml</code>
-  <p>Replace TYPE and NAME below. Press Enter or choose Read. You can fill in any command for help. This rehearsal only shows shortened fictional records in the default namespace. Nothing runs or gets sent.</p>
+  <p>Replace TYPE and NAME below. Press Enter or choose Read. Choose <strong>Fill command</strong> for a worked example. This rehearsal only shows shortened fictional records in the default namespace. Nothing runs or gets sent.</p>
   <noscript>Enable JavaScript to try the terminal.</noscript>
   {records.map((record,i)=><section hidden={i>0} data-step>
     <small>Lookup 0{i+1} / 03</small>
@@ -53,6 +53,14 @@ import {records} from '../trace.mjs'
     <aside tabindex="-1" hidden>
       <small>Your practice handoff</small>
       <p></p>
+      <figure>
+        <figcaption>Planned cable · Frontend network</figcaption>
+        <div class="cable">
+          <div>Worker<strong>server-17</strong><code>enp2s1</code></div>
+          <i aria-hidden="true"></i>
+          <div>Switch<strong>leaf-03</strong><code>E1/12</code></div>
+        </div>
+      </figure>
       <p>This identifies the planned port only. Confirm the actual cable peer separately. Service access and isolation need their own tests.</p>
       <a>Try another observation →</a>
     </aside>
@@ -141,6 +149,13 @@ summary,button{cursor:pointer}
 .strip{justify-content:space-between;background:#113438;border-left:4px solid #90ecd7;padding:12px;margin:14px 0}
 section{margin:18px 0;padding:clamp(12px,3vw,20px);background:#102433;border:1px solid #345267;border-radius:14px}
 article,aside{scroll-margin:12px}
+figure{margin:16px 0}
+figcaption{font-size:14px;color:#c6d5e2;margin-bottom:8px}
+.cable{display:grid;grid-template-columns:1fr minmax(16px,16%) 1fr;align-items:center;text-align:center}
+.cable div{border:1px solid #517887;border-radius:9px;background:#091620;padding:8px 2px;font-size:14px;color:#c6d5e2}
+.cable strong{display:block;font-size:16px}
+.cable i{border-top:2px dashed #90ecd7}
+
 code,pre,input,textarea{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 code{color:#98efd9}
 .pattern,article code{display:block;border-left:3px solid #51c6aa;padding:6px 12px;background:#14343d}
