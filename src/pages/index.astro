@@ -8,7 +8,7 @@ import '../path.css'
 <main>
   <header>
     <small>Northstar Compute &nbsp; / &nbsp; Hall 01</small>
-    <h1>Kite Robotics<br/><em>needs 256 GPUs.</em></h1>
+    <h1>Kite Robotics<br/><em>needs 256 GPUs.</em><em class="reserved">booked 256 GPUs.</em></h1>
     <p>You run the network for Northstar’s first customer. Get all 32 servers ready for Kite’s training job, then keep the job running.</p>
   </header>
   <aside>
@@ -46,19 +46,24 @@ import '../path.css'
       <small>Both practice examples complete</small>
       <p><strong>Kite Robotics · Simulated reply</strong><br/>“Our training job is running again on all 32 servers. Thanks for checking.”</p>
       <h2>What would a second hall take?</h2>
-      <p>You checked the handover and restored Kite’s access. Hall 01 has all 256 GPUs reserved in this example. Explore what another customer would need.</p>
-      <p>Planning only. This preview buys no equipment and adds no revenue.</p>
+      <p>Hall 01 is fully reserved. Plan for another customer without buying equipment or adding revenue.</p>
       <a href="../#growth">Preview growth plans →</a>
+      <details>
+        <summary>Optional maintenance · Kite’s camera worker</summary>
+        <p>Kite moved a separate camera job to server-17. The technician’s ticket still lists server-04. Find the right port and decide what to tell support.</p>
+        <a href="./trace/?case=3&from=growth">Open the ticket →</a>
+      </details>
     </article>
   </section>
   <footer>Simulated service and rent. Practice stays in this browser when storage is available. No company cash, capacity or credentials change.</footer>
 </main>
 </Frame>
 <script>
-  const practice=document.querySelector<HTMLDetailsElement>('[data-step=handover] details')!
-  practice.addEventListener('toggle',()=>{
-    if(practice.open)practice.querySelector('a')!.scrollIntoView({block:'nearest'})
-  })
+  for(const practice of document.querySelectorAll<HTMLDetailsElement>('.path details')){
+    practice.addEventListener('toggle',()=>{
+      if(practice.open)practice.querySelector('a')!.scrollIntoView({block:'nearest'})
+    })
+  }
 </script>
 <style>
 main{display:grid;grid-template-columns:1.3fr 1fr;column-gap:clamp(24px,6vw,90px);align-items:start}
@@ -71,6 +76,12 @@ li[aria-current],li[aria-current] b,li span{color:#8af1cc}
 li span:not([hidden]){display:block;font-size:13px;font-weight:400}
 footer{grid-column:1/-1}
 details a{scroll-margin:16px}
+.reserved,main:has(#next-case:not([hidden])) header :is(em:first-of-type,p){display:none}
+main:has(#next-case:not([hidden])) .reserved{display:inline}
+#next-case details{border-top:1px solid #477d80;margin-top:20px}
+#next-case summary{font-weight:650}
+#next-case details a{background:#183e50;color:#a2eaff;border:1px solid #54849a}
+#next-case details a:hover{background:#245368}
 summary{cursor:pointer;color:#92e8ff;padding-top:16px;font-size:15px}
 #prior-shift{color:#f7d496;font-size:15px}
 @media(max-width:760px){

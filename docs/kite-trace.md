@@ -37,3 +37,11 @@ Before implementation check the two valid readings, the wrong interface, old, fu
 The first synthetic phone reader used two worked commands, then reported different states with both times. The returning laptop reader typed the lookups, rejected the wrong interface and recognized two separate down observations. Neither established peer identity or customer impact. The phone reader needed to scroll back to the switch record. The laptop reader thought a follow-up sounded like starting over.
 
 Offer the unchanged Agent excerpt at the handoff, distinguish the server heading from the interface in the path, name the planned interface in the question and make follow-up distinct from replay. Explain why two different readings can both be valid. Compare the revised wording with fresh readers on an older sample and a current corroborating reading. A learner who can complete this with supplied evidence still needs separate practice obtaining it.
+
+## After Kite confirms training · Studio #52
+
+Can Northstar report an interruption? A technician still has the wrong machine on a later maintenance ticket. Offer the existing third trace as optional work below Kite’s reply, alongside the growth preview. Use a short disclosure like the handover practice. Open the same ticket from growth or directly with its own context. The operator should know why checking the wrong port matters before looking anything up.
+
+Even two recent down observations do not establish a failed camera request or an interruption to training. After a usable comparison, keep both timestamps in the draft and ask for a fresh service check from the moved worker. An old or mismatched reply still needs a corrected observation first. Keep any practice with other workers clearly separate. Offer a direct return to the engineering path. No new ticket data, progress, payment, contact or change to the shared frame.
+
+Check the disclosure after confirmation and reload, its absence on earlier steps, keyboard navigation to the draft and back, narrow layout, a direct visit with no earned progress and unchanged browser storage. Rehearse the alternative replies. Ask fresh readers which job Kite confirmed, what they would do next and what evidence would change their report.

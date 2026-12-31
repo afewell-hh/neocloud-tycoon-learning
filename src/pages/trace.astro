@@ -6,10 +6,11 @@ import {records,endpoint,workerPort} from '../trace.mjs'
 <main>
   <small>Northstar Compute &nbsp; / &nbsp; Hall 01 · Day 2 practice · No credit</small>
   <h1>Which switch port serves Kite’s worker?</h1>
-  <p>A technician is updating the maintenance ticket after Kite moved its image processing job. The ticket still lists the old machine. As Northstar’s network operator, identify the <strong>switch port</strong> planned for the new worker and check whether the switch recently saw a link there. Tell the technician what to check next, if anything.</p>
+  <p>Kite Robotics confirmed that training had resumed on all 32 servers. Later, Kite moved a <strong>separate job</strong> that sends camera images to its private AI service.</p>
+  <p>The maintenance ticket still lists the old worker. As Northstar’s network operator, keep the technician from checking the wrong cable. Find the <strong>switch port</strong> planned for the new worker, check whether the switch recently saw a link and recommend the next step.</p>
   <details id="brief" open>
     <summary>Why the job moved</summary>
-    <p>Kite Robotics uses a worker to send camera images to a private AI service. Kite approved moving that job so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
+    <p>Kite approved the move so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
   </details>
   <div class="strip"><span>12:00 UTC · Worker change</span><strong>server-04 → server-17</strong></div>
   <p>Trace <strong>server-17</strong> on the frontend network. It carries the worker’s camera images to Kite’s service. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
@@ -125,11 +126,18 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     </div>
     <div hidden id="draft" tabindex="-1">
       <h2></h2>
-      <small>30 Dec 2026 · Plan for {workerPort}</small>
+      <small>30 Dec 2026 · Plan for <span>{workerPort}</span></small>
       <p class="switch-reading"></p>
       <p id="comparison"></p>
       <p id="limit"></p>
-      <button id="another">Try another worker reply →</button>
+      <div id="impact">
+        <strong>Can the worker reach Kite’s camera service?</strong>
+        <p>Ask for a fresh service check from server-17 to server-03. These readings can’t tell us if a request got through or if training stopped.</p>
+        <p>This practice draft never reaches billing. No credit is issued and Northstar’s cash stays unchanged.</p>
+      </div>
+      <a class="return" href="../">Engineering path →</a>
+      <button id="another">Try another reply →</button>
+      <p id="practice"><a href="../prove-service/">Separate practice · Check service access for other workers →</a></p>
     </div>
   </section>
   <footer><a href="../worker-move/">Review the move</a><a href="../study/">Study catalog</a></footer>
@@ -267,9 +275,11 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     }
     decision.hidden=true
     const usable=comparison.call==='up'||comparison.call==='down'
+    draft.querySelector<HTMLElement>('#impact')!.hidden=!usable
+    draft.querySelector<HTMLElement>('#practice')!.hidden=!usable
     draft.querySelector('h2')!.textContent=usable?'Draft for network support':'Follow-up for the technician'
     draft.querySelector('#comparison')!.textContent=comparison.note
-    draft.querySelector('button')!.textContent=usable?'Try another worker reply →':'Check a follow-up from the technician →'
+    draft.querySelector('button')!.textContent=usable?'Try another reply →':'Check a follow-up from the technician →'
     const gap=Math.abs(Date.parse(workerReplies[position].time)-Date.parse(sample.time))/1000
     draft.querySelector('#limit')!.textContent=(
       comparison.call==='up'?'The timestamps are '+gap+' seconds apart. The link could have changed. Please verify whether both readings cover the same physical link. ':
@@ -315,7 +325,14 @@ code{color:#98efd9}
 pre{margin:0;white-space:pre-wrap;background:#06111b;padding:12px;color:#e5f4ff}
 pre :global(time){white-space:nowrap}
 #worker pre{margin-bottom:16px}
-#draft{background:#15383b;padding:14px;border-radius:12px}
+#draft{background:#15383b;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+#draft small span{white-space:nowrap}
+#impact{border-top:1px solid #477d80;padding-top:12px}
+.return{display:inline-block;background:#8ae9cf;color:#082030;border-radius:8px;padding:10px 14px;font-weight:650;text-decoration:none;margin:4px 0}
+.return:hover{background:#b2f8e1}
+#another{margin-top:6px}
+#impact:not([hidden]) ~ #another,#impact[hidden] + .return{color:white;background:transparent}
+#practice{font-size:15px;margin-bottom:0}
 pre :global(.connection-name){display:inline-block;max-width:100%;background:#16463f;color:#aeffe7;user-select:all;-webkit-user-select:all;vertical-align:top}
 textarea,input{display:block;box-sizing:border-box;width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #7094aa;background:#07121d;color:white;margin:8px 0}
 button{border:1px solid #58778e;border-radius:8px;font:inherit;font-weight:650;padding:10px 14px;min-height:46px;cursor:pointer;background:#8ae9cf;color:#082030}

@@ -120,6 +120,12 @@ export async function trace(ctx,base,width){
       assert.match(draft,/leaf-03\/E1\/12.*down.*12:09:30 UTC/s)
       assert.match(draft,[/up.*12:09:45 UTC/,/enp2s2.*enp2s1/,/down.*12:09:45 UTC/,/12:06:59.*enp2s1/][n])
       await fit()
+      assert.equal(await page.locator('#draft a[href="../"]:visible').count(),1)
+      if(n%2===0){
+        assert.match(draft,/fresh.*server-17.*server-03.*training.*practice.*cash/is)
+        assert.equal(await page.locator('#draft a[href="../prove-service/"]:visible').count(),1)
+        assert.match(draft,/Separate practice.*other workers/is)
+      }else assert.equal(await page.locator('#draft a[href="../prove-service/"]:visible').count(),0)
       if(n===0)assert.match(draft,/15 seconds apart/)
       if(n===1||n===3)assert.match(await page.innerText('#another'),/follow-up/)
       if(n<3)await page.locator('#another').press('Enter')
