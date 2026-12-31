@@ -32,7 +32,10 @@ export async function service(ctx,base){
     const brief=await page.locator('main').innerText()
     assert.match(brief,/Northstar Compute.*network operator.*Kite Robotics/s)
     assert.match(brief,/new batch.*workers.*servers.*jobs/s)
-    assert.match(brief,/guest-2.*another customer/s)
+    const intro=brief.split('guest-2')[0]
+    assert.match(intro,/share.*network equipment.*tenant isolation/is)
+    assert.match(intro,/test team.*same request.*another customer/is)
+    assert.match(brief,/guest-2.*network should block/is)
     assert.match(brief,/server-04.*should get a reply.*guest-2.*should be blocked.*server-03/is)
     assert.match(brief,/before address translation/i)
     assert.match(brief,/observed.*decision.*Q28/s)

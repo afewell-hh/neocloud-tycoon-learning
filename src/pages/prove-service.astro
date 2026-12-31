@@ -10,7 +10,9 @@ const tickets=[example,...sets.flat()]
   <div class="brief">
     <p>You’re Northstar Compute’s <strong>network operator</strong> on duty. Your customer, <strong>Kite Robotics</strong>, is getting ready to run its first AI job on a new GPU cluster.</p>
     <p>The installation team has connected a new batch of <strong>workers</strong> to Kite’s private network. These servers run Kite’s jobs. For this job, each worker sends camera images to a model on <strong>server-03</strong> that identifies objects for Kite’s robots.</p>
-    <p>Kite has asked for two checks before handover. Can the assigned worker reach the service? Can you show that <strong>guest-2</strong>, a test machine belonging to another customer, was blocked?</p>
+    <p>Northstar’s customers share network equipment. Keeping one customer’s private services out of reach of other customers is called <strong>tenant isolation</strong>.</p>
+    <p>Kite has asked for two checks before handover. Can its worker reach the service? Would the network also let another customer in?</p>
+    <p>To find out, the test team sends the same request from Kite’s worker and from a machine on another customer’s network. That second machine, <strong>guest-2</strong>, is reserved for isolation tests. The network should block its request.</p>
   </div>
   <figure>
     <figcaption>What should happen in the worked example</figcaption>
@@ -70,7 +72,7 @@ const tickets=[example,...sets.flat()]
           </article>
           <article>
             <h3>2 · Did the network block the guest?</h3>
-            <p>The guest machine guest-2 tried the same service. Compare its report with the observed decision from the network policy log.</p>
+            <p>The test team used guest-2 to request the same service. Compare its report with the observed decision from the network policy log.</p>
             <p>Both records start at {t.time} UTC. Each request has its own ID, even when two start in the same second.</p>
             <dl>
               <dt>Client report</dt><dd>guest-2 · {t.request}<br/>{t.outside}</dd>
@@ -137,7 +139,7 @@ spec:
       </aside>}
     </section>
   })}
-  <footer><a href="../study/">Study catalog</a><a href="../readiness/">Switch handover</a><a id="repeat" href="?set=2">Try another set</a></footer>
+  <footer><a href="../worker-move/">Review Kite’s worker move →</a><a href="../study/">Study catalog</a><a href="../readiness/">Switch handover</a><a id="repeat" href="?set=2">Try another set</a></footer>
 </main>
 </Frame>
 <script>
