@@ -29,3 +29,14 @@ test('new hosts in each set include controls and independent reasons to hold',()
     }
   }
 })
+
+test('continued tickets refer to the same switch as in readiness',async()=>{
+  const {cases}=await import('../src/readiness.mjs')
+  const handovers=cases.flat()
+  assert.equal(example.leaf,'leaf-02')
+  for(const t of sets.flat()){
+    const previous=handovers.find(row=>row.host===t.host)
+    if(previous)assert.equal(t.leaf,previous.leaf)
+  }
+  assert.equal(sets[1].at(-1).leaf,'leaf-03')
+})

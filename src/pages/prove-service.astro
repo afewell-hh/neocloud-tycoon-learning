@@ -7,7 +7,7 @@ const tickets=[example,...sets.flat()]
 <main>
   <small>Northstar / Hall 01 · Simulated records · No credit</small>
   <h1>Which worker reached Kite?</h1>
-  <p>The crew attached the servers. Check that the assigned worker reached Kite’s model service and guest-2 stayed out. Use the supplied reports only.</p>
+  <p>The crew cleared earlier holds and attached the servers. Check that the assigned worker reached Kite’s model service and guest-2 stayed out. Use the supplied reports only.</p>
   <noscript>Enable JavaScript to try new hosts after this example.</noscript>
   {tickets.map((t,i)=>{
     const {worker,guest,action}=assess(t)
@@ -20,8 +20,8 @@ const tickets=[example,...sets.flat()]
     return <section data-set={i===0?0:i<=5?1:2} hidden={!!i}>
       <header>
         <small>{i?'Ticket '+number+' of 5':'Worked example'} · <span data-set-label></span></small>
-        <h2 tabindex="-1">Server {t.host} <span>→</span> model service</h2>
-        <p>Current tests · server-03 · <code>10.10.10.20:8443/ready</code> · HTTPS</p>
+        <h2 tabindex="-1">Assigned worker <span>·</span> server-{t.host}</h2>
+        <p>Service destination · server-03 · <code>10.10.10.20:8443/ready</code> · HTTPS</p>
       </header>
       <form autocomplete="off">
         <div class="pair">
@@ -55,7 +55,7 @@ const tickets=[example,...sets.flat()]
               <label>Guest finding
                 <select name="guest" required data-key={guest}>
                   <option value="">Choose a finding…</option>
-                  <option value="unknown">No matching denial for timeout</option>
+                  <option value="unknown">Unexplained timeout</option>
                   <option value="blocked">Denied this attempt</option>
                   <option value="exposed">Guest reached the service</option>
                 </select>
@@ -67,8 +67,10 @@ const tickets=[example,...sets.flat()]
           <p>Each ticket stands alone. The crew verified the physical link, the current attachment and the static service address. These are shortened simulated readings.</p>
           <code>kubectl get vpcattachments -o yaml</code>
           <pre>{`kind: VPCAttachment
+metadata: {name: worker-${t.host}}
 spec:
-  connection: server-${t.host}--unbundled--leaf-02
+  connection:
+    server-${t.host}--unbundled--${t.leaf}
   subnet: kite-practice/workers`}</pre>
           <code>server-{t.host} · ip -brief address</code>
           <pre>enp2s1  UP  {t.address}/24</pre>
@@ -177,6 +179,7 @@ dl{margin:8px 0 14px;display:grid;grid-template-columns:auto 1fr;gap:8px 4px;fon
 dd{margin:0;text-align:right}
 dd,code,pre{font:14px/1.5 ui-monospace,monospace;color:#d2eaff;overflow-wrap:anywhere}
 pre{white-space:pre-wrap;background:#071722;padding:10px}
+@media(max-width:400px){pre{font-size:13px;padding:8px 5px}}
 label{display:block;font-weight:600;margin-top:auto;min-width:0}
 select,button{display:block;border:1px solid #58778e;border-radius:8px;background:#18364b;color:white;font:inherit;padding:10px;min-height:46px;cursor:pointer}
 select{width:100%;margin-top:6px;font-weight:400}

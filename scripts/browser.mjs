@@ -1,3 +1,4 @@
+import {service} from "./service.mjs"
 import {readiness} from "./readiness.mjs"
 import {inspect} from "./inspect.mjs"
 import {handback} from "./handback.mjs"
@@ -184,6 +185,7 @@ try{
   await handback(ctx,base)
   await inspect(ctx,base)
   await readiness(ctx,base)
+  await service(ctx,base)
   await p.addInitScript(()=>{
     Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
   })

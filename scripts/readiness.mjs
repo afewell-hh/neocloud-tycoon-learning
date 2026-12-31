@@ -71,6 +71,7 @@ export async function readiness(ctx,base){
       await fit()
     }
     assert.equal(await stage.locator('aside li').count(),4)
+    assert.equal(await stage.locator('a[href="../prove-service/"]:visible').count(),1)
     if(set[0][0]==='12'){
       await p.locator('#repeat').press('Enter')
       await p.waitForURL(base+'readiness/?set=2')

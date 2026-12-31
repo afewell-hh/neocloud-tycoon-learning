@@ -3,7 +3,7 @@
 function pair(host,last,minute,id,changes={}){
   const address='10.10.20.'+last
   return {
-    host, address, leaseHost:host, lease:address, sourceHost:host, source:address, reply:'Kite ready',
+    host, leaf:Number(host)>=17?'leaf-03':'leaf-02', address, leaseHost:host, lease:address, sourceHost:host, source:address, reply:'Kite ready',
     time:'10:'+minute+':03', request:'Q'+id, outside:'timeout', event:'Q'+id, decision:'deny',
     ...changes
   }
