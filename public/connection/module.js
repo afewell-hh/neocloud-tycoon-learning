@@ -201,6 +201,11 @@ const pages=[...document.querySelectorAll('.page')],labels=['Topology','Server',
 let active=0;
 function go(i,scroll=true){
  active=i;
+ // Only remember which section this history entry was showing. A section
+ // never proves completion. Frame checks the saved practice separately.
+ if(scroll && (i===9 || history.state?.northstarWorkOrder)){
+  try{history.replaceState({...history.state,northstarWorkOrder:i===9},'')}catch{}
+ }
  pages.forEach((p,j)=>{p.hidden=i!==j;p.tabIndex=-1;$('steps').children[j].setAttribute('aria-current',i===j?'step':'false')});
  if(i!==2)$('film').pause();
  $('prev').hidden=i===0;$('next').hidden=i===9;
@@ -266,7 +271,19 @@ $('download').onclick=()=>{
  const data=[names,matches[0]].map(r=>r.join(',')).join('\r\n')+'\r\n';
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));link.download='Northstar-training-labels-9e39c73.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
-go(0,false);
+const resumeOrder=history.state?.northstarWorkOrder===true;
+go(resumeOrder?9:0,false);
+if(resumeOrder){
+ history.scrollRestoration='manual';
+ window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+  history.scrollRestoration='auto';
+  if(active!==9)return;
+  const prior=$('priorLookup');
+  const target=prior.hidden?$('job'):prior.querySelector('a');
+  target.focus({preventScroll:true});
+  (prior.hidden?target:prior).scrollIntoView({block:prior.hidden?'start':'center'});
+ }),{once:true});
+}
 
 
 const film=$('film');

@@ -63,6 +63,10 @@ const home=(current||optional)?'../':'./';
     if(current==='connection'){
       const prior=document.getElementById('priorLookup')!
       prior.hidden=completedHere||!warning.hidden||read(keys.connection)!=='yes'
+      if(!studying){
+        prior.querySelector('a')!.textContent=due==='handover'?
+          'Continue to installation handover →':'Continue your engineering path →'
+      }
       const link=document.querySelector<HTMLAnchorElement>('#complete a[data-return]')!
       const message=document.getElementById('nextExplanation')!
       document.getElementById('afterLookup')!.hidden=studying||!warning.hidden||due!=='connection'
@@ -125,7 +129,5 @@ body .nctbar{display:flex;align-items:center;justify-content:center;gap:10px 24p
 body .nctbar[hidden],.nctbar [hidden]{display:none}
 body [data-unsaved]{color:#ffda94}
 @media(max-width:560px){body .nctbar{gap:6px 14px;font-size:12px;padding:10px}}
-/* Reuse the phone's heading control on laptops so the first action stays in view. */
-@media(min-width:801px){body.opening .heading .first{display:block;margin-top:10px}body.opening #job .go{display:none}}
 @media print{body .nctbar{display:none}}
 </style>
