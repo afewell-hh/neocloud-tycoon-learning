@@ -17,6 +17,8 @@ export async function trace(ctx,base,width){
   assert.match(await page.innerText('main'),/maintenance ticket.*server-17.*VPCAttachment.*virtual private cloud/is)
   for(const [index,call] of ['up','new','down'].entries()){
     await fit()
+    assert.equal(await page.isVisible('#ticket-purpose'),index===2)
+    if(index===2)assert.match(await page.innerText('#ticket-purpose'),/technician.*port.*Kite.*service/i)
     assert.equal(await page.locator('details[open]').count(),1)
     assert.equal(await page.locator('article:visible').count(),0)
     assert.equal(await page.locator('#report:visible').count(),0)
@@ -151,6 +153,7 @@ export async function trace(ctx,base,width){
         const answers=['ready','timeout','repeat','repeat','repeat','repeat','repeat']
         for(const [i,correct] of answers.entries()){
           const check=await page.innerText('#service:focus')
+          assert.match(check,/alternate version.*ticket/i)
           assert.match(check,/12:06.*Kite ready.*12:10:00.*12:10:30/s)
           assert.match(check,[/12:10:10.*Kite ready/s,/12:10:10.*timeout/s,/12:06:00/,/10\.10\.20\.11/,/10\.10\.10\.21/,/12:10:31/,/server-04/][i])
           assert.equal(await page.innerText('#check-hint'),'')

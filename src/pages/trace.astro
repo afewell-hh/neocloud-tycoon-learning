@@ -9,6 +9,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
   <h1>Which switch port serves Kite’s worker?</h1>
   <p>Kite Robotics confirmed that training had resumed on all 32 servers. Later, Kite moved a <strong>separate job</strong> that sends camera images to its private AI service.</p>
   <p>The maintenance ticket still lists the old worker. As Northstar’s network operator, keep the technician from checking the wrong cable. Find the <strong>switch port</strong> planned for the new worker, check whether the switch recently saw a link and recommend the next step.</p>
+  <p id="ticket-purpose" class="lesson" hidden>Two people need your help after a link alert. The technician asks, <strong>“Which port should I check?”</strong> Kite asks, <strong>“Can the new worker still reach our camera service?”</strong> Compare the readings at both ends, then see what the test team observed before you reply to Kite.</p>
   <details id="brief" open>
     <summary>Why the job moved</summary>
     <p>Kite approved the move so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
@@ -157,6 +158,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
             <p>server-03 · <code>{destination}</code></p>
           </div>
           <div id="capture">
+            <p>Each practice report is an alternate version of this ticket. Compare it with the request above. Reports can show different results at the same time.</p>
             <small></small>
             <dl>
               <dt>Worker at the time of the check</dt><dd></dd>
@@ -203,6 +205,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
   const index=['1','2','3'].indexOf(params.get('case')||'1')
   const sample=samples[index]||samples[0]
   const result=assess(sample)
+  document.querySelector<HTMLElement>('#ticket-purpose')!.hidden=index!==2
   if(params.get('from')==='former')document.querySelector<HTMLDetailsElement>('#brief')!.open=false
   const steps=document.querySelectorAll<HTMLElement>('[data-step]')
   const report=document.querySelector<HTMLElement>('#report')!
