@@ -24,7 +24,28 @@ const heartbeats={
   'leaf-02':'2026-12-30T12:09:45Z'
 }
 const timeout='Error from server (Timeout) while listing VPCAttachments'
-const listFor=ticket=>ticket.worker==='server-08'?null:attachments
+// Two independent rehearsals at the same time. The only changed record field
+// is the subnet of the attachment for server-17. Never combine their records.
+const staging='kite-practice/staging'
+const scope={context:'hall-01',namespace:'default',complete:true}
+export const moves=[staging,subnet].map(assigned=>({
+  ...tickets[2],source:{...scope},
+  entries:[
+    {name:'kite-slot-41',connection:tickets[1].connection,subnet},
+    {name:'kite-slot-57',connection:tickets[2].connection,subnet:assigned}
+  ]
+}))
+const listFor=ticket=>ticket.worker==='server-08'?null:('entries' in ticket?ticket.entries:attachments)
+
+export function inspectMove(connection,entries,source){
+  if(source?.context!==scope.context || source.namespace!==scope.namespace ||
+     source.complete!==true || !Array.isArray(entries))return {state:'unknown'}
+  const own=entries.filter(row=>row.connection===connection)
+  const old=own.find(row=>row.subnet===staging)
+  if(old)return {state:'conflict',row:old}
+  const match=own.find(row=>row.subnet===subnet)
+  return match?{state:'match',row:match}:{state:'absent'}
+}
 
 function record(id,label,resource,yaml,compact){
   return {id,label,command:'kubectl get '+resource+' -o yaml',yaml:'# Simulated excerpt\n'+yaml,compact}
@@ -34,6 +55,7 @@ export function reads(ticket){
   const {worker,leaf,port,connection}=ticket
   const list=listFor(ticket)
   const heartbeat=heartbeats[leaf]
+  const extra=ticket.entries?'\n    staging:\n      subnet: 10.10.30.0/24':''
   const server=worker+'/enp2s1'
   const endpoint=leaf+'/'+port
   return [
@@ -45,7 +67,7 @@ metadata:
 spec:
   subnets:
     workers:
-      subnet: 10.10.20.0/24`,'default · '+subnet+' · 10.10.20.0/24'),
+      subnet: 10.10.20.0/24${extra}`,'default · '+subnet+' · 10.10.20.0/24'+(extra?'\n'+staging+' · 10.10.30.0/24':'')),
     list?record('attachments','Attachments','vpcattachment',`# Complete list in default
 kind: List
 items:
@@ -56,7 +78,7 @@ ${list.map(item=>`  - kind: VPCAttachment
     spec:
       connection: ${item.connection}
       subnet: ${item.subnet}`).join('\n')}`,
-      'Complete list in default\n'+list.map(item=>item.name+' · '+item.connection+' · '+item.subnet).join('\n')):
+      'Complete list in default\n'+list.map(item=>item.name+' · '+item.connection+' · '+item.subnet).join(ticket.entries?'\n\n':'\n')):
       {id:'attachments',label:'Attachments',command:'kubectl get vpcattachment -o yaml',yaml:timeout,compact:timeout},
     record('connection','Connection','connection '+connection,`kind: Connection
 metadata:
@@ -93,13 +115,13 @@ export function notes(ticket,seen){
   return {entries,sample}
 }
 
-function retry(hint){
-  return {ok:false,hint,report:''}
+function retry(hint,field='action'){
+  return {ok:false,hint,field,report:''}
 }
 
 export function assess(ticket,seen,decision,citation){
-  if(!tickets.some(t=>t.worker===ticket?.worker && t.connection===ticket.connection && t.leaf===ticket.leaf && t.port===ticket.port))
-    return retry('Choose one of the four worker tickets.')
+  if(!moves.includes(ticket) && (!ticket || typeof ticket!=='object' || 'entries' in ticket || !tickets.some(t=>t.worker===ticket?.worker && t.connection===ticket.connection && t.leaf===ticket.leaf && t.port===ticket.port)))
+    return retry('Choose a worker ticket.')
   const {worker,connection,leaf,port}=ticket
   const list=listFor(ticket)
   const heartbeat=heartbeats[leaf]
@@ -108,9 +130,13 @@ export function assess(ticket,seen,decision,citation){
     return {ok:true,hint:'',report:`Kite · ${worker} · hall-01/default · 30 Dec 2026, 12:10 UTC. ${note} Tenant traffic and isolation remain unverified.`}
   }
 
+  if(moves.includes(ticket)){
+    const pending=['Context','VPC','Connection','Attachments'].filter(label=>!seen.has(label.toLowerCase()))
+    if(pending.length)return retry('Read the remaining records before you decide. '+pending.join(' · '))
+  }
   if(!seen.has('context'))return retry('Check which cluster will answer your reads.')
   if(!seen.has('attachments'))return retry('Read the attachment list. Check whether the request succeeded before comparing entries.')
-  if(!citation)return retry('Choose the attachment evidence to include in the ticket.')
+  if(!citation)return retry('Choose the attachment evidence to include in the ticket.','citation')
   if(!list){
     if(citation!=='unknown')return retry('The lookup timed out. Did you actually receive a complete list?')
     if(decision!=='retry')return retry('A timeout returned no list. Which action would give you evidence about the assignment?')
@@ -118,7 +144,18 @@ export function assess(ticket,seen,decision,citation){
   }
   if(!seen.has('vpc'))return retry('Read the VPC to confirm the target subnet.')
   if(!seen.has('connection'))return retry('Read the Connection to check which cable belongs to this worker.')
-  const match=list.find(item=>item.connection===connection && item.subnet===subnet)
+  const move=ticket.entries?inspectMove(connection,list,ticket.source):null
+  if(move?.state==='unknown')return retry('Read a complete list for hall-01 in the default namespace.')
+  if(move?.state==='conflict'){
+    if(citation!==move.row.name)
+      return retry('Find the row for the requested Connection. Cite it even if the subnet differs.','citation')
+    if(decision!=='conflict')
+      return retry('Kite asked to replace staging. Check the subnet on this Connection before sending the worker for tests.')
+    return accept('Hold testing. Attachment '+move.row.name+' specifies '+staging+' for '+connection+
+      '. Kite requested '+subnet+' in its place. Ask the configuration team to review that assignment. This review made no changes.')
+  }
+  const match=move?move.row:list.find(item=>item.connection===connection && item.subnet===subnet)
+  if(move && match && citation!==match.name)return retry('Cite the entry for this Connection. A different worker can share the same subnet.','citation')
   if(citation!==(match?.name??'absent'))
     return retry('Check the Connection and subnet together in the same row. Only a complete list can establish a missing assignment.')
   if(!match){
@@ -126,7 +163,8 @@ export function assess(ticket,seen,decision,citation){
     return accept('The complete list has no attachment for '+connection+' on '+subnet+'. Hold for the configuration team to review the assignment.')
   }
   if(!seen.has('agent'))return retry('Read the Agent for the switch named in the Connection. Check the heartbeat and that port’s state.')
-  const evidence='Attachment '+match.name+' confirms '+connection+' is attached to '+subnet+'. '+endpoint+' reported admin up and oper up at '+heartbeat.slice(11,19)+' UTC with generation 42 applied.'
+  const evidence='Attachment '+match.name+' specifies '+subnet+' for '+connection+'. '+
+    (move?'The complete list shows no staging assignment for this Connection. ':'')+endpoint+' reported admin up and oper up at '+heartbeat.slice(11,19)+' UTC with generation 42 applied.'
   if(!current(heartbeat)){
     if(decision!=='stale')return retry('Compare the heartbeat with 12:07:00 UTC. Even an up link needs a recent observation.')
     return accept(evidence+' At 181 seconds old, the report missed the cutoff by one second. Hold and ask switch operations for a fresh report.')
