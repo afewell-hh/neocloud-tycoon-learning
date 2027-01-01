@@ -79,7 +79,7 @@ Exit 0 · Backup checked · vision-lab-backup.yaml</pre>
     <tbody>{t.rows.map(r=><tr><th scope="row">{r.name}</th><td>{r.desired}</td><td>{r.applied}</td><td>{r.attached?'1':'0'}</td><td>{r.vpc?'Yes':'No'}</td></tr>)}</tbody>
    </table>
    <details><summary>Inspect the last row in YAML</summary>
-    <pre>{(i===2?'# Copied extract':'# kubectl -n default get agent '+t.rows[3].name+' -o yaml')+'\n\nmetadata:\n  name: '+t.rows[3].name+'\n  generation: '+t.rows[3].desired+'\nstatus:\n  lastAppliedGen: '+t.rows[3].applied+'\nspec:\n  vpcAttachments: {}\n  vpcs: '+(t.present?'\n    vision-lab: {}  # fields omitted':'{}')}</pre>
+    <pre>{(i===2?'# Copied extract':'# kubectl -n default get agent '+t.rows[3].name+' -o yaml')+'\n\nmetadata:\n  name: '+t.rows[3].name+'\n  generation: '+t.rows[3].desired+'\nstatus:\n  lastAppliedGen: '+t.rows[3].applied+'\nspec:\n  vpcAttachments: {}\n  vpcs:'+(t.present?'\n    vision-lab: {}  # fields omitted':' {}')}</pre>
     <p>Filtered to the target keys. Other networks are omitted. The generation belongs to one switch.</p>
    </details>
    <h3>What do you recommend?</h3>
