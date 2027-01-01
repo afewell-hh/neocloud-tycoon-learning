@@ -78,7 +78,7 @@ ${list.map(item=>`  - kind: VPCAttachment
     spec:
       connection: ${item.connection}
       subnet: ${item.subnet}`).join('\n')}`,
-      'Complete list in default\n'+list.map(item=>item.name+' · '+item.connection+' · '+item.subnet).join('\n')):
+      'Complete list in default\n'+list.map(item=>item.name+' · '+item.connection+' · '+item.subnet).join(ticket.entries?'\n\n':'\n')):
       {id:'attachments',label:'Attachments',command:'kubectl get vpcattachment -o yaml',yaml:timeout,compact:timeout},
     record('connection','Connection','connection '+connection,`kind: Connection
 metadata:
@@ -115,8 +115,8 @@ export function notes(ticket,seen){
   return {entries,sample}
 }
 
-function retry(hint){
-  return {ok:false,hint,report:''}
+function retry(hint,field='action'){
+  return {ok:false,hint,field,report:''}
 }
 
 export function assess(ticket,seen,decision,citation){
@@ -136,7 +136,7 @@ export function assess(ticket,seen,decision,citation){
   }
   if(!seen.has('context'))return retry('Check which cluster will answer your reads.')
   if(!seen.has('attachments'))return retry('Read the attachment list. Check whether the request succeeded before comparing entries.')
-  if(!citation)return retry('Choose the attachment evidence to include in the ticket.')
+  if(!citation)return retry('Choose the attachment evidence to include in the ticket.','citation')
   if(!list){
     if(citation!=='unknown')return retry('The lookup timed out. Did you actually receive a complete list?')
     if(decision!=='retry')return retry('A timeout returned no list. Which action would give you evidence about the assignment?')
@@ -148,14 +148,14 @@ export function assess(ticket,seen,decision,citation){
   if(move?.state==='unknown')return retry('Read a complete list for hall-01 in the default namespace.')
   if(move?.state==='conflict'){
     if(citation!==move.row.name)
-      return retry('Find the row for the requested Connection. Cite it even if the subnet differs.')
+      return retry('Find the row for the requested Connection. Cite it even if the subnet differs.','citation')
     if(decision!=='conflict')
       return retry('Kite asked to replace staging. Check the subnet on this Connection before sending the worker for tests.')
     return accept('Hold testing. Attachment '+move.row.name+' specifies '+staging+' for '+connection+
       '. Kite requested '+subnet+' in its place. Ask the configuration team to review that assignment. This review made no changes.')
   }
   const match=move?move.row:list.find(item=>item.connection===connection && item.subnet===subnet)
-  if(move && match && citation!==match.name)return retry('Cite the entry for this Connection. A different worker can share the same subnet.')
+  if(move && match && citation!==match.name)return retry('Cite the entry for this Connection. A different worker can share the same subnet.','citation')
   if(citation!==(match?.name??'absent'))
     return retry('Check the Connection and subnet together in the same row. Only a complete list can establish a missing assignment.')
   if(!match){

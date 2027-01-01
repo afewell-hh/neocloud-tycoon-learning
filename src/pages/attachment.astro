@@ -112,7 +112,7 @@ import Frame from '../components/Frame.astro'
           <button data-action="retry">Ask the shift operator to repeat the attachment lookup</button>
           <button data-action="stale">Ask switch operations for a fresh report</button>
         </div>
-        <p id="hint" role="status"></p>
+        <p id="hint" tabindex="-1" role="status"></p>
       </div>
       <div id="handoff" tabindex="-1" hidden>
         <h2>Shift ticket</h2>
@@ -149,7 +149,7 @@ import Frame from '../components/Frame.astro'
     el('next').textContent='Try the other snapshot →'
     el('beginMove').onclick=()=>{guide.open=false;focusTicket()}
   }
-  let index=0,compact=false
+  let index=0,compact=moving&&matchMedia('(max-width:420px)').matches
   let records=reads(tickets[index])
   let current:typeof records[number]|undefined
   const seen=new Set<string>()
@@ -269,8 +269,13 @@ import Frame from '../components/Frame.astro'
       const cite=document.querySelector<HTMLInputElement>('input[name=cite]:checked')?.value
       const result=assess(tickets[index],seen,decision,cite)
       if(!result.ok){
-        el('hint').textContent=result.hint
-        el('hint').scrollIntoView({block:'nearest'})
+        const hint=el('hint')
+        const recite=moving && result.field==='citation' && !el('evidence').hidden
+        if(recite)el('evidence').before(hint)
+        else el('choices').append(hint)
+        hint.textContent=result.hint
+        if(recite)hint.focus({preventScroll:true})
+        hint.scrollIntoView({block:recite?'start':'nearest'})
         return
       }
       el('choices').hidden=true
