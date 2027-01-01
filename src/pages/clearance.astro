@@ -9,7 +9,7 @@ const old=noon.find(row=>row.host===missing)
 <main>
   <small>Northstar / Hall 02 / Practice</small>
   <h1>Can <em>Aster</em> start training?</h1>
-  <p>Lumen’s lease ended at 10:00 UTC. Your CEO accepted Aster’s binding reservation then. The crew had from 10:00 to noon to reimage hosts 24–31 with fresh software.</p>
+  <p>At 10:00 UTC, Lumen’s lease ended and Northstar accepted a binding reservation from Aster. The crew had from 10:00 to noon to reimage hosts 24–31 with fresh software.</p>
   <p>One run needs <b>all eight B300 hosts</b>, each with 8 GPUs. All eight must pass before service starts. Aster’s 730-hour window opens at noon. If delayed, Aster takes the remaining time with no extension.</p>
   <noscript>Enable JavaScript to practice the handoff.</noscript>
   {[noon,update].map((rows,i)=>(
@@ -20,7 +20,7 @@ const old=noon.find(row=>row.host===missing)
           <time>{i?'12:30':'12:00'} UTC</time>
         </header>
         <p>{i?'The crew sent a replacement receipt. Check the full set again.':
-          <>A PASS covers only the job on that receipt. For example, host 24 needs job <b>{rows[0].job}</b>. Its receipt says <b>{rows[0].receipt}</b> and PASS, so this host clears.</>}</p>
+          <>The crew issues a receipt for each reimage job. A PASS covers only the job number on that receipt. For example, host 24 needs job <b>{rows[0].job}</b>. Its receipt says <b>{rows[0].receipt}</b> and PASS, so this host clears.</>}</p>
         <table aria-label="Reimage jobs and clearance receipts">
           <thead><tr><th>Host</th><th>Current job</th><th>Receipt job</th><th>Result</th></tr></thead>
           <tbody>{rows.map(row=>(
@@ -57,8 +57,8 @@ const old=noon.find(row=>row.host===missing)
           <h2>Ready at 12:30 UTC</h2>
           <p>Host {missing} now has a PASS for job {old.job}. All eight hosts match. Tell Aster the full group is ready for the remaining <b>729.5 hours</b>.</p>
           <strong>{lostHours(30)} GPU-hours lost</strong>
-          <p>All 8 hosts waited. At 8 GPUs each, that’s 64 GPUs × ½ hour. The original end time stands.</p>
-          <a href="../../turnaround/?case=forward">Return to the CEO decision →</a>
+          <p>All eight hosts waited. At 8 GPUs each, that’s 64 GPUs × ½ hour. The original end time stands.</p>
+          <a href="../../turnaround/?report=noon">Review the impact as CEO →</a>
         </aside>}
       </div>
     </section>
@@ -66,7 +66,7 @@ const old=noon.find(row=>row.host===missing)
   <footer>
     <span>Simulation only · No live requests, service, awards or payments.</span>
     <a href="./">Restart</a>
-    <a href="../../turnaround/?case=forward">Back to turnaround →</a>
+    <a href="../../turnaround/?case=forward">Review the booking rules →</a>
   </footer>
 </main>
 </Frame>
@@ -82,7 +82,7 @@ const old=noon.find(row=>row.host===missing)
       const action=(event.submitter as HTMLButtonElement)?.value
       const gap=form.dataset.gap
       const hint=action==='partial'?'Aster needs one run on all 64 GPUs. Seven hosts can’t start it.':
-        action==='failure'?'Which receipt says FAIL? An older PASS leaves the current job unverified.':
+        action==='failure'?(gap==='none'?'All eight current jobs passed. Check the updated receipt.':'An older PASS leaves the current job unverified. There’s no recorded failure.'):
         host.value!==gap?'Compare both job numbers on every row. Choose None if every current job has a PASS.':
         gap==='none'&&action!=='clear'?'Each host now has a matching PASS. What can you tell Aster?':
         gap!=='none'&&action!=='request'?'A past PASS can’t clear the current job. Ask the crew for the missing evidence.':''
