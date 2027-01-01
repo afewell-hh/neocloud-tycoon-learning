@@ -181,12 +181,12 @@
 <div class="page" id="job">
 <small>10 / 10 &nbsp; · &nbsp; Northstar work order &nbsp; · &nbsp; OPG-256</small>
 <h2 class="chapter">Where does this cable go?</h2>
-<div id="priorLookup" hidden class="call">You already checked this cable. <a data-return href="../">Continue your engineering path →</a></div>
+<div id="priorLookup" hidden class="call">You already checked this cable. <a class="primary" data-return href="../">Continue your engineering path →</a></div>
 <p class="lead">Before you take over Hall 01, check one cable on the installation team’s plan. Which switch and port should the technician find at the other end?</p>
 <div class="orderTarget"><span>Server <b>compute-021</b></span><span>Server port <b>scaleout-nic-5-port-1</b></span></div>
 <p>Open the map and find the row that matches <b>both</b> labels. Choose <b>Use row</b> to fill in the switch and interface, then select <b>Check my answer</b>.</p>
 <p id="afterLookup">A match unlocks the installation handover. You’ll connect Kite in the next shift.</p>
-<details id="offline"><summary>Open connection map · 32 rows</summary><label>Show server <select id="serverFilter"><option value="">Both servers</option><option>compute-017</option><option>compute-021</option></select></label><p class="quiet" id="mapHelp">Filter by server, then scroll to its sixth adapter (NIC 5), port 1. The two side B columns show the switch and interface.</p><div aria-describedby="mapHelp" class="scroll" tabindex="0"><table><thead><tr><th>side_a_device</th><th>side_a_interface</th><th>side_b_device</th><th>side_b_interface</th><th>Choose</th></tr></thead><tbody></tbody></table></div></details>
+<details id="offline"><summary>Open connection map · 32 rows</summary><label>Show server <select id="serverFilter"><option value="">Both servers</option><option>compute-017</option><option>compute-021</option></select></label><p class="quiet" id="mapHelp">Filter by server, then scroll inside the map to find NIC 5, port 1. Each server has 16 rows. The two side B columns show the switch and interface.</p><div aria-describedby="mapHelp" class="scroll" tabindex="0"><table><thead><tr><th>side_a_device</th><th>side_a_interface</th><th>side_b_device</th><th>side_b_interface</th><th>Choose</th></tr></thead><tbody></tbody></table></div></details>
 <form autocomplete="off"><div class="fields"><label>Switch name<input id="sw" required spellcheck="false" autocapitalize="none"></label><label>Switch interface<input id="port" required spellcheck="false" autocapitalize="none"></label></div>
 <button class="primary" type="submit">Check my answer</button><p id="note" role="status" class="feedback"></p></form>
 <div id="complete" hidden class="call">

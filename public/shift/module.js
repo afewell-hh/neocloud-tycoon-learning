@@ -89,8 +89,8 @@ switch(s.step){
 case 0:title='The hall is ready. Why is rent still zero?'
 body=explain('Professional Services just installed your first 32 servers. You’re Northstar’s new fabric operator. Kite Robotics needs a private network before its first training job can start.')+
 box('<div class="eyebrow">Installation team &nbsp; / &nbsp; Handover</div><p>“We’ve checked the hardware. Start with server 17 on the frontend network. We’ve left tenant access to you.”</p>')+
-explain('Inspect the installation, connect Kite and get their sign-off. Then see what it takes to keep rent flowing.')+next('Start my first shift →')+
-'<p class="sub">About 5 minutes · Guided simulation · Basic Kubernetes familiarity helpful</p>';break
+explain('First, find the switch that connects server 17 to Kite’s frontend network. Then you’ll set up access and ask Kite to sign off.')+
+'<p class="sub">About 5 minutes · Guided simulation · Basic Kubernetes familiarity helpful</p>'+next('Inspect server 17 →');break
 case 1:body=command();break
 case 2:title='Give Kite a private network'
 body=explain('The simulated switch checks passed. A virtual private cloud (VPC) gives Kite an isolated network. Start with the approved service order. Creating a VPC alone leaves the servers disconnected.')+

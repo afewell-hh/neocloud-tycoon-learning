@@ -14,7 +14,7 @@ const {entry,study=false}=Astro.props
   </> : <p>{entry.brief}</p>}
   {study && <span data-practice={entry.id} hidden>{entry.completion} ✓</span>}
   <a href={(study?'../':'./')+entry.id+'/'+(study?'?study=1':'')} aria-label={study?'Practice this example · '+entry.title:undefined}>
-    {study?'Practice this example':entry.id==='connection'?'Check the handover':'Start the operations shift'} →
+    {study?'Practice this example':entry.id==='connection'?'Check the handover':'Open the shift briefing'} →
   </a>
 </article>
 <style>
