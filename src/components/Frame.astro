@@ -17,7 +17,7 @@ const home=(current||optional)?'../':'./';
 <a href="https://github.com/afewell-hh/neocloud-tycoon/issues/1" target="_blank" rel="noreferrer">Feedback ↗</a>
 </div>
 {current && <div class="nctbar practice-context">
-{previous && <span data-early>Separate practice · This example supplies an installed hall. <a href="../">Return to the handover →</a></span>}
+{previous && <span data-early hidden>Separate practice · This example supplies an installed hall. <a href="../">Return to the handover →</a></span>}
 <span>{current.path} · Practice only · No changes to company cash or capacity.</span>
 </div>}
 <div class="nctbar" data-unsaved hidden role="status">Storage unavailable. You can practice on this page, but the path can’t save your progress. {!optional && <a href={home+'study/'}>Open standalone practice →</a>}</div>

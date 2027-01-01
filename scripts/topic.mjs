@@ -12,6 +12,20 @@ export async function learnArrival(browser,base,width){
   const saved=()=>p.evaluate(()=>({...localStorage}))
   const choose=id=>p.locator('#'+id).press('Enter')
   try{
+    // The shift can render before the path decides whether a warning applies.
+    const delayed=await browser.newPage()
+    delayed.setDefaultTimeout(6000)
+    let release
+    const gate=new Promise(resolve=>{release=resolve})
+    await delayed.route('**/_astro/*.js',async route=>{await gate;await route.continue()})
+    try{
+      await delayed.goto(base+'shift/?study=1',{waitUntil:'commit'})
+      await delayed.locator('#task h2').waitFor()
+      assert.equal(await delayed.isVisible('[data-early]'),false)
+    }finally{release()}
+    await delayed.waitForLoadState('load')
+    assert.equal(await delayed.isVisible('[data-early]'),false)
+    await delayed.close()
     await p.goto(entry)
     await goal(true)
     assert.equal(p.url(),base)
@@ -31,6 +45,7 @@ export async function learnArrival(browser,base,width){
     const mark=k=>other.evaluate(key=>localStorage.setItem(key,'yes'),k)
     await mark(keys.connection)
     await p.locator('[data-step=handover]').waitFor()
+    assert.equal(await p.isVisible('#setup'),false)
     await goal(true)
     await p.locator('[data-decision=handover]').press('Enter')
     await p.locator('[data-step=shift] a').press('Enter')

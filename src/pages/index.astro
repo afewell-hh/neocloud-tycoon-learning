@@ -16,7 +16,7 @@ import '../path.css'
       <div id="why-first">You run Northstar’s network. Kite needs access to server 17. Mira, another tenant, must stay out.
         <span id="setup">First, follow a different cable on server 21 to learn the map. Then bring Kite online.</span>
         After Kite confirms training, you can check both tenants’ access.</div>
-      <div id="topic-storage" hidden>To return to this exercise, open the Learn link again after both paths.</div>
+      <div id="topic-storage" hidden>This tab can’t remember your goal. Open the Learn link again once this browser can save both paths.</div>
       <button id="leave-topic">Clear goal</button>
     </div>
   </header>
@@ -140,7 +140,7 @@ li span:not([hidden]){display:block;font-size:13px;font-weight:400}
 footer{grid-column:1/-1}
 #topic-goal{margin:16px 0;padding:10px 16px;border-left:3px solid #8af1cc;background:#102b39;color:#d8e8ee;font-size:15px}
 header:has(#topic-goal:not([hidden]))>p,
-main:has([data-step="shift"]:not([hidden]),[data-step="kite"]:not([hidden])) #setup{display:none}
+main:has([data-step="connection"][hidden]) #setup{display:none}
 #topic-goal strong{color:#8af1cc}
 #leave-topic{background:none;color:#92e8ff;text-decoration:underline;padding:10px 0 4px;font-size:14px}
 #topic-storage{color:#ffd591}

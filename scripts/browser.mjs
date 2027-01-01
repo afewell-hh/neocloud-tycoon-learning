@@ -32,6 +32,7 @@ try{
     const destination=study?'../study/':'../'
     const back=p.locator('#job a[href="'+destination+'"]')
     await p.locator('#task h2').waitFor()
+    await p.waitForLoadState('load')
     assert.equal(await p.locator('[data-early]:visible').count(),early?1:0)
     const start=await p.getByRole('button',{name:'Start my first shift'}).boundingBox()
     assert(start && start.y>=0 && start.y+start.height<=800,'Shift starts above the fold')
@@ -108,7 +109,7 @@ try{
     assert.deepEqual(await unrelated(),before)
   }
   await p.goto(base+'shift/')
-  // The static practice notice can paint before the shift script arrives.
+  // The separate-practice notice waits for the path check.
   // Wait for its first task, then check the initial rate without waiting for a value.
   await p.locator('#task h2').waitFor()
   await p.locator('[data-early]:visible').waitFor()
