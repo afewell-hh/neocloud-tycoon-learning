@@ -135,14 +135,13 @@ import {records,endpoint,workerPort} from '../trace.mjs'
         <strong>Can the worker reach Kite’s camera service?</strong>
         <p>Ask for a fresh service check from server-17 to server-03. These readings can’t tell us if a request got through or if training stopped.</p>
         <p>This practice draft never reaches billing. No credit is issued and Northstar’s cash stays unchanged.</p>
-        <button id="open-check">Review the service check →</button>
         <div id="service" hidden tabindex="-1">
           <small>Optional · Test team report · 30 Dec UTC</small>
           <h2>Did Kite’s worker get a reply after the alert?</h2>
           <p>Before sending photos, Kite wants to know if its worker can still reach the service. A readiness check asks for “Kite ready” without sending a photo.</p>
           <div class="lesson">
             <strong>Earlier check · {earlier.time}</strong>
-            <p>After the noon move, server-{earlier.host} used its assigned address {earlier.address} on enp2s1. It asked server-03 and got “{earlier.reply}”. That worked then. Both port readings came later.</p>
+            <p>After the noon move, <strong>server-{earlier.host}</strong> used its assigned address {earlier.address} on enp2s1. It asked server-03 and got “{earlier.reply}”. That worked then. Both port readings came later.</p>
             <p class="history"></p>
           </div>
           <p>Support requested another check at <strong>12:10:00</strong>. You review it at <strong>12:10:30</strong>. Use only attempts in that window. The link could have changed again.</p>
@@ -178,13 +177,14 @@ import {records,endpoint,workerPort} from '../trace.mjs'
             <strong>Keep both earlier observations · UTC</strong>
             <p class="history"></p>
             <p>We still can’t tell whether photos went through, what caused the alert or whether training was affected. This check can’t establish a customer credit.</p>
-            <button id="retry-check" class="help">Try another service report →</button>
+            <button id="retry-check" class="help">Try another report →</button>
           </div>
         </div>
       </div>
       <p class="destination">Northstar opens your own game. New players begin with Kite’s offer and an empty hall. This practice draft is never sent or saved to your company.</p>
       <a class="return" href="../../">Return to Northstar →</a>
       <a class="path-link" href="../">Engineering path</a>
+      <button id="open-check" hidden>Review the service check →</button>
       <button id="another">Try another reply →</button>
       <p id="practice"><a href="../prove-service/">Separate practice · Check service access for other workers →</a></p>
     </div>
@@ -310,7 +310,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     feedback.textContent=''
     decision.hidden=false
     draft.hidden=true
-    openCheck.hidden=false
+    openCheck.hidden=true
     service.hidden=true
     reveal(worker)
   }
@@ -327,6 +327,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     }
     decision.hidden=true
     const usable=comparison.call==='up'||comparison.call==='down'
+    openCheck.hidden=!usable
     draft.querySelector<HTMLElement>('#impact')!.hidden=!usable
     draft.querySelector<HTMLElement>('#practice')!.hidden=!usable
     draft.querySelector('h2')!.textContent=usable?'Draft for network support':'Follow-up for the technician'
@@ -439,7 +440,9 @@ pre :global(time){white-space:nowrap}
 #capture dt{color:#c6d5e2;margin-top:10px}
 #capture dd{margin:0;font:15px/1.6 ui-monospace,monospace}
 #check-hint{color:#ffdb99}
-#another{display:block;margin-top:10px}
+#service code,#capture dd{font-size:14px}
+#service .lesson{padding-inline:10px}
+#open-check:not([hidden]),#another{display:block;margin-top:10px}
 #impact:not([hidden]) ~ #another,#impact[hidden] ~ .return{color:white;background:transparent}
 #practice{font-size:15px;margin-bottom:0}
 pre :global(.connection-name){display:inline-block;max-width:100%;background:#16463f;color:#aeffe7;user-select:all;-webkit-user-select:all;vertical-align:top}
