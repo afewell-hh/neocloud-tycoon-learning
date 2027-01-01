@@ -239,6 +239,8 @@ try{
     await p.locator(selector).press('Enter')
   await fit()
   await p.keyboard.press('Tab')
+  assert.equal(await p.locator('#open-check:focus').count(),1)
+  await p.keyboard.press('Tab')
   assert.equal(await p.locator('#draft a:focus').getAttribute('href'),'../../')
   await p.keyboard.press('Tab')
   assert.equal(await p.locator('#draft a:focus').getAttribute('href'),'../')
