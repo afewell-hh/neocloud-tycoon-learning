@@ -15,7 +15,7 @@ export function choose(t,id){
  return !!t.add && t.add===id && t.add!==t.keep && t.owned && !t.attached && !t.conflict
 }
 export function inspect(t){
- if(!choose(t,t.undoOf)||!t.undo||!t.createdUid||!t.prune||t.context!=='vlab'||t.ns!=='default'||!t.name||t.query!==t.name)return 'stop'
+ if(!choose(t,t.undoOf)||!t.undo||t.undo===t.add||t.undo===t.keep||!t.createdUid||!t.prune||t.context!=='vlab'||t.ns!=='default'||!t.name||t.query!==t.name)return 'stop'
  if(t.exit!==0)return 'read'
  if(t.liveUid!==null && t.liveUid!==t.createdUid)return 'stop'
  if(!t.synced||!t.revisionApplied||t.revision!==t.undo||t.terminating||t.liveUid!==null)return 'wait'

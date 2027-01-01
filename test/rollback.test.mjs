@@ -33,3 +33,9 @@ test('Every VPC name fits the archived Hedgehog training profile',()=>{
   assert.ok(name.length<=11,name)
  }
 })
+test('The displayed revert must be distinct from the addition and the retained change',()=>{
+ for(const t of desk){
+  assert.equal(new Set([t.add,t.keep,t.undo]).size,3)
+  for(const undo of [t.add,t.keep])assert.equal(inspect({...t,undo,revision:undo}),'stop')
+ }
+})
