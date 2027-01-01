@@ -8,10 +8,11 @@ export function getStaticPaths(){
 }
 const {current,previous,next}=Astro.props
 // Editorial fixes refresh the script without invalidating prior practice.
-const revision=createHash('sha256').update(readFileSync('public/'+current.id+'/module.js')).digest('hex').slice(0,12)
+const revisionFor=(ext:string)=>createHash('sha256').update(readFileSync('public/'+current.id+'/module.'+ext)).digest('hex').slice(0,12)
+const revision=revisionFor('js')
 const markup=readFileSync('src/modules/'+current.id+'.html','utf8')
 ---
-<Frame title={current.title} current={current} previous={previous} next={next}>
+<Frame styleRevision={'-'+revisionFor('css')} title={current.title} current={current} previous={previous} next={next}>
   <noscript>Enable JavaScript for the interactive simulation and checks. <a href="../study/">Return to the study catalog →</a></noscript>
   <Fragment set:html={markup}/>
   <script is:inline src={'./module.js?v='+current.edition+'-'+revision}></script>

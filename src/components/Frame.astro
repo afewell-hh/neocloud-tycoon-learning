@@ -1,12 +1,12 @@
 ---
-const {title, current,previous, optional=false}=Astro.props;
+const {title, current,previous, optional=false,styleRevision=''}=Astro.props;
 const home=(current||optional)?'../':'./';
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{title} · NeoCloud Tycoon</title>
 <meta name="robots" content="noindex"/>
-{current && <link rel="stylesheet" href={'./module.css?v='+current.edition}/>}
+{current && <link rel="stylesheet" href={'./module.css?v='+current.edition+styleRevision}/>}
 <slot name="head"/>
 </head><body>
 <div class="nctbar" role="navigation" aria-label="Game navigation">
@@ -59,6 +59,24 @@ const home=(current||optional)?'../':'./';
       separate.hidden=!!studying||!early
       if(!separate.hidden)separate.querySelector('a')!.textContent=due==='connection'?
         'Check the cable map →':'Return to the installation handover →'
+    }
+    if(current==='connection'){
+      const prior=document.getElementById('priorLookup')!
+      prior.hidden=completedHere||!warning.hidden||read(keys.connection)!=='yes'
+      const link=document.querySelector<HTMLAnchorElement>('#complete a[data-return]')!
+      const message=document.getElementById('nextExplanation')!
+      document.getElementById('afterLookup')!.hidden=studying||!warning.hidden||due!=='connection'
+      if(studying||!warning.hidden){
+        link.href='../study/'
+        link.textContent='Return to study catalog →'
+        message.textContent=warning.hidden?'Your map check is saved for the engineering path.':'This browser can’t save progress. Allow site storage and repeat this check to unlock handover, or continue in practice.'
+      }else if(early){
+        link.textContent='Continue to installation handover →'
+        message.textContent='Professional Services checks the installation. Accept the handover next, then set up Kite’s private network.'
+      }else{
+        link.textContent='Continue your engineering path →'
+        message.textContent='You already accepted the installation. Return to your current step in Hall 01.'
+      }
     }
     if(current==='shift'&&!studying){
       window.dispatchEvent(new CustomEvent('northstar:shift-return',{detail:warning.hidden?due:null}))
