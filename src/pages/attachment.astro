@@ -81,9 +81,12 @@ import Frame from '../components/Frame.astro'
           <label><input type="radio" name="cite" value="absent"/><span>Complete list, no matching entry</span></label>
           <label><input type="radio" name="cite" value="unknown"/><span>No list returned, assignment unknown</span></label>
         </fieldset>
-        <div id="snapshot" hidden>
+        <div id="switchCheck">
           <small>Switch report · UTC</small>
-          <code id="sample"></code>
+          <div class="observation">
+            <p id="noSample">No report read yet. Look up the Agent if the attachment matches.</p>
+            <div id="snapshot" hidden><code id="sample"></code></div>
+          </div>
           <p>Use samples from 12:07:00 through 12:10:00, including both limits.</p>
         </div>
         <button id="lookups">↑ Return to records</button>
@@ -138,6 +141,7 @@ import Frame from '../components/Frame.astro'
     const {entries,sample}=notes(tickets[index],seen)
     el('sample').textContent=sample.replace('2026-12-30T','').replace('Z',' UTC')
     el('snapshot').hidden=!sample
+    el('noSample').hidden=!!sample
     if(entries===undefined || !el('evidence').hidden)return
     el('waiting').hidden=true
     el('evidence').hidden=false
@@ -161,6 +165,7 @@ import Frame from '../components/Frame.astro'
     el('rows').replaceChildren()
     document.querySelectorAll<HTMLInputElement>('input[name=cite]').forEach(input=>input.checked=false)
     el('evidence').hidden=el('snapshot').hidden=true
+    el('noSample').hidden=false
     el('waiting').hidden=false
     el('sample').textContent=el('listState').textContent=''
     el('requestedName').textContent=t.connection
@@ -226,7 +231,9 @@ import Frame from '../components/Frame.astro'
     b.setAttribute('aria-label',current.label+' · attempted')
     render()
     el('output').focus({preventScroll:true})
-    el('record').scrollIntoView({block:'nearest'})
+    if(matchMedia('(max-width:860px) and (min-height:620px)').matches)
+      el('menu').scrollIntoView({block:'start'})
+    else el('record').scrollIntoView({block:'nearest'})
   }
   for(const b of document.querySelectorAll<HTMLButtonElement>('[data-action]')){
     b.onclick=()=>{
@@ -297,16 +304,19 @@ article{background:#0d1d2b}
 #menu{margin:14px 0;scroll-margin:12px}
 #again,#review,#lookups{margin:12px 4px 6px 0}
 #reviewTitle{scroll-margin:14px}
-#request,#snapshot{background:#061723;border-left:3px solid #8deacc;padding:10px;margin:12px 0}
+#request,#switchCheck{background:#061723;border-left:3px solid #8deacc;padding:10px;margin:12px 0}
 #result code{display:block;font-size:14px;overflow-wrap:anywhere}
-#snapshot p,#waiting{font-size:15px;margin-top:6px}
+#switchCheck p,#waiting{font-size:15px;margin-top:6px}
 #evidence{padding:0;border:0;margin:15px 0 0;width:100%}
 #evidence legend{font-size:15px;color:#c3d7eb;font-weight:650;padding:0}
 #evidence label{display:flex;gap:8px;align-items:center;padding:9px;margin-top:6px;min-height:44px;border:1px solid #42617a;border-radius:10px;cursor:pointer;font-size:15px;font-weight:450}
 #evidence label:has(:checked){border-color:#8deacc;background:#143743}
 #evidence label:focus-within{outline:2px solid #ffd491;outline-offset:1px}
+#switchCheck .observation{min-height:66px}
+#noSample{margin-top:0!important}
 #evidence b{display:block;margin-bottom:2px}
 @media(max-width:360px){
+  #switchCheck .observation{min-height:78px}
   #rows label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 8px}
   #rows label span{display:contents}
   #rows label code{grid-column:1/-1}
