@@ -1,3 +1,4 @@
+import {learnArrival} from './topic.mjs'
 import {trace} from "./trace.mjs"
 import {former} from "./former.mjs"
 import {move} from "./move.mjs"
@@ -31,6 +32,7 @@ try{
     const destination=study?'../study/':'../'
     const back=p.locator('#job a[href="'+destination+'"]')
     await p.locator('#task h2').waitFor()
+    await p.waitForLoadState('load')
     assert.equal(await p.locator('[data-early]:visible').count(),early?1:0)
     const start=await p.getByRole('button',{name:'Start my first shift'}).boundingBox()
     assert(start && start.y>=0 && start.y+start.height<=800,'Shift starts above the fold')
@@ -62,7 +64,11 @@ try{
     assert.equal(await p.innerText('#income'),'$1,849.60')
     await go();await click('Simulate 15');await click('Update the attachment');await go()
     assert.equal(await back.isVisible(),true)
-    await go()
+    if(!study){
+      assert.match(await back.innerText(),/Kite’s reply/)
+      assert.equal(await back.evaluate(el=>el.matches('.go.reply')),true)
+    }
+    await click('Settle at month end')
     await p.reload()
     assert.equal(await p.innerText('#cash'),'$1,350,193.55')
     await fit()
@@ -106,7 +112,7 @@ try{
     assert.deepEqual(await unrelated(),before)
   }
   await p.goto(base+'shift/')
-  // The static practice notice can paint before the shift script arrives.
+  // The separate-practice notice waits for the path check.
   // Wait for its first task, then check the initial rate without waiting for a value.
   await p.locator('#task h2').waitFor()
   await p.locator('[data-early]:visible').waitFor()
@@ -215,6 +221,7 @@ try{
   assert.equal(await active(),'./shift/')
   assert.equal(await ticket.isVisible(),false)
   assert.match(await p.innerText('h1'),/needs 256 GPUs/)
+  await learnArrival(browser,base,width)
   await isolationPractice(ctx,base)
   await handback(ctx,base)
   await inspect(ctx,base)

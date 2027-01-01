@@ -1,6 +1,7 @@
 ---
 import Frame from '../components/Frame.astro'
 import Assignment from '../components/Assignment.astro'
+import topic from '../topic.json'
 import catalog from '../catalog.json'
 import '../path.css'
 ---
@@ -10,6 +11,12 @@ import '../path.css'
     <small>Northstar Compute &nbsp; / &nbsp; Hall 01</small>
     <h1>Kite Robotics<br/><em>needs 256 GPUs.</em><em class="reserved">booked 256 GPUs.</em></h1>
     <p>You run the network for Northstar’s first customer. Get all 32 servers ready for Kite’s training job, then keep the job running.</p>
+    <div id="topic-goal" hidden data-topic={topic.id} data-edition={topic.edition}>
+      <strong>Your goal · {topic.title}</strong>
+      <div id="why-first">You run Northstar’s network. Kite needs access to server 17. Mira, another tenant, must stay out.<span id="setup">{' '}First, follow a different cable on server 21 to learn the map. Then bring Kite online.</span>{' '}After Kite confirms training, you can check both tenants’ access.</div>
+      <div id="topic-storage" hidden>This tab can’t remember your goal. Open the Learn link again once this browser can save both paths.</div>
+      <button id="leave-topic">Clear goal</button>
+    </div>
   </header>
   <aside>
     <img src="./campus.svg" alt="Northstar’s first data hall and two possible expansion sites"/>
@@ -39,12 +46,17 @@ import '../path.css'
       <small>Hedgehog AI Factory Operations · Shift practiced</small>
       <h2>Can Kite resume training?</h2>
       <p>After the move, your practice checks reached all 32 servers from Kite’s network. The retired connection and the test tenant stayed blocked.</p>
-      <p>Ask Kite to confirm the job resumed. Only Kite can tell you whether training is running again.</p>
-      <button data-decision="kite">Request confirmation from Kite →</button>
+      <p>Your shift report asked Kite to confirm the job resumed. Only Kite can tell you whether training is running again.</p>
+      <button data-decision="kite">Read Kite’s reply →</button>
     </article>
     <article data-step="growth" id="next-case" hidden>
       <small>Both practice examples complete</small>
       <p><strong>Kite Robotics · Simulated reply</strong><br/>“Our training job is running again on all 32 servers. Thanks for checking.”</p>
+      <div id="topic-ready" hidden>
+        <h2>{topic.title}</h2>
+        <p>{topic.outcome} Revisit the handover in a separate {topic.minutes}-minute simulation.</p>
+        <button id="open-topic">Start the isolation check →</button>
+      </div>
       <h2>What would a second hall take?</h2>
       <p>Hall 01 is fully reserved. Plan for another customer without buying equipment or adding revenue.</p>
       <a href="../#growth">Preview growth plans →</a>
@@ -59,6 +71,55 @@ import '../path.css'
 </main>
 </Frame>
 <script>
+  import {nextStep} from '../path.mjs'
+  const goal=document.getElementById('topic-goal')!
+  const ready=document.getElementById('topic-ready')!
+  const id=goal.dataset.topic!
+  const destination='./'+id+'/'
+  const preference='nct.studio.goal.v'+goal.dataset.edition+'.'+id
+  const topics=new URLSearchParams(location.search).getAll('topic')
+  const requested=topics.length===1 && topics[0]===id
+  function eligible(){
+    try {return nextStep(key=>localStorage.getItem(key))==='growth'}
+    catch {return false}
+  }
+  function remember(value:boolean){
+    try {
+      if(value)sessionStorage.setItem(preference,'selected')
+      else sessionStorage.removeItem(preference)
+    } catch {document.getElementById('topic-storage')!.hidden=false}
+  }
+  function display(value:boolean){
+    goal.hidden=ready.hidden=!value
+  }
+  function restore(){
+    try {display(sessionStorage.getItem(preference)==='selected')}
+    catch { /* Keep the on-page choice if storage is unavailable. */ }
+  }
+  // Only the explicit Learn arrival may redirect. Never jump on a storage event.
+  if(requested && eligible()){
+    remember(false)
+    location.replace(destination)
+  }else if(requested){
+    display(true)
+    remember(true)
+    history.replaceState(history.state,'',location.pathname)
+  }else if(!topics.length)restore()
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted && (!topics.length||requested))restore()
+  })
+  document.getElementById('leave-topic')!.addEventListener('click',()=>{
+    remember(false)
+    display(false)
+    document.getElementById('path-title')!.focus()
+  })
+  document.getElementById('open-topic')!.addEventListener('click',()=>{
+    if(eligible()){
+      remember(false)
+      display(false)
+      location.assign(destination)
+    }else location.reload()
+  })
   for(const practice of document.querySelectorAll<HTMLDetailsElement>('.path details')){
     practice.addEventListener('toggle',()=>{
       if(practice.open)practice.querySelector('a')!.scrollIntoView({block:'nearest'})
@@ -75,6 +136,15 @@ li b{font:600 13px monospace;color:#99acb7}
 li[aria-current],li[aria-current] b,li span{color:#8af1cc}
 li span:not([hidden]){display:block;font-size:13px;font-weight:400}
 footer{grid-column:1/-1}
+#topic-goal{margin:16px 0;padding:10px 16px;border-left:3px solid #8af1cc;background:#102b39;color:#d8e8ee;font-size:15px}
+header:has(#topic-goal:not([hidden]))>p,
+main:has([data-step="connection"][hidden]) #setup{display:none}
+#topic-goal strong{color:#8af1cc}
+#leave-topic{background:none;color:#92e8ff;text-decoration:underline;padding:10px 0 4px;font-size:14px}
+#topic-storage{color:#ffd591}
+main:has(#next-case:not([hidden])) #why-first{display:none}
+#topic-ready:not([hidden]){padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid #477d80}
+#topic-ready:not([hidden])~a{background:#183e50;color:#a2eaff}
 details a{scroll-margin:16px}
 .reserved,main:has(#next-case:not([hidden])) header :is(em:first-of-type,p){display:none}
 main:has(#next-case:not([hidden])) .reserved{display:inline}
@@ -86,6 +156,9 @@ summary{cursor:pointer;color:#92e8ff;padding-top:16px;font-size:15px}
 #prior-shift{color:#f7d496;font-size:15px}
 @media(max-width:760px){
   main{display:block}
+  main:has(#topic-goal:not([hidden])){display:flex;flex-direction:column;align-items:stretch}
+  main:has(#topic-goal:not([hidden])) aside{order:1;align-self:stretch}
+  footer{order:2}
   aside{margin-top:24px}
   img{display:none}
   li{padding:10px 0;font-size:14px}

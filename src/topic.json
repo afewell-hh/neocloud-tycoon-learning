@@ -1,0 +1,9 @@
+{
+  "id": "isolation",
+  "edition": 1,
+  "title": "Verify tenant isolation",
+  "level": "Beginner",
+  "minutes": 4,
+  "evidence": "simulation",
+  "outcome": "Check that Kite can reach its service and that another tenant cannot."
+}
