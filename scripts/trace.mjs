@@ -165,6 +165,9 @@ export async function trace(ctx,base,width){
           const address='https://10.10.10.20:8443/ready'
           const pairs=page.locator('#capture .pair')
           assert.equal(await pairs.count(),5)
+          assert.deepEqual(await pairs.locator('dl').evaluateAll(lists=>lists.map(list=>
+            document.getElementById(list.getAttribute('aria-labelledby'))?.textContent)),
+            ['Time (UTC)','Assigned worker','Address lease','Request source','Destination'])
           assert.deepEqual(await pairs.locator('.expected').allTextContents(),
             ['12:10:00 – 12:10:30',requested,requested,requested,address])
           assert.deepEqual(await pairs.locator('.observed').allTextContents(),[

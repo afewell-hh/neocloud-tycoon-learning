@@ -8,7 +8,7 @@ const request=[
   ['Assigned worker',assignment],
   ['Address lease',assignment],
   ['Request source',assignment],
-  ['Destination on server-03',destination]
+  ['Destination',destination]
 ]
 ---
 <Frame title="Which switch port serves Kite’s worker?" optional>
@@ -161,15 +161,14 @@ const request=[
             <p class="history"></p>
           </div>
           <p>Support requested another check at <strong>12:10:00</strong>. You review it at <strong>12:10:30</strong>. Use only attempts in that window. The link could have changed again.</p>
-          <p>Match the assigned worker against the lease (who holds the address) and the source (who actually asked). Check the full destination too. If anything differs, ask again.</p>
+          <p>Check who held the address (lease), who asked (source) and the full URL requested for server-03. If any field differs, ask again.</p>
           <p>For a match, record a reply or escalate a <strong>timeout</strong> to support. A timeout means the worker heard nothing by the deadline.</p>
           <div id="capture">
-            <small>Simulated attempt · 30 Dec UTC</small>
-            <p>Each practice report is an alternate version of this ticket. Compare what support requested with what the test team observed.</p>
-            {request.map(([label,expected])=>(
+            <small>Simulated attempt · Each report is an alternate version of this ticket.</small>
+            {request.map(([label,expected],index)=>(
               <div class="pair">
-                <strong>{label}</strong>
-                <dl>
+                <strong id={`field-${index}`}>{label}</strong>
+                <dl aria-labelledby={`field-${index}`}>
                   <div><dt>Requested</dt><dd class="expected">{expected}</dd></div>
                   <div><dt>Observed</dt><dd class="observed"></dd></div>
                 </dl>
@@ -475,11 +474,18 @@ pre :global(time){white-space:nowrap}
 #service,#outcome{margin-top:16px;scroll-margin:12px;border-top:1px solid #477d80;padding-top:12px}
 #service .lesson{background:#102433}
 #capture{background:#071a26;padding:12px;border-radius:10px;margin:12px 0}
-#capture .pair{border-top:1px solid #345267;padding:10px 0}
-#capture dl{margin:4px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30ch),1fr));gap:6px 14px}
+#capture .pair{border-top:1px solid #345267;padding:7px 0;line-height:1.35}
+#capture small{display:block;margin-bottom:8px}
+#capture dl{margin:2px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30ch),1fr));gap:4px 14px}
 #capture dt{color:#afc6d7;font-size:14px}
 #capture dd{margin:0;font:14px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
-#capture .result{padding-top:12px;border-top:1px solid #345267}
+#capture .result{padding-top:8px;margin:0;border-top:1px solid #345267}
+#capture{container-type:inline-size}
+@container (max-width: 31rem){
+  #capture dl{grid-template-columns:minmax(0,1fr)}
+  #capture dl>div{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+  #capture dt{min-width:5.25rem}
+}
 #check-hint{color:#ffdb99}
 #service code{font-size:14px}
 #service .lesson{padding-inline:10px}
