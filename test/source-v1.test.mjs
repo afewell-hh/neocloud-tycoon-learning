@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
+import {copyFileSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname, join} from 'node:path'
 import {checkDirectory, combine, digest, select} from '../scripts/source-v1.mjs'
@@ -54,4 +55,20 @@ test('name a planted extra and a missing beginner exercise even at the same file
   assert.throws(() => checkDirectory(root), /Omitted companion file docs\/entry\/move\/index.html/)
   writeFileSync(join(root, missing), 'dummy')
   assert.throws(() => checkDirectory(root), /Changed file/)
+})
+
+test('a changed origin alone cannot relabel an omitted companion exercise', t => {
+  const root = mkdtempSync(join(tmpdir(), 'studio-origin-'))
+  t.after(() => rmSync(root, {recursive:true, force:true}))
+  const script = join(root, 'source-v1.mjs')
+  copyFileSync(new URL('../scripts/source-v1.mjs', import.meta.url), script)
+  const original = readFileSync(new URL('../scripts/source-v1.sha256', import.meta.url), 'utf8')
+  const changed = original.replace(' companion docs/entry/move/index.html', ' astro docs/entry/move/index.html')
+  assert.notEqual(changed, original)
+  writeFileSync(join(root, 'source-v1.sha256'), changed)
+  const empty = join(root, 'empty')
+  mkdirSync(empty)
+  const result = spawnSync(process.execPath, [script, '--check', empty], {encoding:'utf8'})
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /Inventory metadata changed/)
 })
