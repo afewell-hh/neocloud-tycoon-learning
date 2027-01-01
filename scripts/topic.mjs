@@ -59,6 +59,8 @@ export async function learnArrival(browser,base,width){
     assert.equal(await p.isVisible('#open-topic'),false)
     await mark(keys.kite)
     await p.locator('#open-topic').waitFor()
+    assert.equal(await p.isVisible('#next-case a[href*="trace/"]'),false)
+    assert.ok(await p.isVisible('#next-case a[href="../#growth"]'))
     assert.equal(p.url(),base)
     const before=await saved()
     await choose('open-topic')
