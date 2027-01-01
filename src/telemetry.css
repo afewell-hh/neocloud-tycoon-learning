@@ -38,7 +38,7 @@ select{flex:1}
 #cards span{white-space:pre-line;font-size:14px}
 #cards div+div{padding-top:12px;border-top:1px solid #355066;margin-top:12px}
 pre{font:14px/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#a7eadd}
-#feedback,#hint{color:#ffdb9a}
+#feedback,#hint,#mismatch{color:#ffdb9a}
 footer{padding-top:15px;border-top:1px solid #314859;margin-top:30px}
 @media(max-width:800px){
  main{max-width:600px;padding:18px 0}

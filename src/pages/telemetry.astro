@@ -44,7 +44,7 @@ const calls=[
   <details open id="guide"><summary>How to read this panel</summary>
    <p>The inventory lists six interfaces on switch <b>leaf-01</b>. A selector filters stored measurements by labels such as switch and interface. A collector sends those measurements to the monitoring system.</p>
    <p>A successful query can return no series, one series or several. Check the collector names before combining results. An error means the request itself failed.</p>
-   <p>For this exercise, a reading up to <b>90 seconds old</b> counts as recent. Use the traffic sample’s own time. The separate worker exercise allows three minutes for a switch heartbeat. That rule applies to a different signal.</p>
+   <p>For this exercise, a reading up to <b>90 seconds old</b> counts as recent. Use the traffic sample’s own time. A switch heartbeat tells you when the switch checked in. Each traffic sample has its own timestamp.</p>
   </details>
   <div class="grid">
    <article class="panel">
@@ -57,6 +57,7 @@ const calls=[
     </details>
     <div id="result" hidden>
      <h3 id="scope" tabindex="-1"></h3>
+     <p hidden role="status" id="mismatch"></p>
      <header><small id="status"></small><div><button id="summary" aria-pressed="true">Panel</button> <button id="raw" aria-pressed="false">Records</button></div></header>
      <div id="cards"></div>
      <pre id="detail" hidden></pre>
@@ -143,6 +144,8 @@ const calls=[
   if(!read)return
   const {samples,error}=read
   el('scope').textContent='Target '+ports[i]+' · Selected '+port.value
+  el('mismatch').hidden=port.value===ports[i]
+  el('mismatch').textContent=port.value===ports[i]?'':'Different port. Select '+ports[i]+' and run the query again before reporting.'
   el('status').textContent=error||'Success · '+samples.length+' series'
   el('cards').replaceChildren()
   el('cards').textContent=error?'No response received.':samples.length?'':'No series matched the selector.'
