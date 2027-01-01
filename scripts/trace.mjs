@@ -14,8 +14,11 @@ export async function trace(ctx,base,width){
   await page.goto(base+'study/')
   const before=await saved()
   await page.locator('a[href="../trace/"]').press('Enter')
+  await page.waitForURL(base+'trace/')
   assert.match(await page.innerText('main'),/maintenance ticket.*server-17.*VPCAttachment.*virtual private cloud/is)
   for(const [index,call] of ['up','new','down'].entries()){
+    if(index)await page.waitForURL(base+'trace/?case='+(index+1))
+    await page.locator('#start').waitFor({state:'visible'})
     await fit()
     assert.equal(await page.isVisible('#ticket-purpose'),index===2)
     if(index===2)assert.match(await page.innerText('#ticket-purpose'),/technician.*port.*Kite.*service/i)
