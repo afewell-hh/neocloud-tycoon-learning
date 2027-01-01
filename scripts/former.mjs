@@ -41,8 +41,11 @@ export async function former(ctx,base){
       await fit()
       if(index!==2)await press('[data-next]')
     }
-    if(set==='1')await press('aside a[href="?case=2"]')
-    else{
+    if(set==='1'){
+      await press('aside a[href="?case=2"]')
+      await page.waitForURL(base+'former-worker/?case=2')
+      await step.waitFor({state:'visible'})
+    }else{
       await press('aside a[href="../trace/?from=former"]')
       await page.waitForURL(base+'trace/?from=former')
       assert.equal(await page.locator('details[open]').count(),0)
