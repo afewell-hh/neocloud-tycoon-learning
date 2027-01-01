@@ -13,7 +13,10 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     <summary>Why the job moved</summary>
     <p>Kite approved the move so the old worker could go in for maintenance. The service stayed on server-03. A switch connects machines to the network through numbered ports.</p>
   </details>
-  <div class="strip"><span>12:00 UTC · Worker change</span><strong>server-04 → server-17</strong></div>
+  <div class="strip change">
+    <span>12:00 UTC · Worker change</span><strong>server-04 → server-17</strong>
+    <button hidden id="start">Jump to the first command ↓</button>
+  </div>
   <p>Trace <strong>server-17</strong> on the frontend network. It carries the worker’s camera images to Kite’s service. A Hedgehog <strong>VPCAttachment</strong> tells you which connection belongs to Kite’s virtual private cloud (VPC). Follow that connection to find the planned port. Then check the switch’s report.</p>
   <h2>How to read a record</h2>
   <p>In a terminal, you type a command to ask for information. Here <code>kubectl get</code> asks the Kubernetes API on the Hedgehog controller for one record. Give its type and name. End with <code>-o yaml</code> for YAML, a text format where indented lines belong to the label above.</p>
@@ -133,8 +136,9 @@ import {records,endpoint,workerPort} from '../trace.mjs'
       <p id="limit"></p>
       <div id="impact">
         <strong>Can the worker reach Kite’s camera service?</strong>
-        <p>Ask for a fresh service check from server-17 to server-03. These readings can’t tell us if a request got through or if training stopped.</p>
+        <p>Support asked for a fresh service check from server-17 to server-03. These readings can’t tell us if a request got through or if training stopped.</p>
         <p>This practice draft never reaches billing. No credit is issued and Northstar’s cash stays unchanged.</p>
+        <p id="invitation">The test team has a report. Choose <strong>Review the service check</strong> below to decide what you can tell support.</p>
         <div id="service" hidden tabindex="-1">
           <small>Optional · Test team report · 30 Dec UTC</small>
           <h2>Did Kite’s worker get a reply after the alert?</h2>
@@ -194,7 +198,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
 </Frame>
 <script>
   import {checks,review} from '../reply.mjs'
-  import {records,connection,endpoint,assess,samples,accepts,correction,agentYaml,workerReplies,compareWorker} from '../trace.mjs'
+  import {records,connection,endpoint,assess,samples,accepts,correction,agentYaml,workerPort,workerReplies,compareWorker} from '../trace.mjs'
   const params=new URLSearchParams(location.search)
   const index=['1','2','3'].indexOf(params.get('case')||'1')
   const sample=samples[index]||samples[0]
@@ -206,6 +210,12 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     node.hidden=false
     node.focus({preventScroll:true})
     node.scrollIntoView({block:'start'})
+  }
+  const startLookup=document.querySelector<HTMLButtonElement>('#start')!
+  startLookup.hidden=false
+  startLookup.onclick=()=>{
+    steps[0].querySelector('textarea')!.focus({preventScroll:true})
+    steps[0].scrollIntoView({block:'start'})
   }
   steps.forEach((step,i)=>{
     const {command,yaml}=records[i]
@@ -231,6 +241,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
         hint.scrollIntoView({block:'nearest'})
         return
       }
+      startLookup.hidden=true
       form.hidden=true
       const output=step.querySelector('article')!
       output.querySelector('code')!.textContent='$ '+command
@@ -328,6 +339,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     decision.hidden=true
     const usable=comparison.call==='up'||comparison.call==='down'
     openCheck.hidden=!usable
+    invitation.hidden=!usable
     draft.querySelector<HTMLElement>('#impact')!.hidden=!usable
     draft.querySelector<HTMLElement>('#practice')!.hidden=!usable
     draft.querySelector('h2')!.textContent=usable?'Draft for network support':'Follow-up for the technician'
@@ -345,6 +357,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     position=(position+1)%workerReplies.length
     showReply()
   }
+  const invitation=draft.querySelector<HTMLElement>('#invitation')!
   const openCheck=draft.querySelector<HTMLButtonElement>('#open-check')!
   const service=draft.querySelector<HTMLElement>('#service')!
   const choices=service.querySelector<HTMLElement>('#check-decision')!
@@ -371,6 +384,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     reveal(service)
   }
   openCheck.onclick=()=>{
+    invitation.hidden=true
     openCheck.hidden=true
     checkIndex=Math.max(start,0)
     showCheck()
@@ -404,7 +418,8 @@ p{margin:10px 0;color:#c6d5e2}
 strong,label{color:white;font-weight:650}
 small,summary,.strip span{color:#90ecd7;font-weight:650}
 summary,button{cursor:pointer}
-.row{align-items:center}
+.row,.change{align-items:center}
+#start{padding:8px 10px;font-size:15px;color:#a9dfff;background:transparent;text-decoration:underline}
 .strip,.row,footer{display:flex;flex-wrap:wrap;gap:10px}
 .strip{justify-content:space-between;background:#113438;border-left:4px solid #90ecd7;padding:12px;margin:14px 0}
 section{margin:18px 0;padding:clamp(12px,3vw,20px);background:#102433;border:1px solid #345267;border-radius:14px}

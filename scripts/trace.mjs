@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 
 export async function trace(ctx,base,width){
   const page=await ctx.newPage(), errors=[]
-  page.on('pageerror',error=>errors.push(error.message))
+  page.on('pageerror',error=>{
+    errors.push(error.message)
+    console.error('Trace page error',page.url(),error)
+  })
   page.setDefaultTimeout(4000)
   if(width===390)await page.setViewportSize({width:320,height:680})
   const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
@@ -17,6 +20,9 @@ export async function trace(ctx,base,width){
     assert.equal(await page.locator('details[open]').count(),1)
     assert.equal(await page.locator('article:visible').count(),0)
     assert.equal(await page.locator('#report:visible').count(),0)
+    await page.locator('#start').press('Enter')
+    assert.equal(await page.locator('textarea:focus').count(),1)
+    assert.ok(await page.locator('textarea:focus').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
     for(const [i,lookup] of ['vpcattachment kite-worker','connection server-17--unbundled--leaf-03','agent leaf-03'].entries()){
       const form=page.locator('form:visible')
       const field=form.locator('textarea')
@@ -35,6 +41,7 @@ export async function trace(ctx,base,width){
       else await form.locator('.help').press('Enter')
       assert.equal(await field.inputValue(),command)
       await field.press('Enter')
+      assert.equal(await page.locator('#start:visible').count(),0)
       const record=page.locator('article:focus')
       if(i<2){
         const name=record.locator('pre .connection-name')
@@ -134,7 +141,12 @@ export async function trace(ctx,base,width){
       assert.equal(await page.locator('#open-check:visible').count(),n%2?0:1)
       assert.equal(await page.locator('#service:visible').count(),0)
       if(n%2===0){
-        await page.locator('#open-check').press('Enter')
+        assert.match(draft,/test team.*Review the service check/is)
+        for(const target of ['.return','.path-link','#open-check']){
+          await page.keyboard.press('Tab')
+          assert.equal(await page.locator('#draft '+target+':focus').count(),1)
+        }
+        await page.keyboard.press('Enter')
         const chooseCheck=id=>page.locator('[data-check='+id+']').press('Enter')
         const answers=['ready','timeout','repeat','repeat','repeat','repeat','repeat']
         for(const [i,correct] of answers.entries()){
@@ -149,6 +161,7 @@ export async function trace(ctx,base,width){
             assert.equal(await page.locator('#outcome:visible').count(),0)
           }
           await chooseCheck(correct)
+          assert.deepEqual(errors,[],`Service report ${i+1} · ${correct}`)
           const outcome=await page.innerText('#outcome:focus')
           assert.match(outcome,[/Kite ready/,/Escalate/,/12:06:00/,/lease/,/destination/,/12:10:31/,/source/][i])
           assert.match(outcome,/12:09:30.*12:09:45/s)
