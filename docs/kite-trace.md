@@ -57,3 +57,9 @@ After a usable draft in case 3, offer an optional review of a supplied HTTPS rea
 Use the move exercise’s fictional service, assigned worker and lease. On 30 Dec UTC the team asks at 12:10:00 and reviews at 12:10:30. Compare a 12:10:10 success with a timeout. Change a single detail to test whether the learner asks for a repeat instead. Only a matching timeout warrants escalating this attempt. Retain the port evidence and any open investigation. No probe, photo, diagnosis, training or billing inference, saved state or practical credit.
 
 Check boundaries, missing fields, misleading replies and replay after switching worker readings. On a narrow screen verify keyboard recovery, the draft times and a route back to Northstar. Ask fresh readers what changed since the move, which report they trust, and what they would tell support.
+
+## Who needs the answer? · Studio #58
+
+On the camera ticket, introduce the technician’s port question and Kite’s service question together. The technician can act on a planned port. Kite needs an observation of a request from its assigned worker. Only the third switch example leads to that follow-up. Keep the direct exit from the draft first in the tab order. Treat alternate test reports as separate versions of the ticket, since opposite results can share a timestamp.
+
+Ask a fresh operator to handle the maintenance ticket. Record the first natural stop before suggesting another step. Distinguish a voluntary report review from one prompted by the test facilitator. Recheck a valid reply, an earlier observation and an incorrect source. This is practice reading supplied records.
