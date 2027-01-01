@@ -11,6 +11,8 @@ export async function former(ctx,base){
   await page.goto(base+'study/')
   const before=await saved()
   await page.locator('a[href="../former-worker/"]').press('Enter')
+  await page.waitForURL(base+'former-worker/')
+  await step.waitFor({state:'visible'})
   for(const [set,choices] of [['1',['escalate','pass','recheck']],['2',['pass','recheck','escalate']]]){
     await fit()
     const brief=await page.locator('main').innerText()

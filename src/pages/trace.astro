@@ -130,18 +130,21 @@ import {records,endpoint,workerPort} from '../trace.mjs'
       <p role="status"></p>
     </div>
     <div hidden id="draft" tabindex="-1">
+      <small>1 of 2 · Identify the port</small>
       <h2></h2>
       <small>30 Dec 2026 · Plan for <span>{workerPort}</span></small>
       <p class="switch-reading"></p>
       <p id="comparison"></p>
       <p id="limit"></p>
       <div id="impact">
-        <strong>Can the worker reach Kite’s camera service?</strong>
-        <p>Support asked for a fresh service check from server-17 to server-03. These readings can’t tell us if a request got through or if training stopped.</p>
-        <p>This practice draft never reaches billing. No credit is issued and Northstar’s cash stays unchanged.</p>
-        <p id="invitation">The test team has a report. Choose <strong>Review the service check</strong> below to decide what you can tell support.</p>
+        <div id="invitation">
+          <small>2 of 2 · Answer Kite</small>
+          <h2>Did the camera service reply?</h2>
+          <p>Kite needs a fresh check from server-17 to server-03. Do the test team’s results show a reply?</p>
+          <button id="open-check" hidden>Review the service check →</button>
+        </div>
         <div id="service" hidden tabindex="-1">
-          <small>Optional · Test team report · 30 Dec UTC</small>
+          <small>2 of 2 · Test team report · 30 Dec UTC</small>
           <h2>Did Kite’s worker get a reply after the alert?</h2>
           <p>Before sending photos, Kite wants to know if its worker can still reach the service. A readiness check asks for “Kite ready” without sending a photo.</p>
           <div class="lesson">
@@ -169,7 +172,7 @@ import {records,endpoint,workerPort} from '../trace.mjs'
             </dl>
           </div>
           <div id="check-decision">
-            <h2>What would you tell support?</h2>
+            <h2>What can support report to Kite?</h2>
             <div class="options">
               <button data-check="ready">Record a reply on this attempt</button>
               <button data-check="repeat">Ask for a new check</button>
@@ -179,18 +182,21 @@ import {records,endpoint,workerPort} from '../trace.mjs'
           </div>
           <div hidden tabindex="-1" id="outcome">
             <h2></h2>
+            <div class="message">
+              <small>Draft for Kite · Not sent</small>
+              <p id="kite-reply"></p>
+            </div>
             <p id="reason"></p>
-            <strong>Keep both earlier observations · UTC</strong>
+            <strong>Keep both readings for support · UTC</strong>
             <p class="history"></p>
-            <p>We still can’t tell whether photos went through, what caused the alert or whether training was affected. This check can’t establish a customer credit.</p>
-            <button id="retry-check" class="help">Try another report →</button>
+            <p>This report alone can’t prove photo delivery, the cause of the alert or a right to a service credit.</p>
+            <button id="retry-check" class="help">Try another service report →</button>
           </div>
         </div>
       </div>
-      <p class="destination">Northstar opens your own game. New players begin with Kite’s offer and an empty hall. This practice draft is never sent or saved to your company.</p>
+      <p class="destination">Neither reading tells us if training stopped. Practice leaves cash and credits unchanged. Return to Northstar at any time. New players start with Kite’s offer.</p>
       <a class="return" href="../../">Return to Northstar →</a>
       <a class="path-link" href="../">Engineering path</a>
-      <button id="open-check" hidden>Review the service check →</button>
       <button id="another">Try another reply →</button>
       <p id="practice"><a href="../prove-service/">Separate practice · Check service access for other workers →</a></p>
     </div>
@@ -348,13 +354,16 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     draft.querySelector<HTMLElement>('#practice')!.hidden=!usable
     draft.querySelector('h2')!.textContent=usable?'Draft for network support':'Follow-up for the technician'
     draft.querySelector('#comparison')!.textContent=comparison.note
-    draft.querySelector<HTMLButtonElement>('#another')!.textContent=usable?'Try another reply →':'Check a follow-up from the technician →'
+    const another=draft.querySelector<HTMLButtonElement>('#another')!
+    another.textContent=usable?'Try another technician reading →':'Check a follow-up from the technician →'
+    // The next useful action comes before the exits in keyboard order.
+    draft.insertBefore(another,draft.querySelector(usable?'#practice':'.destination'))
     const gap=Math.abs(Date.parse(workerReplies[position].time)-Date.parse(sample.time))/1000
     draft.querySelector('#limit')!.textContent=(
-      comparison.call==='up'?'The timestamps are '+gap+' seconds apart. The link could have changed. Please verify whether both readings cover the same physical link. ':
+      comparison.call==='up'?'The readings are '+gap+' seconds apart. The link could have changed. Verify both ends of the cable. ':
       comparison.call==='down'?'Each reported down at its own time. We can’t tell what happened in between. ':
       ''
-    )+'We haven’t confirmed the actual connection, cause or impact on Kite.'
+    )+'The cause and impact on Kite are unknown.'
     reveal(draft)
   }
   draft.querySelector<HTMLButtonElement>('#another')!.onclick=()=>{
@@ -409,6 +418,11 @@ import {records,endpoint,workerPort} from '../trace.mjs'
     outcome.querySelector('h2')!.textContent=call==='repeat'?'Request a fresh check from '+workerPort:
       (call==='timeout'?'Escalate the timeout':'Record the reply')+' · '+c.time+' UTC'
     outcome.querySelector('#reason')!.textContent=reason
+    outcome.querySelector('#kite-reply')!.textContent=call==='ready'?
+      'At '+c.time+' UTC, server-17 received “Kite ready” from the camera service on server-03. This check didn’t send a photo or test image delivery.':
+      call==='timeout'?
+      'At '+c.time+' UTC, the readiness check from server-17 to server-03 timed out. We’ll ask support to investigate. The cause is still unknown.':
+      'We can’t confirm whether server-17 reached the camera service on server-03 after the alert. We need a fresh check from that worker.'
     reveal(outcome)
   }
 </script>
@@ -462,7 +476,13 @@ pre :global(time){white-space:nowrap}
 #service code,#capture dd{font-size:14px}
 #service .lesson{padding-inline:10px}
 #open-check:not([hidden]),#another{display:block;margin-top:10px}
-#impact:not([hidden]) ~ #another,#impact[hidden] ~ .return{color:white;background:transparent}
+#impact:not([hidden]) ~ #another{color:white;background:transparent}
+#draft:not(:has(#service:not([hidden]) #outcome:not([hidden]))) .return{background:transparent;color:#a9dfff;text-decoration:underline;padding-left:0}
+.message{background:#0b2935;border-left:3px solid #90ecd7;padding:14px;margin:14px 0}
+.message p{color:#fff;margin:6px 0 0}
+#draft .destination{border-top:1px solid #477d80;padding-top:12px}
+#open-check{margin-bottom:16px}
+#open-check,#another{max-width:100%}
 #practice{font-size:15px;margin-bottom:0}
 pre :global(.connection-name){display:inline-block;max-width:100%;background:#16463f;color:#aeffe7;user-select:all;-webkit-user-select:all;vertical-align:top}
 textarea,input{display:block;box-sizing:border-box;width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #7094aa;background:#07121d;color:white;margin:8px 0}
@@ -474,5 +494,6 @@ button:disabled{opacity:.65;cursor:default}
 aside{background:#15383b;padding:14px;border-radius:12px}
 a{color:#a9dfff}
 :focus-visible{outline:3px solid #ffdb99;outline-offset:3px}
+@media(max-width:360px){#draft{padding:12px;font-size:15px}#draft h2{font-size:20px}#draft p{margin:7px 0}#draft small{font-size:12px}}
 @media(max-width:420px){textarea{height:108px}pre{font-size:14px;padding:8px}}
 </style>

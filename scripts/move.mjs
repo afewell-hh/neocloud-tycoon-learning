@@ -17,6 +17,8 @@ export async function move(ctx,base){
   await page.goto(base+'study/')
   const before=await saved()
   await page.locator('a[href="../worker-move/"]').press('Enter')
+  await page.waitForURL(base+'worker-move/')
+  await step.waitFor({state:'visible'})
   for(const [id,hint,source,request] of [
     ['worker',/Test source/,/11:58.*server-04/s,'Q218'],
     ['guest',/guest IDs/,/12:02.*server-17/s,'Q235']

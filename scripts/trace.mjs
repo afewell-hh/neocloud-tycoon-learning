@@ -144,10 +144,12 @@ export async function trace(ctx,base,width){
       assert.equal(await page.locator('#service:visible').count(),0)
       if(n%2===0){
         assert.match(draft,/test team.*Review the service check/is)
-        for(const target of ['.return','.path-link','#open-check']){
+        for(const target of ['#open-check','.return','.path-link']){
           await page.keyboard.press('Tab')
           assert.equal(await page.locator('#draft '+target+':focus').count(),1)
         }
+        await page.keyboard.press('Shift+Tab')
+        await page.keyboard.press('Shift+Tab')
         await page.keyboard.press('Enter')
         const chooseCheck=id=>page.locator('[data-check='+id+']').press('Enter')
         const answers=['ready','timeout','repeat','repeat','repeat','repeat','repeat']
@@ -157,6 +159,7 @@ export async function trace(ctx,base,width){
           assert.match(check,/12:06.*Kite ready.*12:10:00.*12:10:30/s)
           assert.match(check,[/12:10:10.*Kite ready/s,/12:10:10.*timeout/s,/12:06:00/,/10\.10\.20\.11/,/10\.10\.10\.21/,/12:10:31/,/server-04/][i])
           assert.equal(await page.innerText('#check-hint'),'')
+          assert.equal(await page.isVisible('#kite-reply'),false)
           await fit()
           for(const wrong of ['ready','repeat','timeout'].filter(id=>id!==correct)){
             await chooseCheck(wrong)
@@ -168,6 +171,10 @@ export async function trace(ctx,base,width){
           const outcome=await page.innerText('#outcome:focus')
           assert.match(outcome,[/Kite ready/,/Escalate/,/12:06:00/,/lease/,/destination/,/12:10:31/,/source/][i])
           assert.match(outcome,/12:09:30.*12:09:45/s)
+          const reply=await page.innerText('#kite-reply')
+          assert.match(reply,correct==='ready'?/12:10:10 UTC.*Kite ready/:correct==='timeout'?/12:10:10 UTC.*timed out/:/fresh check/)
+          if(correct!=='ready')assert.doesNotMatch(reply,/Kite ready/)
+          assert.match(outcome,/Draft for Kite.*not sent/is)
           assert.equal(await page.locator('#draft .return:visible').count(),1)
           await fit()
           if(i<answers.length-1)await page.locator('#retry-check').press('Enter')
