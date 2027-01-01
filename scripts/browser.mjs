@@ -64,8 +64,11 @@ try{
     assert.equal(await p.innerText('#income'),'$1,849.60')
     await go();await click('Simulate 15');await click('Update the attachment');await go()
     assert.equal(await back.isVisible(),true)
-    if(!study)assert.match(await back.innerText(),/Kite’s reply/)
-    await go()
+    if(!study){
+      assert.match(await back.innerText(),/Kite’s reply/)
+      assert.equal(await back.evaluate(el=>el.matches('.go.reply')),true)
+    }
+    await click('Settle at month end')
     await p.reload()
     assert.equal(await p.innerText('#cash'),'$1,350,193.55')
     await fit()

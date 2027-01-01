@@ -68,7 +68,7 @@ function task(a){
 const returnLink=new URLSearchParams(location.search).get('study')==='1'
  ? '<a href="../study/">Return to study catalog →</a>'
  : s.fix===null ? '<a href="../">Return to the engineering path →</a>'
- : '<a href="../">Check the engineering path for Kite’s reply →</a>'
+ : '<a class="go reply" href="../">Continue to Kite’s reply on the path →</a>'
 let chapter=s.step<=1?0:s.step<=4?1:s.step<=6?2:s.step<=9?3:4
 let title='',body=''
 switch(s.step){
@@ -104,7 +104,7 @@ case 9:title='Kite has all 32 again'
 body=box('<div class="eyebrow">Service update sent to Kite</div><p>We corrected server 17’s network attachment after its move. Tests reached all 32 hosts. The retired path and the separate tenant remain blocked. Please confirm your training job has resumed.</p>')+explain('The credit stops at recovery. Full rent resumes for the remaining service hours.')+
 box(row('Verified','32 reached · 32 isolated')+row('Time credited',time(a.lost))+row('Credit to Kite',usd(a.lost*unit/hour)))+
 '<p>Shift practiced · '+returnLink+'</p>'+
-explain('Optional · Advance to the first invoice. The jump includes all remaining hours at full service.')+next('Settle at month end →')+later(a);break
+explain('Optional · Advance to the first invoice. The jump includes all remaining hours at full service.')+btn('Settle at month end →','advance(9)','')+later(a);break
 case 10:title='First rent collected'
 body=explain('Kite paid the simulated invoice for month 3. This payment stays in the exercise.')+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+explain('That is rental income before operating costs. This practice month ends here.')+
 (s.fix===null?explain('You settled without retesting the move. This run adds no practice mark.')+btn('Restart to practice the move','resetAsk()'):'')+

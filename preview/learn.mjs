@@ -166,7 +166,7 @@ a{width:100%;justify-content:space-between;gap:6px;padding:15px}
 <p class="lead">${esc(topic.outcome)}</p>
 <div class="meta">
 <span>${icon('M5 19v-4m7 4V9m7 10V4')}${esc(topic.level)}</span>
-<span>${icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2')}${esc(topic.minutes)} min</span>
+<span>${icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2')}${esc(topic.minutes)} min exercise</span>
 <span>${icon('m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10')}Simulation</span>
 </div>
 <a href="${esc(launch.href)}">Open in NeoCloud Tycoon ${icon('M5 19 19 5M6 5h13v13')}</a>
