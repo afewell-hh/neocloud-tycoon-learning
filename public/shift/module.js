@@ -64,10 +64,11 @@ function back(){s.view--;save();render(true)}
 function hint(text){$('note').textContent=text}
 function choose(k){if(k==='wrong')hint('The intended service uses the frontend connection. The scale-out fabric carries GPU traffic between servers. Return to the approved host list.');else if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('Refreshing the graph gives you another observation. The customer still cannot reach the server. Check which connection the attachment selects.')}
 // The task panel is rebuilt at each step, including after a reload.
+function task(a){
 const returnLink=new URLSearchParams(location.search).get('study')==='1'
  ? '<a href="../study/">Return to study catalog →</a>'
- : '<a href="../">Return to the engineering path →</a>'
-function task(a){
+ : s.fix===null ? '<a href="../">Return to the engineering path →</a>'
+ : '<a href="../">Check the engineering path for Kite’s reply →</a>'
 let chapter=s.step<=1?0:s.step<=4?1:s.step<=6?2:s.step<=9?3:4
 let title='',body=''
 switch(s.step){

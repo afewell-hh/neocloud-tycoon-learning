@@ -1,3 +1,4 @@
+import {learnArrival} from './topic.mjs'
 import {trace} from "./trace.mjs"
 import {former} from "./former.mjs"
 import {move} from "./move.mjs"
@@ -62,6 +63,7 @@ try{
     assert.equal(await p.innerText('#income'),'$1,849.60')
     await go();await click('Simulate 15');await click('Update the attachment');await go()
     assert.equal(await back.isVisible(),true)
+    if(!study)assert.match(await back.innerText(),/Kite’s reply/)
     await go()
     await p.reload()
     assert.equal(await p.innerText('#cash'),'$1,350,193.55')
@@ -215,6 +217,7 @@ try{
   assert.equal(await active(),'./shift/')
   assert.equal(await ticket.isVisible(),false)
   assert.match(await p.innerText('h1'),/needs 256 GPUs/)
+  await learnArrival(browser,base,width)
   await isolationPractice(ctx,base)
   await handback(ctx,base)
   await inspect(ctx,base)
