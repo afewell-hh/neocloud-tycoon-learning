@@ -126,10 +126,10 @@ export function assess(ticket,seen,decision,citation){
     return accept('The complete list has no attachment for '+connection+' on '+subnet+'. Hold for the configuration team to review the assignment.')
   }
   if(!seen.has('agent'))return retry('Read the Agent for the switch named in the Connection. Check the heartbeat and that port’s state.')
-  const evidence='Attachment '+match.name+' confirms '+connection+' is attached to '+subnet+'. '+endpoint+' reported up/up at '+heartbeat.slice(11,19)+' UTC with generation 42 applied.'
+  const evidence='Attachment '+match.name+' confirms '+connection+' is attached to '+subnet+'. '+endpoint+' reported admin up and oper up at '+heartbeat.slice(11,19)+' UTC with generation 42 applied.'
   if(!current(heartbeat)){
     if(decision!=='stale')return retry('Compare the heartbeat with 12:07:00 UTC. Even an up link needs a recent observation.')
-    return accept(evidence+' The report exceeds 180 seconds. Hold and ask the switch operator for a fresh report.')
+    return accept(evidence+' At 181 seconds old, the report missed the cutoff by one second. Hold and ask switch operations for a fresh report.')
   }
   if(decision!=='test')return retry('The window includes 12:07:00 UTC. Compare the generations and both port states. Which check is still ahead?')
   return accept(evidence+' The report is exactly 180 seconds old, within the limit. The tenant test team can check Kite access and isolation.')

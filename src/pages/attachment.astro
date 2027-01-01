@@ -14,7 +14,7 @@ import Frame from '../components/Frame.astro'
     <div class="example">
       <small>Example · A different worker</small>
       <code>connection: server-05--unbundled--leaf-01<br/>subnet: kite-practice/workers</code>
-      <p>This entry is for <b>server-05</b>. It doesn’t cover server-12, even if both need the same subnet. If the request were for server-05 on this subnet, you’d select this entry as evidence. If a complete list contained only this entry and you needed server-12, you’d report no match.</p>
+      <p>This entry is for <b>server-05</b>. Select it for a request for server-05 on this subnet. For server-09, keep looking. Only report no match after checking the complete list.</p>
     </div>
     <ol>
       <li><b>Check the scope.</b> Context tells you which controller you’re reading. Use hall-01 and its default namespace. Confirm the subnet under VPC and the worker’s planned port under Connection.</li>
@@ -62,7 +62,7 @@ import Frame from '../components/Frame.astro'
       <small>Operator handoff</small>
       <div id="choices">
         <h2 id="reviewTitle" tabindex="-1">Which record supports your call?</h2>
-        <p>Match both fields in one entry. Keep the evidence with your handoff.</p>
+        <p>Choose the attachment whose Connection and subnet match the request, or explain why you can’t cite one.</p>
         <div id="request">
           <small>Requested connection and subnet</small>
           <code id="requestedName"></code>
@@ -71,6 +71,12 @@ import Frame from '../components/Frame.astro'
         <p id="waiting">Read Attachments in the terminal to see what the controller returned.</p>
         <fieldset id="evidence" hidden>
           <legend id="listState"></legend>
+          <template id="entry">
+            <label>
+              <input type="radio" name="cite"/>
+              <span><b></b><code></code><code></code></span>
+            </label>
+          </template>
           <div id="rows"></div>
           <label><input type="radio" name="cite" value="absent"/><span>Complete list, no matching entry</span></label>
           <label><input type="radio" name="cite" value="unknown"/><span>No list returned, assignment unknown</span></label>
@@ -86,7 +92,7 @@ import Frame from '../components/Frame.astro'
         <div class="options">
           <button data-action="test">Ask the test team to check access</button>
           <button data-action="missing">Flag a missing attachment to the configuration team</button>
-          <button data-action="retry">Request a complete attachment list</button>
+          <button data-action="retry">Ask the shift operator to repeat the attachment lookup</button>
           <button data-action="stale">Ask switch operations for a fresh report</button>
         </div>
         <p id="hint" role="status"></p>
@@ -130,28 +136,20 @@ import Frame from '../components/Frame.astro'
   }
   function updateNotes(){
     const {entries,sample}=notes(tickets[index],seen)
-    el('sample').textContent=sample
+    el('sample').textContent=sample.replace('2026-12-30T','').replace('Z',' UTC')
     el('snapshot').hidden=!sample
     if(entries===undefined || !el('evidence').hidden)return
     el('waiting').hidden=true
     el('evidence').hidden=false
     el('listState').textContent=entries?'Complete list · default':'Lookup timed out'
     for(const item of entries??[]){
-      const label=document.createElement('label')
-      const input=document.createElement('input')
-      input.type='radio'
-      input.name='cite'
-      input.value=item.name
-      const body=document.createElement('span')
-      const name=document.createElement('b')
-      name.textContent=item.name
-      body.append(name)
-      for(const value of [item.connection,item.subnet]){
-        const line=document.createElement('code')
-        line.textContent=value
-        body.append(line)
-      }
-      label.append(input,body)
+      const template=el('entry') as HTMLTemplateElement
+      const label=template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement
+      label.querySelector('input')!.value=item.name
+      label.querySelector('b')!.textContent='Attachment · '+item.name
+      const lines=label.querySelectorAll('code')
+      lines[0].textContent=item.connection
+      lines[1].textContent=item.subnet
       el('rows').append(label)
     }
   }
@@ -307,6 +305,12 @@ article{background:#0d1d2b}
 #evidence label{display:flex;gap:8px;align-items:center;padding:9px;margin-top:6px;min-height:44px;border:1px solid #42617a;border-radius:10px;cursor:pointer;font-size:15px;font-weight:450}
 #evidence label:has(:checked){border-color:#8deacc;background:#143743}
 #evidence label:focus-within{outline:2px solid #ffd491;outline-offset:1px}
+#evidence b{display:block;margin-bottom:2px}
+@media(max-width:360px){
+  #rows label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 8px}
+  #rows label span{display:contents}
+  #rows label code{grid-column:1/-1}
+}
 #evidence input{flex:none;margin:0;width:18px;height:18px;accent-color:#8deacc}
 @media(max-width:420px){#result code{font-size:13px}}
 button,textarea{border:1px solid #4b6880;border-radius:9px;padding:9px 11px}
