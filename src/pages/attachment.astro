@@ -6,7 +6,7 @@ import Frame from '../components/Frame.astro'
 <main>
   <small>Northstar / Hall 01 / Day 2 operations</small>
   <h1>Can Kite <em>start testing?</em></h1>
-  <p>Kite Robotics wants a worker to send camera images to its private AI service. The crew has installed the servers. You’re the network operator. Check the worker’s connection before the test team sends any traffic. Try four independent tickets. Each one starts with a different worker and a fresh set of records.</p>
+  <p>Kite Robotics wants a worker to send camera images to its private AI service. The crew has installed the servers. You’re the network operator. Check the worker’s connection before the test team sends any traffic. For each handoff, cite the attachment record that supports your call. Try four independent tickets. Each one starts with a different worker and a fresh set of records.</p>
   <div class="meta">Beginner · 6–9 min · Simulated terminal · No live commands or credit</div>
   <details id="guide" open>
     <summary>How to check a worker · Worked example</summary>
@@ -14,7 +14,7 @@ import Frame from '../components/Frame.astro'
     <div class="example">
       <small>Example · A different worker</small>
       <code>connection: server-05--unbundled--leaf-01<br/>subnet: kite-practice/workers</code>
-      <p>This entry is for <b>server-05</b>. It doesn’t cover server-12, even if both need the same subnet. Match both lines in one entry.</p>
+      <p>This entry is for <b>server-05</b>. Select it for a request for server-05 on this subnet. For server-09, keep looking. Only report no match after checking the complete list.</p>
     </div>
     <ol>
       <li><b>Check the scope.</b> Context tells you which controller you’re reading. Use hall-01 and its default namespace. Confirm the subnet under VPC and the worker’s planned port under Connection.</li>
@@ -39,7 +39,7 @@ import Frame from '../components/Frame.astro'
     <article>
       <div class="line"><small>Read-only terminal</small><small id="count" role="status"></small></div>
       <h2>Inspect the records</h2>
-      <p>Choose a record to fill in its command, then press <b>Read</b>. Or type a command. Work in any order. A dot marks a lookup you tried.</p>
+      <p>Choose a record to fill in its command, then press <b>Read</b>. Or type a command. Work in any order. A dot marks a lookup you tried. You may need fewer than five.</p>
       <div id="menu" aria-label="Fill a practice command" role="group">
         {fixtures(examples[0]).map(row=><button data-read={row.id}>{row.label}</button>)}
       </div>
@@ -55,17 +55,47 @@ import Frame from '../components/Frame.astro'
         <pre tabindex="0" id="output" aria-label="Simulated output"></pre>
         <p id="explain"></p>
         <button id="again">↑ Choose another record</button>
+        <button id="review">Review handoff ↓</button>
       </div>
     </article>
     <article id="result">
       <small>Operator handoff</small>
       <div id="choices">
+        <h2 id="reviewTitle" tabindex="-1">Which record supports your call?</h2>
+        <p>Choose the attachment whose Connection and subnet match the request, or explain why you can’t cite one.</p>
+        <div id="request">
+          <small>Requested connection and subnet</small>
+          <code id="requestedName"></code>
+          <code>kite-practice/workers</code>
+        </div>
+        <p id="waiting">Read Attachments in the terminal to see what the controller returned.</p>
+        <fieldset id="evidence" hidden>
+          <legend id="listState"></legend>
+          <template id="entry">
+            <label>
+              <input type="radio" name="cite"/>
+              <span><b></b><code></code><code></code></span>
+            </label>
+          </template>
+          <div id="rows"></div>
+          <label><input type="radio" name="cite" value="absent"/><span>Complete list, no matching entry</span></label>
+          <label><input type="radio" name="cite" value="unknown"/><span>No list returned, assignment unknown</span></label>
+        </fieldset>
+        <div id="switchCheck">
+          <small>Switch report · UTC</small>
+          <div class="observation">
+            <p id="noSample">No report read yet. Look up the Agent if the attachment matches.</p>
+            <div id="snapshot" hidden><code id="sample"></code></div>
+          </div>
+          <p>Use samples from 12:07:00 through 12:10:00, including both limits.</p>
+        </div>
+        <button id="lookups">↑ Return to records</button>
         <h2>Who takes it from here?</h2>
-        <p>Choose the action your readings support. You can return to any record.</p>
+        <p>Choose the action your readings support.</p>
         <div class="options">
           <button data-action="test">Ask the test team to check access</button>
           <button data-action="missing">Flag a missing attachment to the configuration team</button>
-          <button data-action="retry">Request a complete attachment list</button>
+          <button data-action="retry">Ask the shift operator to repeat the attachment lookup</button>
           <button data-action="stale">Ask switch operations for a fresh report</button>
         </div>
         <p id="hint" role="status"></p>
@@ -88,7 +118,7 @@ import Frame from '../components/Frame.astro'
 </main>
 </Frame>
 <script>
-  import {tickets,reads,assess} from '../attachment.mjs'
+  import {tickets,reads,assess,notes} from '../attachment.mjs'
   const el=(id:string)=>document.getElementById(id)!
   const command=el('command') as HTMLTextAreaElement
   const guide=el('guide') as HTMLDetailsElement
@@ -107,11 +137,38 @@ import Frame from '../components/Frame.astro'
     el('ticket').focus({preventScroll:true})
     el('ticket').scrollIntoView({block:'start'})
   }
+  function updateNotes(){
+    const {entries,sample}=notes(tickets[index],seen)
+    el('sample').textContent=sample.replace('2026-12-30T','').replace('Z',' UTC')
+    el('snapshot').hidden=!sample
+    el('noSample').hidden=!!sample
+    if(entries===undefined || !el('evidence').hidden)return
+    el('waiting').hidden=true
+    el('evidence').hidden=false
+    el('listState').textContent=entries?'Complete list · default':'Lookup timed out'
+    for(const item of entries??[]){
+      const template=el('entry') as HTMLTemplateElement
+      const label=template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement
+      label.querySelector('input')!.value=item.name
+      label.querySelector('b')!.textContent='Attachment · '+item.name
+      const lines=label.querySelectorAll('code')
+      lines[0].textContent=item.connection
+      lines[1].textContent=item.subnet
+      el('rows').append(label)
+    }
+  }
   function show(){
     const t=tickets[index]
     records=reads(t)
     current=undefined
     seen.clear()
+    el('rows').replaceChildren()
+    document.querySelectorAll<HTMLInputElement>('input[name=cite]').forEach(input=>input.checked=false)
+    el('evidence').hidden=el('snapshot').hidden=true
+    el('noSample').hidden=false
+    el('waiting').hidden=false
+    el('sample').textContent=el('listState').textContent=''
+    el('requestedName').textContent=t.connection
     command.value=''
     for(const id of ['error','hint','output','note'])el(id).textContent=''
     el('record').hidden=el('handoff').hidden=true
@@ -167,18 +224,22 @@ import Frame from '../components/Frame.astro'
     }
     el('error').textContent=''
     seen.add(current.id)
+    updateNotes()
     el('count').textContent=seen.size+' of '+records.length+' attempted'
     const b=document.querySelector<HTMLButtonElement>('[data-read="'+current.id+'"]')!
     b.dataset.tried='yes'
     b.setAttribute('aria-label',current.label+' · attempted')
     render()
     el('output').focus({preventScroll:true})
-    el('record').scrollIntoView({block:'nearest'})
+    if(matchMedia('(max-width:860px) and (min-height:620px)').matches)
+      el('menu').scrollIntoView({block:'start'})
+    else el('record').scrollIntoView({block:'nearest'})
   }
   for(const b of document.querySelectorAll<HTMLButtonElement>('[data-action]')){
     b.onclick=()=>{
       const decision=b.dataset.action!
-      const result=assess(tickets[index],seen,decision)
+      const cite=document.querySelector<HTMLInputElement>('input[name=cite]:checked')?.value
+      const result=assess(tickets[index],seen,decision,cite)
       if(!result.ok){
         el('hint').textContent=result.hint
         el('hint').scrollIntoView({block:'nearest'})
@@ -193,7 +254,13 @@ import Frame from '../components/Frame.astro'
       el('handoff').focus()
     }
   }
-  el('again').onclick=()=>{
+  el('evidence').onchange=()=>{el('hint').textContent=''}
+  el('review').onclick=()=>{
+    const target=el('choices').hidden?el('handoff'):el('reviewTitle')
+    target.focus({preventScroll:true})
+    target.scrollIntoView({block:'start'})
+  }
+  el('lookups').onclick=el('again').onclick=()=>{
     el('menu').querySelector('button')!.focus({preventScroll:true})
     el('menu').scrollIntoView({block:'start'})
   }
@@ -235,7 +302,27 @@ ol{padding-left:22px}
 article{background:#0d1d2b}
 #menu,.view{display:flex;gap:6px;flex-wrap:wrap}
 #menu{margin:14px 0;scroll-margin:12px}
-#again{margin-top:12px}
+#again,#review,#lookups{margin:12px 4px 6px 0}
+#reviewTitle{scroll-margin:14px}
+#request,#switchCheck{background:#061723;border-left:3px solid #8deacc;padding:10px;margin:12px 0}
+#result code{display:block;font-size:14px;overflow-wrap:anywhere}
+#switchCheck p,#waiting{font-size:15px;margin-top:6px}
+#evidence{padding:0;border:0;margin:15px 0 0;width:100%}
+#evidence legend{font-size:15px;color:#c3d7eb;font-weight:650;padding:0}
+#evidence label{display:flex;gap:8px;align-items:center;padding:9px;margin-top:6px;min-height:44px;border:1px solid #42617a;border-radius:10px;cursor:pointer;font-size:15px;font-weight:450}
+#evidence label:has(:checked){border-color:#8deacc;background:#143743}
+#evidence label:focus-within{outline:2px solid #ffd491;outline-offset:1px}
+#switchCheck .observation{min-height:66px}
+#noSample{margin-top:0!important}
+#evidence b{display:block;margin-bottom:2px}
+@media(max-width:360px){
+  #switchCheck .observation{min-height:78px}
+  #rows label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 8px}
+  #rows label span{display:contents}
+  #rows label code{grid-column:1/-1}
+}
+#evidence input{flex:none;margin:0;width:18px;height:18px;accent-color:#8deacc}
+@media(max-width:420px){#result code{font-size:13px}}
 button,textarea{border:1px solid #4b6880;border-radius:9px;padding:9px 11px}
 button{min-height:44px;color:white;background:#17334a;font:600 15px/1.35 system-ui;cursor:pointer}
 #menu button{flex:auto;font-size:14px;padding-inline:8px}
