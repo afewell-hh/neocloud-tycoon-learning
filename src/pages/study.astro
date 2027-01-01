@@ -10,12 +10,14 @@ import '../path.css'
   <h1>Engineering practice</h1>
   <p>Choose a hands-on exercise. Use a connection map to check a ticket or try a simulated operator shift. Each supplies its own starting point. You can study without playing the campaign.</p>
   <p>The <a href="../">Kite engineering path</a> recognizes these same exercises in order when saved in this browser. Both handoff decisions stay on the path. Practice changes no company cash or capacity and earns no credential.</p>
+  <p><a href="#practice">Jump to more practice ↓</a></p>
   <section aria-label="Kite exercises">
     {catalog.map(entry=><Assignment entry={entry} study/>)}
   </section>
-  <h2>More practice</h2>
+  <h2 id="practice" tabindex="-1">More practice</h2>
   <p>These optional cases have no path marks.</p>
   <ul>
+    <li><a href="../report/">Write a shift report for Kite’s camera service →</a></li>
     <li><a href="../inspect/">Read a switch handover in YAML →</a></li>
     <li><a href="../readiness/">Decide when to start frontend tests →</a></li>
     <li><a href="../prove-service/">Check Kite’s worker address and access →</a></li>
