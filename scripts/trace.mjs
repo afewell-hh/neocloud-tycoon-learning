@@ -95,6 +95,7 @@ export async function trace(ctx,base,width){
     assert.match(await page.innerText('aside .cable'),/server-17.*enp2s1.*leaf-03.*E1\/12/s)
     await fit()
     assert.equal(await page.locator('#worker:visible').count(),0)
+    assert.equal(await page.locator('#open-check:visible').count(),0)
     if(index<2){
       assert.equal(await page.locator('#reply:visible').count(),0)
       await page.locator('aside a').press('Enter')
@@ -130,6 +131,32 @@ export async function trace(ctx,base,width){
       }else assert.equal(await page.locator('#draft a[href="../prove-service/"]:visible').count(),0)
       if(n===0)assert.match(draft,/15 seconds apart/)
       if(n===1||n===3)assert.match(await page.innerText('#another'),/follow-up/)
+      assert.equal(await page.locator('#open-check:visible').count(),n%2?0:1)
+      assert.equal(await page.locator('#service:visible').count(),0)
+      if(n%2===0){
+        await page.locator('#open-check').press('Enter')
+        const chooseCheck=id=>page.locator('[data-check='+id+']').press('Enter')
+        const answers=['ready','timeout','repeat','repeat','repeat','repeat','repeat']
+        for(const [i,correct] of answers.entries()){
+          const check=await page.innerText('#service:focus')
+          assert.match(check,/12:06.*Kite ready.*12:10:00.*12:10:30/s)
+          assert.match(check,[/12:10:10.*Kite ready/s,/12:10:10.*timeout/s,/12:06:00/,/10\.10\.20\.11/,/10\.10\.10\.21/,/12:10:31/,/server-04/][i])
+          assert.equal(await page.innerText('#check-hint'),'')
+          await fit()
+          for(const wrong of ['ready','repeat','timeout'].filter(id=>id!==correct)){
+            await chooseCheck(wrong)
+            assert.ok(await page.innerText('#check-hint'))
+            assert.equal(await page.locator('#outcome:visible').count(),0)
+          }
+          await chooseCheck(correct)
+          const outcome=await page.innerText('#outcome:focus')
+          assert.match(outcome,[/Kite ready/,/Escalate/,/12:06:00/,/lease/,/destination/,/12:10:31/,/source/][i])
+          assert.match(outcome,/12:09:30.*12:09:45/s)
+          assert.equal(await page.locator('#draft .return:visible').count(),1)
+          await fit()
+          if(i<answers.length-1)await page.locator('#retry-check').press('Enter')
+        }
+      }
       if(n<3)await page.locator('#another').press('Enter')
     }
   }

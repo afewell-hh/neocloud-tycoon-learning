@@ -49,3 +49,11 @@ Check the disclosure after confirmation and reload, its absence on earlier steps
 ## First return rehearsal · 5965175
 
 Both synthetic readers typed three guided lookups and knew the draft made no change to the company. Both scrolled to the header to find the company instead of using the engineering path link. The direct reader was surprised to return to founding after seeing a working hall. Describe where practice ends, put Northstar at the point of decision, and keep the engineering route available. Check the destination with a fresh company and a completed shift. A request to repeat a reading should still look actionable.
+
+## Did the camera worker get a reply? · Studio #56
+
+After a usable draft in case 3, offer an optional review of a supplied HTTPS readiness check. A cautious operator could escalate every down reading. A hurried one might reuse the real success in the 12:06 move record. Keep that success and the two later port times, then compare a new attempt with the assignment and the support request. A later reply can coexist with the earlier link readings. We have no continuous link history.
+
+Use the move exercise’s fictional service, assigned worker and lease. On 30 Dec UTC the team asks at 12:10:00 and reviews at 12:10:30. Compare a 12:10:10 success with a timeout. Change a single detail to test whether the learner asks for a repeat instead. Only a matching timeout warrants escalating this attempt. Retain the port evidence and any open investigation. No probe, photo, diagnosis, training or billing inference, saved state or practical credit.
+
+Check boundaries, missing fields, misleading replies and replay after switching worker readings. On a narrow screen verify keyboard recovery, the draft times and a route back to Northstar. Ask fresh readers what changed since the move, which report they trust, and what they would tell support.
