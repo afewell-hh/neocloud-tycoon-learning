@@ -162,7 +162,24 @@ window.addEventListener('beforeprint',diagrams);
 window.addEventListener('afterprint',diagrams);
 
 const rows=[["compute-017", "scaleout-nic-0-port-0", "scaleout-plane-a-leaf-01", "E1/17/1"], ["compute-017", "scaleout-nic-0-port-1", "scaleout-plane-b-leaf-01", "E1/17/1"], ["compute-017", "scaleout-nic-1-port-0", "scaleout-plane-a-leaf-01", "E1/17/2"], ["compute-017", "scaleout-nic-1-port-1", "scaleout-plane-b-leaf-01", "E1/17/2"], ["compute-017", "scaleout-nic-2-port-0", "scaleout-plane-a-leaf-02", "E1/17/1"], ["compute-017", "scaleout-nic-2-port-1", "scaleout-plane-b-leaf-02", "E1/17/1"], ["compute-017", "scaleout-nic-3-port-0", "scaleout-plane-a-leaf-02", "E1/17/2"], ["compute-017", "scaleout-nic-3-port-1", "scaleout-plane-b-leaf-02", "E1/17/2"], ["compute-017", "scaleout-nic-4-port-0", "scaleout-plane-a-leaf-03", "E1/17/1"], ["compute-017", "scaleout-nic-4-port-1", "scaleout-plane-b-leaf-03", "E1/17/1"], ["compute-017", "scaleout-nic-5-port-0", "scaleout-plane-a-leaf-03", "E1/17/2"], ["compute-017", "scaleout-nic-5-port-1", "scaleout-plane-b-leaf-03", "E1/17/2"], ["compute-017", "scaleout-nic-6-port-0", "scaleout-plane-a-leaf-04", "E1/17/1"], ["compute-017", "scaleout-nic-6-port-1", "scaleout-plane-b-leaf-04", "E1/17/1"], ["compute-017", "scaleout-nic-7-port-0", "scaleout-plane-a-leaf-04", "E1/17/2"], ["compute-017", "scaleout-nic-7-port-1", "scaleout-plane-b-leaf-04", "E1/17/2"], ["compute-021", "scaleout-nic-0-port-0", "scaleout-plane-a-leaf-01", "E1/21/1"], ["compute-021", "scaleout-nic-0-port-1", "scaleout-plane-b-leaf-01", "E1/21/1"], ["compute-021", "scaleout-nic-1-port-0", "scaleout-plane-a-leaf-01", "E1/21/2"], ["compute-021", "scaleout-nic-1-port-1", "scaleout-plane-b-leaf-01", "E1/21/2"], ["compute-021", "scaleout-nic-2-port-0", "scaleout-plane-a-leaf-02", "E1/21/1"], ["compute-021", "scaleout-nic-2-port-1", "scaleout-plane-b-leaf-02", "E1/21/1"], ["compute-021", "scaleout-nic-3-port-0", "scaleout-plane-a-leaf-02", "E1/21/2"], ["compute-021", "scaleout-nic-3-port-1", "scaleout-plane-b-leaf-02", "E1/21/2"], ["compute-021", "scaleout-nic-4-port-0", "scaleout-plane-a-leaf-03", "E1/21/1"], ["compute-021", "scaleout-nic-4-port-1", "scaleout-plane-b-leaf-03", "E1/21/1"], ["compute-021", "scaleout-nic-5-port-0", "scaleout-plane-a-leaf-03", "E1/21/2"], ["compute-021", "scaleout-nic-5-port-1", "scaleout-plane-b-leaf-03", "E1/21/2"], ["compute-021", "scaleout-nic-6-port-0", "scaleout-plane-a-leaf-04", "E1/21/1"], ["compute-021", "scaleout-nic-6-port-1", "scaleout-plane-b-leaf-04", "E1/21/1"], ["compute-021", "scaleout-nic-7-port-0", "scaleout-plane-a-leaf-04", "E1/21/2"], ["compute-021", "scaleout-nic-7-port-1", "scaleout-plane-b-leaf-04", "E1/21/2"]];
-for (const row of rows){const tr=document.querySelector('tbody').insertRow();for(const cell of row)tr.insertCell().textContent=cell}
+for(const row of rows){
+ const tr=$('offline').querySelector('tbody').insertRow();
+ for(const cell of row)tr.insertCell().textContent=cell;
+ const use=document.createElement('button');
+ use.type='button';
+ use.textContent='Use row';
+ use.setAttribute('aria-label','Use row for '+row[0]+' '+row[1]);
+ use.onclick=()=>{
+  $('sw').value=row[2];
+  $('port').value=row[3];
+  $('sw').dispatchEvent(new Event('input',{bubbles:true}));
+  $('offline').open=false;
+  const check=document.querySelector('#job button[type=submit]');
+  check.focus({preventScroll:true});
+  check.scrollIntoView({block:'center'});
+ };
+ tr.insertCell().append(use);
+}
 const matches=rows.filter(r=>r[0]==='compute-021'&&r[1]==='scaleout-nic-5-port-1');
 const byId=id=>document.getElementById(id), note=byId('note'),attempts=[];
 const equal=(s,t)=>s.trim().toLowerCase()===t.toLowerCase();
@@ -176,7 +193,7 @@ document.querySelector('form').onsubmit=e=>{
  attempts.push({attempt:attempts.length+1,switch:sw,port,switchOK,portOK,matched:switchOK&&portOK});
  byId('save').hidden=false;byId('complete').hidden=!(switchOK&&portOK);
  if(switchOK&&portOK) window.dispatchEvent(new Event('northstar:practice-complete'));
- note.textContent=switchOK&&portOK?'Both values match the map. The plan shows where the cable belongs. A live check would tell you whether the connection is up.':switchOK?'The switch matches. Check the complete side_b_interface value, including the final breakout number.':portOK?'The port matches. Recheck side_b_device for port 1 on this server. Include the plane and leaf number.':'Check that compute-021 and scaleout-nic-5-port-1 appear together on the row you are reading.';
+ note.textContent=switchOK&&portOK?'':switchOK?'The switch matches. Check the complete side_b_interface value, including the final breakout number.':portOK?'The port matches. Recheck side_b_device for port 1 on this server. Include the plane and leaf number.':'Check that compute-021 and scaleout-nic-5-port-1 appear together on the row you are reading.';
 };
 byId('save').onclick=()=>{const blob=new Blob([JSON.stringify({edition:4,labels:"training",revision:'9e39c73ae6d98d5f35e62640ad22240c9c462230',server:matches[0][0],adapterPort:matches[0][1],attempts},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Port-lookup-attempts.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
@@ -336,8 +353,15 @@ function compareEnds(){
 compareEnds();
 const workForm=document.querySelector('form');
 workForm.addEventListener('submit',()=>{
- if(!$('complete').hidden)$('offline').open=false;
- requestAnimationFrame(()=>$('note').scrollIntoView({block:'center'}))
+ if($('complete').hidden){
+  $('note').scrollIntoView({block:'center'});
+  return;
+ }
+ $('offline').open=false;
+ $('record').open=false;
+ const link=$('complete').querySelector('a[data-return]');
+ link.focus({preventScroll:true});
+ $('complete').scrollIntoView({block:'center'});
 });
 const lookup=document.querySelector('#offline tbody');
 $('serverFilter').onchange=()=>{for(const tr of lookup.rows)tr.hidden=$('serverFilter').value!==''&&tr.cells[0].textContent!==$('serverFilter').value;lookup.closest('.scroll').scrollTop=0};

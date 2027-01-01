@@ -181,16 +181,28 @@
 <div class="page" id="job">
 <small>10 / 10 &nbsp; · &nbsp; Northstar work order &nbsp; · &nbsp; OPG-256</small>
 <h2 class="chapter">Where does this cable go?</h2>
-<p class="lead">A handover ticket names server <code>compute-021</code>. The training label for the sixth scale-out adapter’s second port is <code>scaleout-nic-5-port-1</code>. Use the connection map to confirm the switch name and complete interface for the far end.</p>
-<p>Open the offline map below. Use the full training switch name or its exact source equivalent.</p><div class="refs"><a target="_blank" rel="noreferrer" href="https://github.com/opencomputeproject/OCP-OCDAI-training-fabric/blob/9e39c73ae6d98d5f35e62640ad22240c9c462230/compositions/opg/opg-256/dual-plane--cx8-2x400g--bf3-2x200g--2p--storage-conv-2x200g/connectivity-map.csv">Original OCP CSV · abbreviated names ↗</a></div>
-<details id="offline"><summary>Use the offline map · 32 rows from the two servers</summary><label>Show server <select id="serverFilter"><option value="">Both servers</option><option>compute-017</option><option>compute-021</option></select></label><p class="quiet" id="mapHelp">Scroll inside the table for more rows, or filter by server above.</p><div aria-describedby="mapHelp" class="scroll" tabindex="0"><table><thead><tr><th>side_a_device</th><th>side_a_interface</th><th>side_b_device</th><th>side_b_interface</th></tr></thead><tbody></tbody></table></div></details>
+<div id="priorLookup" hidden class="call">You already checked this cable. <a data-return href="../">Continue your engineering path →</a></div>
+<p class="lead">Before you take over Hall 01, check one cable on the installation team’s plan. Which switch and port should the technician find at the other end?</p>
+<div class="orderTarget"><span>Server <b>compute-021</b></span><span>Server port <b>scaleout-nic-5-port-1</b></span></div>
+<p>Open the map and find the row that matches <b>both</b> labels. Choose <b>Use row</b> to fill in the switch and interface, then select <b>Check my answer</b>.</p>
+<p id="afterLookup">A match unlocks the installation handover. You’ll connect Kite in the next shift.</p>
+<details id="offline"><summary>Open connection map · 32 rows</summary><label>Show server <select id="serverFilter"><option value="">Both servers</option><option>compute-017</option><option>compute-021</option></select></label><p class="quiet" id="mapHelp">Filter by server, then scroll to its sixth adapter (NIC 5), port 1. The two side B columns show the switch and interface.</p><div aria-describedby="mapHelp" class="scroll" tabindex="0"><table><thead><tr><th>side_a_device</th><th>side_a_interface</th><th>side_b_device</th><th>side_b_interface</th><th>Choose</th></tr></thead><tbody></tbody></table></div></details>
 <form autocomplete="off"><div class="fields"><label>Switch name<input id="sw" required spellcheck="false" autocapitalize="none"></label><label>Switch interface<input id="port" required spellcheck="false" autocapitalize="none"></label></div>
-<button class="primary" type="submit">Check my answer</button> <button id="save" type="button" hidden>Save attempts locally</button><p id="note" role="status" class="feedback"></p></form>
-<div id="complete" hidden class="call"><small>MAP LOOKUP COMPLETE &nbsp; · &nbsp; PLANNED CONNECTION</small><h3>Your handover record</h3><p id="cut"></p><p>Professional Services checks the installation. Kite still needs private access. <a data-return href="../">Return to the engineering path for handover →</a></p>
+<button class="primary" type="submit">Check my answer</button><p id="note" role="status" class="feedback"></p></form>
+<div id="complete" hidden class="call">
+<small>Work order complete</small>
+<h3>Both values match the plan.</h3>
+<p id="nextExplanation">Professional Services checks the installation. Accept the handover next, then set up Kite’s private network.</p>
+<a class="primary" data-return href="../">Continue to installation handover →</a>
+<details id="record"><summary>Optional · Review or download your handover record</summary>
+<p id="cut"></p>
 <button id="download">Download CSV</button> <button id="inspect" aria-expanded="false" aria-controls="resultPanel">Find this cage on the panel</button>
-<div id="resultPanel" hidden><p>On <b>scaleout-plane-b-leaf-03</b>, find cage 21 at the top of column 6. The final /2 identifies the second link in that cage. Use the hardware labels to identify the connector.</p><div class="still" id="resultArt"></div></div><p>Before handing this to the crew, explain why the switch name matters. What would you need to check before declaring the link operational?</p>
-<details><summary>Compare your reasoning</summary><p>Another switch can have the same port label. Match both fields to the same map row. Check the fitted media, the physical patch and fresh link state before reporting a working link. Save the row for the next wiring lesson.</p><a href="https://github.com/opencomputeproject/OCP-OCDAI-training-fabric/blob/9e39c73ae6d98d5f35e62640ad22240c9c462230/compositions/opg/opg-256/dual-plane--cx8-2x400g--bf3-2x200g--2p--storage-conv-2x200g/wiring/wiring-backend-plane-b.yaml#L3430-L3441" target="_blank" rel="noreferrer">Compare the planned Connection ↗</a></details></div>
-<div class="quiet">Only the two destination fields are checked. Your answers stay in this tab until reload or close. Downloads are optional. No registration, telemetry or game state changes.</div>
+<div id="resultPanel" hidden><p>On <b>scaleout-plane-b-leaf-03</b>, find cage 21 at the top of column 6. The final /2 identifies the second link in that cage. Use the hardware labels to identify the connector.</p><div class="still" id="resultArt"></div></div><p>Why does the switch name matter? What would you need to check before declaring the link operational?</p>
+<details><summary>Compare your reasoning</summary><p>Another switch can have the same port label. Match both fields to the same map row. Check the fitted media, the physical patch and fresh link state before reporting a working link. This record shows the plan only.</p><a href="https://github.com/opencomputeproject/OCP-OCDAI-training-fabric/blob/9e39c73ae6d98d5f35e62640ad22240c9c462230/compositions/opg/opg-256/dual-plane--cx8-2x400g--bf3-2x200g--2p--storage-conv-2x200g/wiring/wiring-backend-plane-b.yaml#L3430-L3441" target="_blank" rel="noreferrer">Compare the planned Connection ↗</a></details></details></div>
+<div class="quiet">You can also type both values. No download is required.</div>
+<details id="reference"><summary>Optional · Source map and attempts</summary><div class="refs"><a target="_blank" rel="noreferrer" href="https://github.com/opencomputeproject/OCP-OCDAI-training-fabric/blob/9e39c73ae6d98d5f35e62640ad22240c9c462230/compositions/opg/opg-256/dual-plane--cx8-2x400g--bf3-2x200g--2p--storage-conv-2x200g/connectivity-map.csv">Original OCP CSV · abbreviated names ↗</a></div>
+<p>Use the full training switch name or its original abbreviation. Individual attempts stay in this tab until you reload or close it.</p>
+<button id="save" type="button" hidden>Save attempts locally</button></details>
 </div>
 <div class="pager"><button id="prev">← Back</button><button id="next" class="primary">Next →</button></div>
 </article>
