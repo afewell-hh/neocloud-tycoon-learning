@@ -14,8 +14,8 @@ export const tickets=[
 // Independent synthetic snapshots per ticket. Shorten the objects but retain every list entry.
 const subnet='kite-practice/workers'
 const attachments=[
-  {name:'kite-worker',connection:tickets[2].connection},
-  {name:'kite-worker-26',connection:tickets[1].connection}
+  {name:'kite-worker',connection:tickets[2].connection,subnet},
+  {name:'kite-worker-26',connection:tickets[1].connection,subnet}
 ]
 const heartbeats={
   'leaf-01':'2026-12-30T12:09:30Z',
@@ -55,8 +55,8 @@ ${list.map(item=>`  - kind: VPCAttachment
       namespace: default
     spec:
       connection: ${item.connection}
-      subnet: ${subnet}`).join('\n')}`,
-      'Complete list in default\n'+list.map(item=>item.name+' · '+item.connection+' · '+subnet).join('\n')):
+      subnet: ${item.subnet}`).join('\n')}`,
+      'Complete list in default\n'+list.map(item=>item.name+' · '+item.connection+' · '+item.subnet).join('\n')):
       {id:'attachments',label:'Attachments',command:'kubectl get vpcattachment -o yaml',yaml:timeout,compact:timeout},
     record('connection','Connection','connection '+connection,`kind: Connection
 metadata:
@@ -85,11 +85,19 @@ status:
   ]
 }
 
+// Only surface evidence after its simulated lookup. A timeout must never
+// fall back to the previous ticket's list, even in compact mode.
+export function notes(ticket,seen){
+  const entries=seen.has('attachments')?listFor(ticket):undefined
+  const sample=seen.has('agent')?reads(ticket).find(r=>r.id==='agent').compact:''
+  return {entries,sample}
+}
+
 function retry(hint){
   return {ok:false,hint,report:''}
 }
 
-export function assess(ticket,seen,decision){
+export function assess(ticket,seen,decision,citation){
   if(!tickets.some(t=>t.worker===ticket?.worker && t.connection===ticket.connection && t.leaf===ticket.leaf && t.port===ticket.port))
     return retry('Choose one of the four worker tickets.')
   const {worker,connection,leaf,port}=ticket
@@ -102,18 +110,23 @@ export function assess(ticket,seen,decision){
 
   if(!seen.has('context'))return retry('Check which cluster will answer your reads.')
   if(!seen.has('attachments'))return retry('Read the attachment list. Check whether the request succeeded before comparing entries.')
+  if(!citation)return retry('Choose the attachment evidence to include in the ticket.')
   if(!list){
+    if(citation!=='unknown')return retry('The lookup timed out. Did you actually receive a complete list?')
     if(decision!=='retry')return retry('A timeout returned no list. Which action would give you evidence about the assignment?')
     return accept('The attachment list timed out. Assignment is unknown. The shift operator should repeat the read before deciding.')
   }
   if(!seen.has('vpc'))return retry('Read the VPC to confirm the target subnet.')
   if(!seen.has('connection'))return retry('Read the Connection to check which cable belongs to this worker.')
-  if(!list.some(item=>item.connection===connection)){
+  const match=list.find(item=>item.connection===connection && item.subnet===subnet)
+  if(citation!==(match?.name??'absent'))
+    return retry('Check the Connection and subnet together in the same row. Only a complete list can establish a missing assignment.')
+  if(!match){
     if(decision!=='missing')return retry('Compare the full Connection name with every entry for '+subnet+'. A shared subnet alone cannot identify this worker.')
-    return accept('The complete list has no attachment for '+connection+' on '+subnet+'. Hold for the fabric owner to review the assignment.')
+    return accept('The complete list has no attachment for '+connection+' on '+subnet+'. Hold for the configuration team to review the assignment.')
   }
   if(!seen.has('agent'))return retry('Read the Agent for the switch named in the Connection. Check the heartbeat and that port’s state.')
-  const evidence=connection+' is attached to '+subnet+'. '+endpoint+' reported up/up at '+heartbeat.slice(11,19)+' UTC with generation 42 applied.'
+  const evidence='Attachment '+match.name+' confirms '+connection+' is attached to '+subnet+'. '+endpoint+' reported up/up at '+heartbeat.slice(11,19)+' UTC with generation 42 applied.'
   if(!current(heartbeat)){
     if(decision!=='stale')return retry('Compare the heartbeat with 12:07:00 UTC. Even an up link needs a recent observation.')
     return accept(evidence+' The report exceeds 180 seconds. Hold and ask the switch operator for a fresh report.')
