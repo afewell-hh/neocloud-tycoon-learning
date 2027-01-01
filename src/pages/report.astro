@@ -16,7 +16,7 @@ import '../report.css'
    <div><time>10:00</time><b>Viewed</b><p>An operator saw that sample in a dashboard.</p></div>
    <div><time>10:03</time><b>Reported</b><p>A caller described a slow upload.</p></div>
   </div>
-  <p>The call tells us when someone reported a delay. We still don’t know when it began. A switch reading alone can’t tell us whether the service worked. To check the upload, test the same worker and destination. Even two tests tell us only what happened at those moments.</p>
+  <p>The call tells us when someone reported a delay. We still don’t know when it began. Use a start time only if a record explicitly identifies the start of the problem. A switch reading alone can’t tell us whether the service worked. To check the upload, test the same worker and destination. Even two tests tell us only what happened at those moments.</p>
  </details>
  <noscript>Enable JavaScript to assemble the simulated report.</noscript>
  <section id="case" tabindex="-1">
@@ -44,8 +44,8 @@ import '../report.css'
   </div>
   <div class="editor">
    <fieldset><legend>When did the delay begin?</legend>
-    <button data-start="first">At the earliest recorded event</button>
-    <button data-start="reported">When Kite called</button>
+    <button id="first-time" data-start="first"></button>
+    <button id="other-time" data-start="reported"></button>
     <button data-start="unknown">Start time unknown</button>
    </fieldset>
    <fieldset><legend>What can you confirm?</legend>
@@ -102,6 +102,10 @@ import '../report.css'
  function start(){
   revision++
   const ticket=tickets[i]
+  const sequence=ticket.entries.toSorted((a,b)=>a.time.localeCompare(b.time))
+  const alternative=sequence.find(e=>e.id==='call') ?? sequence[1]
+  set('first-time',sequence[0].time+' UTC · '+sequence[0].source)
+  set('other-time',alternative.time+' UTC · '+alternative.source)
   ids.length=0
   el('jump').hidden=i!==0
   el('entries').nextElementSibling?.removeAttribute('open')

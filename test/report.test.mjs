@@ -1,13 +1,13 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {tickets,review} from '../src/report.mjs'
-const order=[['sample','chart','call'],['call','fail','pass'],['fail','call','other']]
+const order=[['sample','chart','call'],['onset','fail','pass'],['fail','call','other']]
 const correct=['chart','pass','other'],follow=['probe','watch','repeat']
 test('Report claims and owners must follow each independently scoped observation',()=>{
  for(const [i,t] of tickets.entries()){
   for(const start of ['reported','unknown','first',''])for(const state of [...correct,'timed',''])for(const action of [...follow,'credit','']){
    const result=review(i,order[i],start,state,action)
-   const allowed=start==='unknown' && state===correct[i] && action===follow[i]
+   const allowed=start===(i===1?'first':'unknown') && state===correct[i] && action===follow[i]
    assert.equal(!!result.text,allowed)
    if(!allowed)assert.ok(result.hint)
   }
@@ -17,16 +17,17 @@ test('No skipped, reordered, duplicate or borrowed event permits a handoff',()=>
  for(const [i,t] of tickets.entries()){
   const ids=order[i]
   for(const trial of [[],ids.slice(0,2),ids.toReversed(),[...ids,'extra'],[ids[0],ids[0],ids[2]],order[(i+1)%3]]){
-   const result=review(i,trial,'unknown',correct[i],follow[i])
+   const result=review(i,trial,i===1?'first':'unknown',correct[i],follow[i])
    assert.equal(result.text,'')
    assert.ok(result.hint)
   }
  }
 })
 test('Retain the observation times, uncertainty, owner and deadline in the handoff',()=>{
- const reports=order.map((ids,i)=>review(i,ids,'unknown',correct[i],follow[i]).text)
- for(const text of reports){
-  assert.match(text,/Onset unknown/)
+ const reports=order.map((ids,i)=>review(i,ids,i===1?'first':'unknown',correct[i],follow[i]).text)
+ for(const [i,text] of reports.entries()){
+  if(i===1)assert.match(text,/Onset verified at 12:04 UTC/)
+  else assert.match(text,/Onset unknown/)
   assert.match(text,/duration unknown/)
   assert.match(text,/by \d\d:\d\d UTC/)
   assert.match(text,/Cause unverified/)

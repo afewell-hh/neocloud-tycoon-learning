@@ -18,7 +18,7 @@ export const tickets=[
    {id:'sample',time:'11:59:35',source:'Traffic sample',claim:'Switch leaf-01 measured 0% inbound utilization on E1/5.'}
   ]},
  {day:'Jan 4',subject:'Two upload tests',prompt:'A new ticket arrives. The test team tried an upload twice. Compare the worker, the service and the result before deciding what to tell Kite.',
-  entries:[test('pass','Jan 4','12:10','server-17','passed'),call('12:04'),test('fail','Jan 4','12:06','server-17','failed')]},
+  entries:[test('pass','Jan 4','12:10','server-17','passed'),{id:'onset',time:'12:04',source:'Verified service log',claim:'Kite’s camera API recorded the start of an upload interruption for server-17 at 12:04 UTC.'},test('fail','Jan 4','12:06','server-17','failed')]},
  {day:'Jan 5',subject:'A green result',prompt:'The next day, a teammate says the latest green result means the issue is resolved. Check which upload actually succeeded. A test can also precede a customer call.',
   entries:[call('12:08'),test('other','Jan 5','12:10','server-26','passed'),test('fail','Jan 5','12:06','server-17','failed')]}
 ]
@@ -41,7 +41,9 @@ export function review(i,ids,start,state,action){
  const events=t.entries.toSorted((a,b)=>a.time.localeCompare(b.time))
  if(ids.length!==events.length || !events.every((e,j)=>ids[j]===e.id))
   return revise('Include each record once, earliest first. Use the timestamp on the record, even when the customer called later.')
- if(start!=='unknown')return revise('Which record actually says when uploads first became slow? A report or a failed test can come later.')
+ const onset=events.find(e=>e.id==='onset')
+ if(onset && start!=='first')return revise('The verified service log explicitly identifies when this interruption began. Which timeline entry is that?')
+ if(!onset && start!=='unknown')return revise('Which record actually says when uploads first became slow? A report or a failed test can come later.')
  const failed=events.find(e=>e.result==='failed' && e.day===t.day && e.tenant===target.tenant && e.worker===target.worker && e.service===target.service)
  const matched=events.some(e=>matchingRetest(failed,e))
  const outcome=matched?'pass':failed?'other':'chart'
@@ -56,9 +58,9 @@ export function review(i,ids,start,state,action){
   ...events.map(e=>e.time+' · '+e.source+' · '+e.claim),
   '',
   'Assessment · '+conclusions.find(([id])=>id===state)[1],
-  'Onset unknown · duration unknown · Cause unverified.',
+  (onset?'Onset verified at '+onset.time+' UTC':'Onset unknown')+' · duration unknown · Cause unverified.',
   'Next action · '+actions.find(([id])=>id===next)[1],
-  'CEO brief · '+(matched?'One failed upload test and one later pass. Exact recovery time unknown.':failed?'The server-17 case stays open. A different worker passed.':'A reported delay remains unverified. The display issue is explained.'),
+  'CEO brief · '+(matched?'One failed upload test and one later pass. Exact recovery time and total downtime remain unknown.':failed?'The server-17 case stays open. A different worker passed.':'A reported delay remains unverified. The display issue is explained.'),
   'No credit amount established. Review service evidence and terms separately.'
  ].join('\n')}
 }
