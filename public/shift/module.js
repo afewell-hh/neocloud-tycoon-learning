@@ -88,8 +88,8 @@ let title='',body=''
 switch(s.step){
 case 0:title='The hall is ready. Why is rent still zero?'
 body=explain('Professional Services just installed your first 32 servers. You’re Northstar’s new fabric operator. Kite Robotics needs a private network before its first training job can start.')+
-box('<div class="eyebrow">Installation team &nbsp; / &nbsp; Handover</div><p>“We’ve checked the hardware. Start with server 17 on the frontend network. We’ve left tenant access to you.”</p>')+
-explain('First, find the switch that connects server 17 to Kite’s frontend network. Then you’ll set up access and ask Kite to sign off.')+
+box('<div class="eyebrow">Installation team &nbsp; / &nbsp; Handover</div><p>We’ve checked the hardware. You’ll set up tenant access. Start with server 17’s frontend link.</p><p>Planned switch · <code>frontend-leaf-01</code><br>Connection · <code>host-17-front</code><br>Approved agent · <code>0.96.0</code></p>')+
+explain('First, check that the planned switch is in inventory and that the link is up. Then you’ll set up access and ask Kite to sign off.')+
 '<p class="sub">About 5 minutes · Guided simulation · Basic Kubernetes familiarity helpful</p>'+next('Inspect server 17 →');break
 case 1:body=command();break
 case 2:title='Give Kite a private network'
