@@ -6,12 +6,23 @@ import Frame from '../components/Frame.astro'
 <main>
   <small>Northstar / Hall 01 / Day 2 operations</small>
   <h1>Can Kite <em>start testing?</em></h1>
-  <p>Kite Robotics wants a worker to send camera images to its private AI service. The crew has installed the servers. You’re the network operator. Check the worker’s connection before the test team sends any traffic. For each handoff, cite the attachment record that supports your call. Try four independent tickets. Each one starts with a different worker and a fresh set of records.</p>
-  <div class="meta">Beginner · 6–9 min · Simulated terminal · No live commands or credit</div>
+  <p id="intro">Kite Robotics wants a worker to send camera images to its private AI service. The crew has installed the servers. You’re the network operator. Check the worker’s connection before the test team sends any traffic. For each handoff, cite the attachment record that supports your call. Try four independent tickets. Each one starts with a different worker and a fresh set of records.</p>
+  <div hidden id="moveIntro">
+    <p>Kite Robotics prepared <b>server-17</b> on a staging subnet, a network for setup. It’s ready to process camera images. Kite asked the configuration team to replace staging with the <b>workers</b> subnet before its first service test.</p>
+    <p>As Northstar’s operator, check what the controller specifies. Should the test team proceed, or does the assignment need review?</p>
+    <p class="meta">Beginner · Two independent snapshots · Simulated · No live commands or credit</p>
+    <button id="beginMove" class="primary">Inspect the first snapshot ↓</button>
+  </div>
+  <div id="meta" class="meta">Beginner · 6–9 min · Simulated terminal · No live commands or credit</div>
   <details id="guide" open>
     <summary>How to check a worker · Worked example</summary>
     <p>A virtual private cloud (VPC) keeps Kite’s network separate. The <b>workers</b> subnet is the part Kite chose for these servers. A Hedgehog <b>VPCAttachment</b> assigns a server’s connection to a subnet.</p>
-    <div class="example">
+    <div id="moveExample" hidden class="example">
+      <small>Example · A different server</small>
+      <p>A Connection can have more than one attachment. If server-05 still has staging alongside workers, its replacement is incomplete. Ask the configuration team to review the staging entry. A working link alone can’t settle the question.</p>
+      <p>Read the complete list for the requested Connection. Cite the staging entry if it remains. If only workers remains for that Connection, cite it and check the switch report before testing.</p>
+    </div>
+    <div id="originalExample" class="example">
       <small>Example · A different worker</small>
       <code>connection: server-05--unbundled--leaf-01<br/>subnet: kite-practice/workers</code>
       <p>This entry is for <b>server-05</b>. Select it for a request for server-05 on this subnet. For server-09, keep looking. Only report no match after checking the complete list.</p>
@@ -27,12 +38,14 @@ import Frame from '../components/Frame.astro'
   <noscript>Enable JavaScript for the simulated terminal.</noscript>
   <section id="ticket" tabindex="-1">
     <div class="line"><small id="number"></small><small>30 Dec 2026 · 12:10 UTC</small></div>
+    <p id="moveTask" hidden>Two possible versions of one ticket. Treat each independently. Your decisions change no records.</p>
     <h2>Approved request · <span id="worker"></span></h2>
     <div class="route" aria-label="Requested frontend connection">
       <div><small>Worker</small><b id="host"></b></div><span>→</span>
       <div><small>Switch port</small><b id="port"></b></div><span>→</span>
       <div><small>Target subnet</small><b>kite-practice/workers</b></div>
     </div>
+    <p hidden id="replace"><b>Replace</b> kite-practice/staging with kite-practice/workers on this Connection.</p>
     <p>Expected Connection<code id="connection"></code></p>
   </section>
   <div class="grid">
@@ -62,7 +75,7 @@ import Frame from '../components/Frame.astro'
       <small>Operator handoff</small>
       <div id="choices">
         <h2 id="reviewTitle" tabindex="-1">Which record supports your call?</h2>
-        <p>Choose the attachment whose Connection and subnet match the request, or explain why you can’t cite one.</p>
+        <p id="citeHelp">Choose the attachment whose Connection and subnet match the request, or explain why you can’t cite one.</p>
         <div id="request">
           <small>Requested connection and subnet</small>
           <code id="requestedName"></code>
@@ -78,7 +91,7 @@ import Frame from '../components/Frame.astro'
             </label>
           </template>
           <div id="rows"></div>
-          <label><input type="radio" name="cite" value="absent"/><span>Complete list, no matching entry</span></label>
+          <label><input type="radio" name="cite" value="absent"/><span id="absentLabel">Complete list, no matching entry</span></label>
           <label><input type="radio" name="cite" value="unknown"/><span>No list returned, assignment unknown</span></label>
         </fieldset>
         <div id="switchCheck">
@@ -94,6 +107,7 @@ import Frame from '../components/Frame.astro'
         <p>Choose the action your readings support.</p>
         <div class="options">
           <button data-action="test">Ask the test team to check access</button>
+          <button data-action="conflict" hidden>Ask configuration to review the existing subnet assignment</button>
           <button data-action="missing">Flag a missing attachment to the configuration team</button>
           <button data-action="retry">Ask the shift operator to repeat the attachment lookup</button>
           <button data-action="stale">Ask switch operations for a fresh report</button>
@@ -106,6 +120,7 @@ import Frame from '../components/Frame.astro'
         <p id="limit">This ticket records a recommendation. It changes no configuration, customer service or revenue.</p>
         <button id="next" class="primary">Next worker →</button>
         <a id="serviceTest" hidden href="../prove-service/">Separate practice · Review the test team’s results →</a>
+        <a id="tryMove" hidden href="?case=move">Next practice · Check a worker moving out of staging →</a>
         <a id="finish" hidden href="../study/">Finish and return to engineering practice →</a>
       </div>
     </article>
@@ -118,10 +133,22 @@ import Frame from '../components/Frame.astro'
 </main>
 </Frame>
 <script>
-  import {tickets,reads,assess,notes} from '../attachment.mjs'
+  import {tickets as standard,moves,reads,assess,notes} from '../attachment.mjs'
   const el=(id:string)=>document.getElementById(id)!
   const command=el('command') as HTMLTextAreaElement
   const guide=el('guide') as HTMLDetailsElement
+  const params=new URLSearchParams(location.search)
+  const moving=params.get('case')==='move'
+  const tickets=moving?(params.get('first')==='2'?[...moves].reverse():moves):standard
+  if(moving){
+    for(const id of ['intro','meta','originalExample','start'])el(id).hidden=true
+    for(const id of ['moveIntro','moveTask','replace','moveExample'])el(id).hidden=false
+    document.querySelector<HTMLButtonElement>('[data-action="conflict"]')!.hidden=false
+    el('citeHelp').textContent='Cite the entry for the requested Connection, even if the subnet differs. A replacement requires workers and no staging entry on that Connection.'
+    el('absentLabel').textContent='Complete list, no entry for this Connection'
+    el('next').textContent='Try the other snapshot →'
+    el('beginMove').onclick=()=>{guide.open=false;focusTicket()}
+  }
   let index=0,compact=false
   let records=reads(tickets[index])
   let current:typeof records[number]|undefined
@@ -146,7 +173,8 @@ import Frame from '../components/Frame.astro'
     el('waiting').hidden=true
     el('evidence').hidden=false
     el('listState').textContent=entries?'Complete list · default':'Lookup timed out'
-    for(const item of entries??[]){
+    const rows=entries??[]
+    for(const item of moving&&index===1?[...rows].reverse():rows){
       const template=el('entry') as HTMLTemplateElement
       const label=template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement
       label.querySelector('input')!.value=item.name
@@ -173,7 +201,7 @@ import Frame from '../components/Frame.astro'
     for(const id of ['error','hint','output','note'])el(id).textContent=''
     el('record').hidden=el('handoff').hidden=true
     el('choices').hidden=false
-    el('number').textContent='Ticket '+(index+1)+' of '+tickets.length+' · hall-01 / default'
+    el('number').textContent=(moving?'Snapshot ':'Ticket ')+(index+1)+' of '+tickets.length+' · hall-01 / default'
     el('worker').textContent=el('host').textContent=t.worker
     el('port').textContent=t.leaf+' / '+t.port
     el('connection').textContent=t.connection
@@ -251,6 +279,7 @@ import Frame from '../components/Frame.astro'
       el('serviceTest').hidden=decision!=='test'
       el('finish').hidden=index<tickets.length-1
       el('next').hidden=!el('finish').hidden
+      el('tryMove').hidden=moving||el('finish').hidden
       el('handoff').focus()
     }
   }
