@@ -47,7 +47,7 @@ const first=desk[0]
    <article><b>02　Argo CD</b><p>Check the revision that the controller has synced.</p>
     <pre>{'argocd app get hedgehog-config\n\nSync: Synced\nRevision: '+t.revision+'\nAuto-prune: enabled'}</pre>
    </article>
-   <article><b>03　Kubernetes</b><p class="original">Original UID　<code>{t.createdUid}</code></p>
+   <article><b>03　Kubernetes</b><p class="original">Revert <code>{t.undo}</code><br/>Synced <code>{t.revision}</code><br/>Original UID　<code>{t.createdUid}</code></p>
     {i===desk.length-1&&<div class="builder">
      <p>Build the final read. Check the VPC name on this ticket and its namespace in the header above. The cluster is fixed.</p>
      <code>kubectl --context vlab</code>
@@ -58,7 +58,7 @@ const first=desk[0]
     </div>}
     <button class="query">{i===desk.length-1?'Replay this read':'Read '+t.name} →</button>
     <div class="result" hidden>
-     <pre>{'kubectl --context vlab -n default get vpc '+t.name+' --ignore-not-found -o yaml\n\n'+(t.exit?'Error: request timed out':t.liveUid?'metadata:\n  name: '+t.name+'\n  namespace: default\n  uid: '+t.liveUid:'(no output)')+'\n\nExit code: '+t.exit}</pre>
+     <pre>{'kubectl --context vlab -n default get vpc '+t.name+' '}<span class="flag">--ignore-not-found</span>{' -o yaml\n\n'+(t.exit?'Error: request timed out':t.liveUid?'metadata:\n  name: '+t.name+'\n  namespace: default\n  uid: '+t.liveUid:'(no output)')+'\n\nExit code: '+t.exit}</pre>
      <p>With this flag, a missing VPC returns no output and exit code 0. A nonzero code means the read failed.</p>
     </div>
    </article>
@@ -83,7 +83,7 @@ const first=desk[0]
 </main>
 </Frame>
 <style>
-label{display:block;margin:8px 0}select{display:block;width:100%;min-height:44px;font:inherit;border-radius:7px;background:#081924;color:#effaff;border:1px solid #61859d;padding:6px}
+.flag{white-space:nowrap}label{display:block;margin:8px 0}select{display:block;width:100%;min-height:44px;font:inherit;border-radius:7px;background:#081924;color:#effaff;border:1px solid #61859d;padding:6px}
 main{width:min(94%,1140px)}.box{margin:20px 0;border:1px solid #3d6579;background:linear-gradient(115deg,#133145,#0c2335);padding:clamp(12px,2vw,24px);border-radius:18px}
 .flow,.steps,.grid,.options{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);padding:0;list-style:none}
 .steps li,article{padding:15px;border-radius:12px;background:#102639;border:1px solid #36556b;color:#c1d6e6}
