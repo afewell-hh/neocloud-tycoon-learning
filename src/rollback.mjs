@@ -3,13 +3,13 @@ function record(name,createdUid,add,keep,undo){
  return {name,createdUid,add,keep,undo,undoOf:add,context:'vlab',ns:'default',query:name,
    owned:true,prune:true,attached:false,conflict:false,synced:true,revision:undo,revisionApplied:true,exit:0,liveUid:null,terminating:false}
 }
-const first=record('camera-drill','bc32-17','ac317ae','b891ff4','ea847c4')
+const first=record('camera-lab','bc32-17','ac317ae','b891ff4','ea847c4')
 export const desk=[
  {...first,revision:first.keep,revisionApplied:false,liveUid:first.createdUid},
  first,
- {...record('render-drill','da84-91','ce216ac','f711ace','acb5a91'),exit:1},
- {...record('batch-drill','f8bc-42','f17ac56','ff8913b','bb86125'),liveUid:'d2ad-77'},
- record('export-drill','c312-52','b691c07','e412f90','ce76190')
+ {...record('render-lab','da84-91','ce216ac','f711ace','acb5a91'),exit:1},
+ {...record('batch-lab','f8bc-42','f17ac56','ff8913b','bb86125'),liveUid:'d2ad-77'},
+ record('export-lab','c312-52','b691c07','e412f90','ce76190')
 ]
 export function choose(t,id){
  return !!t.add && t.add===id && t.add!==t.keep && t.owned && !t.attached && !t.conflict

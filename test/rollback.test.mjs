@@ -27,3 +27,9 @@ test('Blank stdout alone cannot pass. Scope, revision, successful query and orig
  assert.equal(inspect({...pass,liveUid:'new'}),'stop')
  assert.equal(inspect({...pass,revision:pass.keep}),'wait')
 })
+test('Every VPC name fits the archived Hedgehog training profile',()=>{
+ for(const {name} of desk){
+  assert.match(name,/^[a-z][a-z0-9-]*[a-z0-9]$/)
+  assert.ok(name.length<=11,name)
+ }
+})

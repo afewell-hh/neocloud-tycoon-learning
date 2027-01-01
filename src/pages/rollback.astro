@@ -24,12 +24,12 @@ const first=desk[0]
  <section id="pick" class="box">
   <small>Camera rehearsal / First decision</small>
   <h2>Which change should the lead undo?</h2>
-  <p>You own <b>camera-drill</b>. The team confirmed there are no attachments or peerings. A teammate saved a different change after yours. Pick the commit that added your VPC. The lead will review and push the revert.</p>
+  <p>You own <b>camera-lab</b>. The team confirmed there are no attachments or peerings. A teammate saved a different change after yours. Pick the commit that added your VPC. The lead will review and push the revert.</p>
   <div class="grid">
-   <div><b>Original record</b><pre>{'kubectl --context vlab -n default get vpc camera-drill -o yaml\n\nmetadata:\n  name: camera-drill\n  namespace: default\n  uid: '+first.createdUid}</pre></div>
+   <div><b>Original record</b><pre>{'kubectl --context vlab -n default get vpc camera-lab -o yaml\n\nmetadata:\n  name: camera-lab\n  namespace: default\n  uid: '+first.createdUid}</pre></div>
    <div><b>Git history · newest first</b>
     <button data-pick={first.keep}><code>{first.keep}</code> · Update the lab welcome note<br/><span>M　README.md</span></button>
-    <button data-pick={first.add}><code>{first.add}</code> · Add the camera rehearsal<br/><span>A　active/camera-drill.yaml</span></button>
+    <button data-pick={first.add}><code>{first.add}</code> · Add the camera rehearsal<br/><span>A　active/camera-lab.yaml</span></button>
     <p>M means modified. A means added.</p>
    </div>
   </div>
@@ -52,7 +52,7 @@ const first=desk[0]
      <p>Build the final read. Check the VPC name on this ticket and its namespace in the header above. The cluster is fixed.</p>
      <code>kubectl --context vlab</code>
      <label>-n · namespace<select name="namespace"><option value="">Choose namespace</option><option>sandbox</option><option>default</option></select></label>
-     <label>get vpc · name<select name="vpc"><option value="">Choose VPC</option><option>export-drill</option><option>camera-drill</option></select></label>
+     <label>get vpc · name<select name="vpc"><option value="">Choose VPC</option><option>export-lab</option><option>camera-lab</option></select></label>
      <code>--ignore-not-found -o yaml</code>
      <p role="status" class="scope warn"></p>
     </div>}
