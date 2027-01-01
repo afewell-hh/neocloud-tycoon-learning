@@ -361,13 +361,11 @@ function pickNetwork(i){
  panTo(i)
 }
 [...$('scope').children].forEach((b,i)=>b.onclick=()=>pickNetwork(i));
-function updatePanHelp(){
- $('panHelp').textContent=$('atlas').classList.contains('zoomed')?'Swipe or scroll inside the diagram. Choose Fit diagram to return.':$('oneBox').getAttribute('aria-pressed')==='true'?'Start with one of Northstar’s 32 servers. Look up to see the two sets of switches, or planes, it connects to.':'All 32 servers connect to both planes. Find the A and B markers on each server.';
-}
+const clusterHint=$('zoomHint').textContent;
 $('zoom').onclick=()=>{
  const on=$('atlas').classList.toggle('zoomed');
  $('zoom').setAttribute('aria-pressed',on);$('zoom').textContent=on?'Fit diagram':'Enlarge';
- updatePanHelp();
+ $('zoomGuide').hidden=!on;
  panTo(network)
 };
 function showServer(single){
@@ -375,8 +373,9 @@ function showServer(single){
  for(const cls of ['allUnits','unitZoom','clusterMgmt','oneMgmt']){
   $('atlas').querySelector('.'+cls).setAttribute('display',single===['unitZoom','oneMgmt'].includes(cls)?'inline':'none');
  }
- $('zoomHint').textContent=single?'Eight scale-out network adapters (NICs), plus a separate BlueField-3 for the frontend and a baseboard management controller (BMC) port. Each NIC above the GPUs reaches both planes.':'Lines group links by function. Choose Show one server to see its separate interfaces.';
- updatePanHelp();
+ $('zoomHint').textContent=single?'Eight scale-out network adapters (NICs), plus a separate BlueField-3 for the frontend and a baseboard management controller (BMC) port. Each NIC above the GPUs reaches both planes.':clusterHint;
+ $('clusterGuide').hidden=single;
+ $('serverGuide').hidden=!single;
  compactView();
  pickNetwork(network)
 }
@@ -404,10 +403,10 @@ function compactView(){
  compact.innerHTML='<b class="whole">Scale-out / GPU Compute</b>'+
  ['A','B'].map((tag,j)=>'<div class="tile" data-net="'+(j+1)+'" style="color:'+(j?'#ffce7a':'#6ce7c6')+'"><b>Plane '+tag+'</b><i></i><i></i>Switches</div>').join('')+
  '<div class="whole">'+(single?'1 server · 8 scale-out NICs':'32 servers · 256 GPUs')+'<div class="unit">'+
- Array.from({length:single?8:32},(_,i)=>'<span>'+(single?i+1+'<br><small>A <em>B</em></small>':String(i+1).padStart(2,'0')+'<br><small>A <em>B</em></small>')+'</span>').join('')+'</div>Each server reaches A and B</div>'+
+ Array.from({length:single?8:32},(_,i)=>'<span>'+(single?i+1+'<br><small>A <em>B</em></small>':String(i+1).padStart(2,'0')+'<br><small>A <em>B</em></small>')+'</span>').join('')+'</div>Each '+(single?'adapter':'server')+' reaches A and B</div>'+
  '<div class="tile whole" data-net="5" style="color:#f4ecd6"><b>Scale-up · inside each server</b>8 GPUs · NVLink &amp; NVSwitch</div>'+
  '<div class="tile" data-net="3" style="color:#95c7ff"><b>Frontend</b>CPU Converged<i></i>'+(single?'BlueField-3<br>2 × 400G':'Clients &amp; storage')+'</div>'+
  '<div class="tile" data-net="4" style="color:#d6b2ff"><b>Out-of-band</b>Management<i></i>'+(single?'BMC port':'Hardware access')+'</div>';
 }
 $('oneBox').onclick=()=>showServer($('oneBox').getAttribute('aria-pressed')==='false');
-showServer(true);
+showServer(false);
