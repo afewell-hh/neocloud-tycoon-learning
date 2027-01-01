@@ -28,9 +28,9 @@ try{
   const click=name=>p.getByRole('button',{name}).filter({visible:true}).first().click()
   const go=()=>p.locator('#job .go').first().click()
   const fit=async()=>{assert.deepEqual(errors,[]);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url())}
+  const pathReturn=p.locator('#job a[href="../"]')
   async function shift(early,skip=false,study=false){
-    const destination=study?'../study/':'../'
-    const back=p.locator('#job a[href="'+destination+'"]')
+    const back=study?p.locator('#job a[href="../study/"]'):pathReturn
     await p.locator('#task h2').waitFor()
     await p.waitForLoadState('load')
     assert.equal(await p.locator('[data-early]:visible').count(),early?1:0)
@@ -64,6 +64,12 @@ try{
     assert.equal(await p.innerText('#income'),'$1,849.60')
     await go();await click('Simulate 15');await click('Update the attachment');await go()
     assert.equal(await back.isVisible(),true)
+    if(early){
+      assert.match(await back.innerText(),/map/i)
+      await back.press('Enter')
+      await p.waitForURL(base)
+      return
+    }
     if(!study){
       assert.match(await back.innerText(),/Kite’s reply/)
       assert.equal(await back.evaluate(el=>el.matches('.go.reply')),true)
@@ -71,6 +77,7 @@ try{
     await click('Settle at month end')
     await p.reload()
     assert.equal(await p.innerText('#cash'),'$1,350,193.55')
+    assert.match(await back.innerText(),study?/study catalog/:/Kite’s reply/)
     await fit()
     assert.doesNotMatch(await p.innerText('#job'),/expand the fleet|invest in smoother/)
     await back.press('Enter')
@@ -217,6 +224,10 @@ try{
   await p.evaluate(()=>localStorage.clear())
   await p.goto(base+'shift/')
   await shift(true,true)
+  await shift(true)
+  assert.equal(await active(),'./connection/')
+  assert.match(await p.innerText('#prior-shift'),/earlier/i)
+  await p.evaluate(()=>localStorage.clear())
   await p.goto(base+'study/')
   await p.locator('a[href="../shift/?study=1"]').press('Enter')
   await shift(false,false,true)
@@ -238,9 +249,17 @@ try{
   await p.locator('main a[href="../"]').press('Enter')
   await p.waitForURL(base)
   assert.equal(await p.locator('[data-practice]:visible').count(),2)
+  await p.goto(base+'shift/')
+  assert.match(await pathReturn.innerText(),/installation handover/i)
+  await pathReturn.press('Enter')
+  await p.waitForURL(base)
   await decide('handover')
   await decide('kite')
   assert.equal(await active(),'../#growth')
+  await p.goto(base+'shift/')
+  assert.match(await pathReturn.innerText(),/Kite’s confirmation/)
+  await pathReturn.press('Enter')
+  await p.waitForURL(base)
   await p.evaluate(()=>{
     localStorage.removeItem('nct.studio.practice.v1.shift')
     localStorage.setItem('nct.studio.practice.v0.shift','yes')
@@ -249,6 +268,8 @@ try{
   assert.equal(await active(),'./shift/')
   assert.equal(await ticket.isVisible(),false)
   assert.match(await p.innerText('h1'),/needs 256 GPUs/)
+  await p.goto(base+'shift/')
+  assert.doesNotMatch(await pathReturn.innerText(),/Kite’s reply/)
   await learnArrival(browser,base,width)
   await isolationPractice(ctx,base)
   await handback(ctx,base)

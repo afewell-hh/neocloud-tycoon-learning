@@ -56,6 +56,9 @@ const home=(current||optional)?'../':'./';
     })
     const separate=document.querySelector<HTMLElement>('[data-early]')
     if(separate)separate.hidden=!!studying||!early
+    if(current==='shift'&&!studying){
+      window.dispatchEvent(new CustomEvent('northstar:shift-return',{detail:warning.hidden?due:null}))
+    }
     if(!path)return
     document.getElementById('prior-shift')!.hidden=!early||read(keys.shift)!=='yes'
     document.querySelectorAll<HTMLElement>('[data-phase]').forEach(el=>{
