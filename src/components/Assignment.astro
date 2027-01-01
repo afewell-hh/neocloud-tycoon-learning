@@ -2,11 +2,23 @@
 const {entry,study=false}=Astro.props
 ---
 <article data-step={study?undefined:entry.id} hidden={!study}>
-  <small>{entry.path} · ~{entry.minutes} min</small>
+  <small>{!study && entry.id==='shift'?'First shift':entry.path} · ~{entry.minutes} min</small>
   <h2>{entry.title}</h2>
-  <p>{entry.brief}</p>
+  {!study && entry.id==='shift' ? <>
+    <p>Kite needs a private network for training. Simulated rent starts when Kite signs off. Payment comes at month end.</p>
+    <ol class="shift-plan">
+      <li>Compare switch port readings with the Grafana dashboard.</li>
+      <li>Connect Kite’s private network. Check that Kite gets in and another tenant can’t.</li>
+      <li>After the team moves server 17, restore access and repeat both tests.</li>
+    </ol>
+  </> : <p>{entry.brief}</p>}
   {study && <span data-practice={entry.id} hidden>{entry.completion} ✓</span>}
   <a href={(study?'../':'./')+entry.id+'/'+(study?'?study=1':'')} aria-label={study?'Practice this example · '+entry.title:undefined}>
     {study?'Practice this example':entry.id==='connection'?'Check the handover':'Start the operations shift'} →
   </a>
 </article>
+<style>
+.shift-plan{margin:0 0 20px;padding-left:1.4em;color:#d3e3eb}
+li+li{margin-top:8px}
+li::marker{color:#8af1cc;font-weight:700}
+</style>

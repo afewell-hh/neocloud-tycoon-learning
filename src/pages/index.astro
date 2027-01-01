@@ -9,7 +9,12 @@ import '../path.css'
 <main>
   <header>
     <small>Northstar Compute &nbsp; / &nbsp; Hall 01</small>
-    <h1>Kite Robotics<br/><em>needs 256 GPUs.</em><em class="reserved">booked 256 GPUs.</em></h1>
+    <h1>
+      <span class="opening">Kite Robotics<br/><em>needs 256 GPUs.</em></span>
+      <span class="installed">32 servers installed.<br/><em>Over to you.</em></span>
+      <span class="restored">Access restored.<br/><em>Check with Kite.</em></span>
+      <span class="reserved">Kite Robotics<br/><em>booked 256 GPUs.</em></span>
+    </h1>
     <p>You run the network for Northstar’s first customer. Get all 32 servers ready for Kite’s training job, then keep the job running.</p>
     <div id="topic-goal" hidden data-topic={topic.id} data-edition={topic.edition}>
       <strong>Your goal · {topic.title}</strong>
@@ -34,7 +39,7 @@ import '../path.css'
       <small>AI Factory Foundations · Map checked</small>
       <h2>Take over Hall 01</h2>
       <p>You matched one planned cable to its switch port. Professional Services has now installed and checked all 32 servers. Their handover gives you responsibility for tenant access.</p>
-      <p>Kite still needs a private network. The installed hall earns $0 until Kite accepts service.</p>
+      <p>Installation alone earns $0. Kite must accept the private network before rent starts.</p>
       <button data-decision="handover">Accept installation handover →</button>
       <details>
         <summary>Optional practice · Check switch reports</summary>
@@ -50,21 +55,21 @@ import '../path.css'
       <button data-decision="kite">Read Kite’s reply →</button>
     </article>
     <article data-step="growth" id="next-case" hidden>
-      <small>Both practice examples complete</small>
-      <p><strong>Kite Robotics · Simulated reply</strong><br/>“Our training job is running again on all 32 servers. Thanks for checking.”</p>
+      <small>Kite Robotics · Simulated reply</small>
+      <p>“Our training job is running again on all 32 servers. Thanks for checking.”</p>
       <div id="topic-ready" hidden>
         <h2>{topic.title}</h2>
         <p>{topic.outcome} Revisit the handover in a separate {topic.minutes}-minute simulation.</p>
         <button id="open-topic">Start the isolation check →</button>
       </div>
-      <h2>What would a second hall take?</h2>
-      <p>Hall 01 is fully reserved. Plan for another customer without buying equipment or adding revenue.</p>
-      <a href="../#growth">Preview growth plans →</a>
-      <details>
-        <summary>Optional maintenance · Kite’s camera worker</summary>
-        <p>Kite moved a separate camera job to server-17. The technician’s ticket still lists server-04. Find the right port and decide what to tell support. You can replay this ticket. It has no completion mark.</p>
-        <a href="./trace/?case=3&from=growth">Practice this ticket →</a>
-      </details>
+      <div id="operator-ticket">
+        <h2>Which switch port?</h2>
+        <p>Kite moved a separate camera job from server-04 to server-17. After a link alert, a technician asks which port to check. The ticket still lists the old server.</p>
+        <p>Find the new port, then check if Kite’s camera service responded.</p>
+        <span>Optional practice · Restarts each time</span>
+        <a href="./trace/?case=3&from=growth">Open the maintenance ticket →</a>
+      </div>
+      <a class="growth" href="../#growth">Preview growth plans →</a>
     </article>
   </section>
   <footer>Simulated service and rent. Practice stays in this browser when storage is available. No company cash, capacity or credentials change.</footer>
@@ -144,20 +149,21 @@ main:has([data-step="connection"][hidden]) #setup{display:none}
 #topic-storage{color:#ffd591}
 main:has(#next-case:not([hidden])) #why-first{display:none}
 #topic-ready:not([hidden]){padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid #477d80}
-#topic-ready:not([hidden])~a{background:#183e50;color:#a2eaff}
+#topic-ready:not([hidden])~#operator-ticket{display:none}
 details a{scroll-margin:16px}
-.reserved,main:has(#next-case:not([hidden])) header :is(em:first-of-type,p){display:none}
+h1 span:not(.opening),main:has([data-step]:not([hidden]):not([data-step="connection"])) :is(.opening,header>p){display:none}
+main:has([data-step="handover"]:not([hidden]),[data-step="shift"]:not([hidden])) .installed,
+main:has([data-step="kite"]:not([hidden])) .restored,
 main:has(#next-case:not([hidden])) .reserved{display:inline}
-#next-case details{border-top:1px solid #477d80;margin-top:20px}
-#next-case summary{font-weight:650}
-#next-case details a{background:#183e50;color:#a2eaff;border:1px solid #54849a}
-#next-case details a:hover{background:#245368}
+#operator-ticket span{margin-top:8px;color:#b3c9d5}
+#next-case .growth{background:transparent;color:#92e8ff;padding-left:0;text-decoration:underline;text-underline-offset:4px}
+#next-case .growth:hover{color:#fff}
 summary{cursor:pointer;color:#92e8ff;padding-top:16px;font-size:15px}
 #prior-shift{color:#f7d496;font-size:15px}
 @media(max-width:760px){
   main{display:block}
-  main:has(#topic-goal:not([hidden])){display:flex;flex-direction:column;align-items:stretch}
-  main:has(#topic-goal:not([hidden])) aside{order:1;align-self:stretch}
+  main:has(#topic-goal:not([hidden]),#next-case:not([hidden])){display:flex;flex-direction:column;align-items:stretch}
+  main:has(#topic-goal:not([hidden]),#next-case:not([hidden])) aside{order:1;align-self:stretch}
   footer{order:2}
   aside{margin-top:24px}
   img{display:none}
