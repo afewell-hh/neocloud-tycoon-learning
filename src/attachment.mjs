@@ -29,7 +29,7 @@ const timeout='Error from server (Timeout) while listing VPCAttachments'
 const staging='kite-practice/staging'
 const scope={context:'hall-01',namespace:'default',complete:true}
 export const moves=[staging,subnet].map(assigned=>({
-  ...tickets[2],
+  ...tickets[2],source:{...scope},
   entries:[
     {name:'kite-slot-41',connection:tickets[1].connection,subnet},
     {name:'kite-slot-57',connection:tickets[2].connection,subnet:assigned}
@@ -120,7 +120,7 @@ function retry(hint){
 }
 
 export function assess(ticket,seen,decision,citation){
-  if(!moves.includes(ticket) && (ticket?.entries!==undefined||!tickets.some(t=>t.worker===ticket?.worker && t.connection===ticket.connection && t.leaf===ticket.leaf && t.port===ticket.port)))
+  if(!moves.includes(ticket) && (!ticket || typeof ticket!=='object' || 'entries' in ticket || !tickets.some(t=>t.worker===ticket?.worker && t.connection===ticket.connection && t.leaf===ticket.leaf && t.port===ticket.port)))
     return retry('Choose a worker ticket.')
   const {worker,connection,leaf,port}=ticket
   const list=listFor(ticket)
@@ -130,6 +130,10 @@ export function assess(ticket,seen,decision,citation){
     return {ok:true,hint:'',report:`Kite · ${worker} · hall-01/default · 30 Dec 2026, 12:10 UTC. ${note} Tenant traffic and isolation remain unverified.`}
   }
 
+  if(moves.includes(ticket)){
+    const pending=['Context','VPC','Connection','Attachments'].filter(label=>!seen.has(label.toLowerCase()))
+    if(pending.length)return retry('Read the remaining records before you decide. '+pending.join(' · '))
+  }
   if(!seen.has('context'))return retry('Check which cluster will answer your reads.')
   if(!seen.has('attachments'))return retry('Read the attachment list. Check whether the request succeeded before comparing entries.')
   if(!citation)return retry('Choose the attachment evidence to include in the ticket.')
@@ -140,7 +144,7 @@ export function assess(ticket,seen,decision,citation){
   }
   if(!seen.has('vpc'))return retry('Read the VPC to confirm the target subnet.')
   if(!seen.has('connection'))return retry('Read the Connection to check which cable belongs to this worker.')
-  const move=ticket.entries?inspectMove(connection,list,scope):null
+  const move=ticket.entries?inspectMove(connection,list,ticket.source):null
   if(move?.state==='unknown')return retry('Read a complete list for hall-01 in the default namespace.')
   if(move?.state==='conflict'){
     if(citation!==move.row.name)
@@ -151,7 +155,7 @@ export function assess(ticket,seen,decision,citation){
       '. Kite requested '+subnet+' in its place. Ask the configuration team to review that assignment. This review made no changes.')
   }
   const match=move?move.row:list.find(item=>item.connection===connection && item.subnet===subnet)
-  if(move && citation!==match?.name)return retry('Cite the entry for this Connection. A different worker can share the same subnet.')
+  if(move && match && citation!==match.name)return retry('Cite the entry for this Connection. A different worker can share the same subnet.')
   if(citation!==(match?.name??'absent'))
     return retry('Check the Connection and subnet together in the same row. Only a complete list can establish a missing assignment.')
   if(!match){

@@ -8,7 +8,7 @@ import Frame from '../components/Frame.astro'
   <h1>Can Kite <em>start testing?</em></h1>
   <p id="intro">Kite Robotics wants a worker to send camera images to its private AI service. The crew has installed the servers. You’re the network operator. Check the worker’s connection before the test team sends any traffic. For each handoff, cite the attachment record that supports your call. Try four independent tickets. Each one starts with a different worker and a fresh set of records.</p>
   <div hidden id="moveIntro">
-    <p>Kite Robotics prepared <b>server-17</b> on a staging subnet, a network for setup. It’s ready to process camera images. Kite asked the configuration team to replace staging with the <b>workers</b> subnet before its first service test.</p>
+    <p>Kite Robotics wants <b>server-17</b> to process camera images. The team set it up on staging, a subnet for preparing new servers. Kite asked the configuration team to replace staging with the <b>workers</b> subnet before its first service test.</p>
     <p>As Northstar’s operator, check what the controller specifies. Should the test team proceed, or does the assignment need review?</p>
     <p class="meta">Beginner · Two independent snapshots · Simulated · No live commands or credit</p>
     <button id="beginMove" class="primary">Inspect the first snapshot ↓</button>
@@ -38,7 +38,7 @@ import Frame from '../components/Frame.astro'
   <noscript>Enable JavaScript for the simulated terminal.</noscript>
   <section id="ticket" tabindex="-1">
     <div class="line"><small id="number"></small><small>30 Dec 2026 · 12:10 UTC</small></div>
-    <p id="moveTask" hidden>Two possible versions of one ticket. Treat each independently. Your decisions change no records.</p>
+    <p id="moveTask" hidden>Treat each snapshot independently. Read Context, VPC, Connection and Attachments each time. If the replacement is complete, check Agent before recommending tests. Your decisions change no records.</p>
     <h2>Approved request · <span id="worker"></span></h2>
     <div class="route" aria-label="Requested frontend connection">
       <div><small>Worker</small><b id="host"></b></div><span>→</span>
@@ -156,7 +156,7 @@ import Frame from '../components/Frame.astro'
   const directions:Record<string,string>={
     context:'Confirm hall-01. The simulated context uses the default namespace.',
     vpc:'Find workers under subnets. The VPC name and subnet name form kite-practice/workers.',
-    attachments:'Match the whole Connection name and the target subnet in the same entry. Check whether this read completed.',
+    attachments:moving?'Find the requested Connection. Which subnet does its attachment specify? Check the complete list for other entries on that Connection.':'Match the whole Connection name and the target subnet in the same entry. Check whether this read completed.',
     connection:'Follow the server and switch fields to the two ends of the planned cable.',
     agent:'Each simulated heartbeat includes a new port sample. Compare the heartbeat with the 12:07 cutoff, then compare generations and port states.'
   }
@@ -206,7 +206,7 @@ import Frame from '../components/Frame.astro'
     el('port').textContent=t.leaf+' / '+t.port
     el('connection').textContent=t.connection
     el('count').textContent='0 of '+records.length+' attempted'
-    el('target').textContent=t.worker+' → '+t.leaf+'/'+t.port+' · kite-practice/workers'
+    el('target').textContent='Requested: '+t.worker+' → '+t.leaf+'/'+t.port+' · kite-practice/workers'
     records.forEach(row=>{
       const b=document.querySelector<HTMLButtonElement>('[data-read="'+row.id+'"]')!
       b.removeAttribute('data-tried')

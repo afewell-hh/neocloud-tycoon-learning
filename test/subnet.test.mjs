@@ -59,3 +59,13 @@ test('Only the precise evidence and the right next team can close a handoff',()=
     }
   }
 })
+
+test('Ask for all missing prerequisites at once but leave the subnet judgment to the learner',()=>{
+  const seen=new Set(['context','attachments'])
+  for(const ticket of moves){
+    const advice=assess(ticket,seen,'test','kite-slot-57')
+    assert.equal(advice.ok,false)
+    assert.match(advice.hint,/VPC.*Connection/)
+    assert.doesNotMatch(advice.hint,/staging|workers|slot-57|Agent/)
+  }
+})
