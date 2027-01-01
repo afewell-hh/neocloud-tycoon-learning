@@ -161,6 +161,25 @@ export async function trace(ctx,base,width){
           assert.match(check,/alternate version.*ticket/i)
           assert.match(check,/12:06.*Kite ready.*12:10:00.*12:10:30/s)
           assert.match(check,[/12:10:10.*Kite ready/s,/12:10:10.*timeout/s,/12:06:00/,/10\.10\.20\.11/,/10\.10\.10\.21/,/12:10:31/,/server-04/][i])
+          const requested='server-17/enp2s1 · 10.10.20.42'
+          const address='https://10.10.10.20:8443/ready'
+          const pairs=page.locator('#capture .pair')
+          assert.equal(await pairs.count(),5)
+          assert.deepEqual(await pairs.locator('dl').evaluateAll(lists=>lists.map(list=>
+            document.getElementById(list.getAttribute('aria-labelledby'))?.textContent)),
+            ['Time (UTC)','Assigned worker','Address lease','Request source','Destination'])
+          assert.deepEqual(await pairs.locator('.expected').allTextContents(),
+            ['12:10:00 – 12:10:30',requested,requested,requested,address])
+          assert.deepEqual(await pairs.locator('.observed').allTextContents(),[
+            i===2?'12:06:00':i===5?'12:10:31':'12:10:10',requested,
+            i===3?'server-17/enp2s1 · 10.10.20.11':requested,
+            i===6?'server-04/enp2s1 · 10.10.20.11':requested,
+            i===4?'https://10.10.10.21:8443/ready':address
+          ])
+          assert.ok(await pairs.evaluateAll(rows=>rows.every(el=>{
+            const box=el.getBoundingClientRect()
+            return box.height<innerHeight && el.scrollWidth<=el.clientWidth
+          })))
           assert.equal(await page.innerText('#check-hint'),'')
           assert.equal(await page.isVisible('#kite-reply'),false)
           await fit()
