@@ -1,0 +1,157 @@
+---
+import Frame from '../components/Frame.astro'
+import {noon,update,gaps,lostHours} from '../clearance.mjs'
+
+const [missing]=gaps(noon)
+const old=noon.find(row=>row.host===missing)
+---
+<Frame title="Check Aster’s clearance" optional>
+<main>
+  <small>Northstar / Hall 02 / Practice</small>
+  <h1>Can <em>Aster</em> start training?</h1>
+  <p>Lumen’s lease ended at 10:00 UTC. Your CEO accepted Aster’s binding reservation then. The crew had from 10:00 to noon to reimage hosts 24–31 with fresh software.</p>
+  <p>One run needs <b>all eight B300 hosts</b>, each with 8 GPUs. All eight must pass before service starts. Aster’s 730-hour window opens at noon. If delayed, Aster takes the remaining time with no extension.</p>
+  <noscript>Enable JavaScript to practice the handoff.</noscript>
+  {[noon,update].map((rows,i)=>(
+    <section hidden={i!==0}>
+      <div class="ledger">
+        <header>
+          <h2 tabindex="-1">Clearance receipts</h2>
+          <time>{i?'12:30':'12:00'} UTC</time>
+        </header>
+        <p>{i?'The crew sent a replacement receipt. Check the full set again.':
+          <>A PASS covers only the job on that receipt. For example, host 24 needs job <b>{rows[0].job}</b>. Its receipt says <b>{rows[0].receipt}</b> and PASS, so this host clears.</>}</p>
+        <table aria-label="Reimage jobs and clearance receipts">
+          <thead><tr><th>Host</th><th>Current job</th><th>Receipt job</th><th>Result</th></tr></thead>
+          <tbody>{rows.map(row=>(
+            <tr>
+              <th scope="row"><i aria-hidden="true"></i>{row.host}</th>
+              <td>{row.job}</td><td>{row.receipt}</td>
+              <td><span>{row.result}</span></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div class="decision">
+        <small>One run &nbsp; / &nbsp; 64 GPUs</small>
+        <div class="rack" aria-hidden="true">
+          {rows.map(row=><div><i></i><i></i><i></i>{row.host}</div>)}
+        </div>
+        {i===1 && <p class="note"><b>Noon hold</b> · Host {missing}’s PASS covered an earlier job ({old.receipt}). We lacked proof for job {old.job}. That alone didn’t show a failure.</p>}
+        <form autocomplete="off" data-gap={gaps(rows).join(',')||'none'}>
+          <h2>What’s your handoff?</h2>
+          <label>Which host lacks a current PASS?
+            <select required name="host">
+              <option value="">Choose a host or none…</option>
+              {rows.map(row=><option value={row.host}>Host {row.host}</option>)}
+              <option value="none">None</option>
+            </select>
+          </label>
+          <button value="clear">Clear all eight for Aster</button>
+          <button value="request">Hold all eight and request a current receipt</button>
+          <button value="partial">Start with seven hosts</button>
+          <button value="failure">Report a failed reimage</button>
+          <div role="status"></div>
+        </form>
+        {i===1 && <aside tabindex="-1" hidden>
+          <h2>Ready at 12:30 UTC</h2>
+          <p>Host {missing} now has a PASS for job {old.job}. All eight hosts match. Tell Aster the full group is ready for the remaining <b>729.5 hours</b>.</p>
+          <strong>{lostHours(30)} GPU-hours lost</strong>
+          <p>All 8 hosts waited. At 8 GPUs each, that’s 64 GPUs × ½ hour. The original end time stands.</p>
+          <a href="../../turnaround/?case=forward">Return to the CEO decision →</a>
+        </aside>}
+      </div>
+    </section>
+  ))}
+  <footer>
+    <span>Simulation only · No live requests, service, awards or payments.</span>
+    <a href="./">Restart</a>
+    <a href="../../turnaround/?case=forward">Back to turnaround →</a>
+  </footer>
+</main>
+</Frame>
+<script>
+  const steps=[...document.querySelectorAll('main section')]
+  for(const [i,step] of steps.entries()){
+    const form=step.querySelector('form')!
+    const host=form.querySelector('select')!
+    const status=form.querySelector<HTMLElement>('[role=status]')!
+    host.onchange=()=>{status.textContent=''}
+    form.onsubmit=event=>{
+      event.preventDefault()
+      const action=(event.submitter as HTMLButtonElement)?.value
+      const gap=form.dataset.gap
+      const hint=action==='partial'?'Aster needs one run on all 64 GPUs. Seven hosts can’t start it.':
+        action==='failure'?'Which receipt says FAIL? An older PASS leaves the current job unverified.':
+        host.value!==gap?'Compare both job numbers on every row. Choose None if every current job has a PASS.':
+        gap==='none'&&action!=='clear'?'Each host now has a matching PASS. What can you tell Aster?':
+        gap!=='none'&&action!=='request'?'A past PASS can’t clear the current job. Ask the crew for the missing evidence.':''
+      status.textContent=hint
+      if(hint){
+        status.scrollIntoView({block:'nearest'})
+        return
+      }
+      const next=steps[i+1]
+      if(next){
+        step.hidden=true
+        next.hidden=false
+        next.querySelector('h2')!.focus({preventScroll:true})
+        next.scrollIntoView()
+      }else{
+        form.hidden=true
+        const result=step.querySelector('aside')!
+        result.hidden=false
+        result.focus({preventScroll:true})
+        result.scrollIntoView({block:'nearest'})
+      }
+    }
+  }
+</script>
+<style>
+:global(body){margin:0;background:radial-gradient(ellipse at 15% 30%,#103049,transparent 55%),#08141f;color:#eff8ff;font:16px/1.48 system-ui;min-height:100vh;color-scheme:dark}
+main{width:min(1040px,92%);margin:auto;padding:26px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.05em;line-height:1.1;margin:8px 0 14px}
+h2{font-size:clamp(21px,2vw,25px);line-height:1.22;letter-spacing:-.035em}
+p{color:#bfd1de;margin-top:8px;max-width:105ch}
+em,a,time,strong{color:#8deacc;font-style:normal}
+b{color:#eff8ff}
+small,time{font:650 13px/1.4 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+small{color:#a9d5ff}
+section{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin:22px 0;scroll-margin-top:12px}
+[hidden]{display:none}
+.ledger,.decision{border:1px solid #314b60;border-radius:18px;background:#0d1d2b;padding:clamp(15px,2vw,24px);min-width:0}
+.decision{background:#102434}
+header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+table{width:100%;text-align:center;border-collapse:collapse;margin-top:14px}
+td,th{padding:8px 0;border-bottom:1px solid #2a4053}
+thead{font-size:14px;color:#bdd5e7;background:#142d42}
+tbody{font:600 16px/1.36 ui-monospace,monospace}
+tbody tr:hover{background:#173447}
+td span{font-size:14px;color:#8cf4c6;background:#123937;border-radius:5px;padding:3px 7px}
+i{display:block;height:8px;border:1px solid #51738b;border-left:3px solid #8bdbff;border-radius:2px;background:repeating-linear-gradient(90deg,#315067 0 2px,#0a1923 2px 4px)}
+th i{display:inline-block;width:22px;margin-right:9px}
+.rack{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:9px 0 19px;text-align:center;font:600 13px ui-monospace,monospace;color:#c6e6ff}
+.rack div{background:#081724;border:1px solid #456379;border-radius:5px;padding:5px 3px}
+.rack i{margin-bottom:3px}
+label{display:block;margin:10px 0 6px;color:#c7ddec}
+button,select{width:100%;min-height:45px;margin-top:7px;padding:9px 10px;background:#18384f;color:white;font:600 16px/1.35 system-ui;border:1px solid #50748e;border-radius:9px;cursor:pointer}
+select{background:#091926}
+button:hover,select:hover{border-color:#8deacc}
+:focus-visible{outline:3px solid #ffd491;outline-offset:3px}
+[role=status]:not(:empty){margin-top:12px;color:#ffcf88}
+.note{border-left:2px solid #85d9ff;padding-left:12px;font-size:15px;margin-bottom:18px}
+strong{display:block;font-size:24px;margin-top:16px;letter-spacing:-.035em}
+aside a{display:inline-block;margin-top:16px;padding:12px 14px;background:#8deacc;color:#08141f;border-radius:9px;text-decoration:none;font-weight:700}
+footer{font-size:14px;color:#b6cada;padding:12px 0;border-top:1px solid #31465a}
+a{text-underline-offset:4px;padding:8px 0}
+@media(max-width:800px){
+  section{grid-template-columns:1fr;gap:12px}
+  main{max-width:580px;padding:18px 0}
+  .rack{margin-bottom:14px}
+  th i{display:none}
+  td,th{padding:6px 0}
+  thead{font-size:13px}
+  small{font-size:12px;letter-spacing:.5px}
+}
+</style>
