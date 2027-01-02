@@ -161,8 +161,8 @@ function choose(k){if(k==='wire')hint('The port is up. Compare the new Connectio
 const orderSubnet='kite/training'
 function attachment(){
  return explain('Kite’s private network is ready. All 32 servers are still outside it. A VPCAttachment tells Hedgehog which Connection to join to which subnet.')+
- box('<b>Worked example · server 23</b><p>Its frontend cable is recorded as <code>host-23-front</code>. Pair that name with <code>kite/training</code> to put the link on the training subnet inside Kite’s VPC. The switch port number stays in the Connection record.</p>')+
- explain('The team checked 31 drafts, including server 23. You have the last one. Compare both fields with the order and correct any mismatch. Nothing has been applied.')+
+ box('<b>Worked example · server 18</b><p>Its frontend cable is recorded as <code>host-18-front</code>. Pair that name with <code>kite/training</code> to put the link on the training subnet inside Kite’s VPC. The switch port number stays in the Connection record.</p>')+
+ explain('The team checked the other 31 drafts. Compare server 17’s proposal below with K-32. Use the menus to correct any mismatch before applying the batch.')+
  box('<div class="eyebrow">Order K-32 · server 17</div>'+row('Frontend Connection',planned.connection)+row('Approved subnet',orderSubnet))+
  '<div class="capture"><div class="sub">Proposed attachment · shortened YAML · simulation</div><pre id="proposal"></pre>'+
  '<label>Connection <select id="draftConnection"><option>host-17-front</option><option>host-23-front</option></select></label>'+
@@ -174,12 +174,19 @@ function matchesOrder(){
 }
 function bindDraft(){
  const connection=$('draftConnection'),subnet=$('draftSubnet')
+ // Restore only known menu options. A restored proposal always requires a fresh check.
+ if(s.draft?.connection==='host-23-front')connection.value='host-23-front'
+ if(s.draft?.subnet===orderSubnet)subnet.value=orderSubnet
  function update(){
   $('approval').replaceChildren()
   $('draftHint').textContent=''
   $('proposal').textContent='kind: VPCAttachment\nspec:\n  connection: '+connection.value+'\n  subnet: '+subnet.value
  }
- connection.onchange=subnet.onchange=update
+ connection.onchange=subnet.onchange=()=>{
+  update()
+  s.draft={connection:connection.value,subnet:subnet.value}
+  save()
+ }
  update()
  $('checkDraft').onclick=()=>{
   const valid=matchesOrder()
@@ -229,11 +236,11 @@ body=attachment();break
 case 4:title='Can Kite use the service?'
 body=explain('The switch agents report the requested revision applied. Check what a tenant can actually do. Kite must reach its assigned hosts and stay isolated from other tenants.')+box(row('Attachments applied','32 of 32')+row('Access tests','Pending'))+next('Run the tenant checks →');break
 case 5:title='Hand the cluster to Kite'
-body=explain('The lab checked access from Kite and tried the same path from a separate test tenant. The commissioning team tested failover separately using a second frontend path outside this single-link tour.')+box(row('Kite → assigned hosts','32 reached')+row('Other tenant → Kite','32 blocked')+row('Specialist report · frontend failover','Both checks passed')+row('Specialist test · 256 GPUs','100% / 100% / 100%')+'<p class="sub">Commissioning work order WO-01, revision 2. After recovery from an uplink loss, each minute met the full training target. Separate simulated specialist report.</p>'+row('Customer signature','Pending'))+explain('Submit revision 2. Kite will sign at month 2 close and the first selling hour starts immediately in month 3.')+next('Send to Kite for sign-off →');break
+body=explain('The simulated lab tried to reach each server twice, once as Kite and once as another tenant. Only Kite should get through. The commissioning team tested failover separately using a second frontend path outside this single-link tour.')+box(row('Kite → assigned hosts','32 reached')+row('Other tenant → Kite','32 blocked')+row('Specialist report · frontend failover','Both checks passed')+row('Specialist test · 256 GPUs','100% each minute for 3 min')+'<p class="sub">Commissioning work order WO-01, revision 2. The team recorded three one-minute intervals after recovery from an uplink loss. Separate simulated specialist report.</p>'+row('Customer signature','Pending'))+explain('Submit revision 2. Kite will sign at month 2 close and the first selling hour starts immediately in month 3.')+next('Send to Kite for sign-off →');break
 case 6:title='Your first paying customer'
 body=explain('Kite signed. All 256 GPUs are reserved. Watch rent accrue, even if you close the browser. Kite pays at the end of this 730-hour selling month.')+
 box('<div class="eyebrow">Kite Robotics &nbsp; / &nbsp; Operations</div><p>“First run is underway. We have a scheduled host move coming up. Can you cover the next shift?”</p>')+
-explain('Jump ahead one hour for your first service ticket. The change waits until you take the shift.')+next('Take the next shift · up to +1 hour →')+later(a);break
+explain('One task remains in this exercise. Jump ahead one selling hour to handle a scheduled server move and verify that Kite still has access.')+next('Take the next shift · up to +1 hour →')+later(a);break
 case 7:title='Server 17 missed the move'
 body=explain('Kite lost access to one server after a move. The old connection is isolated. Ticket 17 authorizes one attachment change. Check the new link against the target. If records conflict, stop and contact support.')+
 box(row('Approved move','host-17-front → host-17-spare')+row('Current physical link','host-17-spare · Up')+row('Attachment still selects','host-17-front')+row('Tenant test at move','31 of 32 reached'))+
@@ -264,6 +271,7 @@ function advance(n){
  if(n!==s.step)return
  if(n===3&&(!$('applyOrder')||!matchesOrder()))return
  const a=account()
+ if(n===3)delete s.draft
  if(n===5){s.started=Date.now();s.last=0}
  if(n===6){s.extra=null;notice();if(a.t>=period-hour){hint('The service window is closing. The move is deferred. Use the practice wheel or finish the month.');return} s.jump+=Math.min(hour,period-a.t-hour);s.down=account().t}
  if(n===8)s.fix=Math.min(a.t,s.down+hour)

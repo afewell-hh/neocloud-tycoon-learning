@@ -19,6 +19,9 @@
 }
 
 .capture pre span{display:inline-block;max-width:100%}
+@media(max-width:360px){
+ #result pre span{display:block;margin-left:9ch}
+}
 
 #draftHint:not(:empty){margin:12px 0}
 .capture select{display:block;margin-top:5px;width:100%;font:16px ui-monospace,monospace}
