@@ -4,6 +4,7 @@ import {former} from "./former.mjs"
 import {move} from "./move.mjs"
 import {service} from "./service.mjs"
 import {readiness} from "./readiness.mjs"
+import {workerCheck} from './worker-check.mjs'
 import {inspect} from "./inspect.mjs"
 import {handback} from "./handback.mjs"
 import {isolationPractice} from "./isolation.mjs"
@@ -351,6 +352,7 @@ try{
   await isolationPractice(ctx,base)
   await handback(ctx,base)
   await inspect(ctx,base)
+  await workerCheck(ctx,base)
   await readiness(ctx,base)
   await service(ctx,base)
   await move(ctx,base)

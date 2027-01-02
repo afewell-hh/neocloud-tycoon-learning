@@ -67,6 +67,7 @@ const approvals=[
       <strong>Handover note</strong>
       <p></p>
       <button data-another>Try the next version →</button>
+      <a hidden href="../worker-check/" data-worker-check>Check a different worker for Kite →</a>
       <a hidden href="./" id="continue">Return to the worked example and select the switch port to read the Agent →</a>
     </div>
   </div>
@@ -159,6 +160,7 @@ spec:
         result.hidden=false
         el('[data-another]').hidden=index===plans.length-1
         el('#continue').hidden=index!==plans.length-1
+        el('[data-worker-check]').hidden=index!==plans.length-1
         reveal(result)
       }
     }
@@ -181,6 +183,7 @@ spec:
   h1{font-size:clamp(29px,5vw,42px);line-height:1.1;letter-spacing:-1px}
   p{color:#c5d6e6}
   article,[data-result]{background:#102a39;border:1px solid #365566;padding:14px;border-radius:12px;margin:16px 0}
+  [data-worker-check]{display:block;margin:14px 0;font-weight:700}
   a,code{color:#a8e9ff}
   .label,small{display:block;font-size:14px;color:#89efce}
   pre,code{font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}

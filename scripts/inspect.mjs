@@ -107,6 +107,7 @@ export async function inspect(ctx,base){
     if(index<2)await enter('[data-another]')
   }
   assert.match(await practice.locator('#continue').innerText(),/select the switch port/i)
+  assert.equal(await practice.locator('[data-worker-check]:visible').getAttribute('href'),'../worker-check/')
   await enter('#continue')
   await p.waitForURL(base+'inspect/')
   assert.equal((await yaml()).metadata.name,resource)
