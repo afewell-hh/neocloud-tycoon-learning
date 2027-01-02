@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hall 01 · Duty desk</title>
+<style>
+body{margin:auto;padding:1rem;max-width:42rem;background:#f2f5f3;color:#153338;font:1.05rem/1.5 system-ui}
+h1,h2,p{margin:.6rem 0}h1{line-height:1.15}h2{font-size:1.22rem}
+small,strong{color:#075e53}section{margin:1rem 0;background:white;padding:1rem;border-top:3px solid #16766a}
+code{display:block;background:#edf2f6;padding:.5rem;font:1rem/1.6 monospace}
+span{display:block;padding:.35rem 0}span+span{border-top:1px solid #abc}b{white-space:nowrap}
+@media(max-width:36rem){b{display:block;padding-left:1rem}}
+summary{cursor:pointer;text-decoration:underline}li+li{margin-top:.4rem}
+</style>
+<header id="campaign">
+<small>NORTHSTAR COMPUTE　/　DAY 2　/　SIMULATION</small>
+<h1>Hall 01 is yours</h1>
+<p>Yesterday Kite moved in. Today the shift log shows a link warning. Kite asks, “Can we run our training job?”</p>
+</header>
+<main id="desk">
+<h2>Duty desk · Hall 01 · 14 May 2027 · 09:30 UTC</h2>
+<p>You’ve inherited an installed AI factory. Kite reports a link warning. Take four minutes to check inventory and write the next shift a note on paper or in your own editor. Include the server, plan, dated observation, decision, what remains unknown and what would change your call. Give Kite a one-line reply.</p>
+<p>Training servers exchange work over two separate networks called planes. Each has a switch numbered 01. A/01 and B/01 can reuse interface numbers. The arrow pairs a switch interface with its server port. P0 and P1 are separate ports on the server’s first network adapter.</p>
+<section>
+<h2>Northstar simulation · read-only rules</h2>
+<ul>
+<li>For this scenario, readings from 09:25 through 09:30 UTC today are fresh. Exactly five minutes counts.</li>
+<li>Confirm an exact fresh match for inventory only. Send a fresh conflicting peer on the requested interface to network support. If the planned link is missing or stale, request a fresh reading.</li>
+<li>Check Kite’s training path from the named server to <strong>kite-train</strong>. If the probe never ran, used the wrong target or is stale, the result is inconclusive. Request a valid current check.</li>
+<li>Page the service owner on the <strong>first fresh, valid failure</strong>. A repeat can run in parallel. Never wait for it. Report host, target, time, failed check and limits.</li>
+<li>A failure shows a problem on that path at that instant. It does not establish a cable fault, cluster outage or billable loss. Leave wiring and billing alone.</li>
+</ul>
+</section>
+<section>
+<small>WORKED NOTE　/　SERVER compute-017</small>
+<h2>Trace the link</h2>
+<code><span>Plan　 A/01 E1/17/1 <b>↔ compute-017 P0</b></span><span>09:28　A/01 E1/17/1 <b>↔ compute-017 P0</b></span></code>
+<p>Both ends match the plan at 09:28 today, two minutes ago. I can confirm this inventory item. A different peer here would go to network support.</p>
+<p>“Kite, the link record matches. We need a training-path check before advising on your job.”</p>
+</section>
+<section>
+<small>TRY IT　/　SERVER compute-017</small>
+<h2>Which end did you see?</h2>
+<code><span>Plan　 A/01 E1/17/1 <b>↔ compute-017 P0</b></span><span>09:29　B/01 E1/17/1 <b>↔ compute-017 P1</b></span></code>
+<p>No Kite check. Say your next move first.</p>
+<details><summary>Check your reasoning</summary>
+<p>Compare the switch letter and server port again. B/01 reports P1. P0 on A/01 remains unverified. Request A/01 E1/17/1 and a Kite check. A different link alone gives no reason to page anyone.</p></details>
+</section>
+<section>
+<small>YOUR SHIFT　/　SERVER compute-023</small>
+<h2>Four independent tickets</h2>
+<p>It’s 09:30 UTC. Each ticket is a separate version of the same shift. Start fresh with the plan below for each row. You have no Kite result yet. Write four short notes before opening the update.</p>
+<code><span>Plan　 A/01 E1/23/1 <b>↔ compute-023 P0</b></span></code>
+<p>Observed peers · ticket number and time today (UTC)</p>
+<code><span>1　09:24　A/01 E1/23/1 <b>↔ compute-023 P0</b></span><span>2　09:25　A/01 E1/23/1 <b>↔ compute-023 P0</b></span><span>3　09:29　B/01 E1/23/1 <b>↔ compute-023 P1</b></span><span>4　09:29　A/01 E1/23/1 <b>↔ compute-022 P0</b></span></code>
+<details><summary>Ticket 1 update · open after writing</summary>
+<p><strong>Return to ticket 1 only.</strong> Keep its 09:24 inventory reading. Set the other three tickets aside.</p>
+<p>At 09:29 UTC today the Kite training-path probe ran from compute-023 to kite-train and returned FAIL. What changes in your handover and reply to Kite?</p></details>
+</section>
+</main>
+</html>
