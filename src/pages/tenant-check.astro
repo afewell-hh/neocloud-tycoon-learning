@@ -35,7 +35,7 @@ const paths=[
       <strong></strong>
       <p></p>
       <button class="primary"></button>
-      <a data-handoff hidden href="../">Return to Engineering →</a>
+      <a data-handoff hidden href="../">Back to my next step →</a>
     </aside>
   </section>
   <details>
@@ -43,11 +43,19 @@ const paths=[
     <p>Each arrow shows what should happen. Look for “Observed” to see what happened on that path. On a phone, the result sits below the arrow. Each machine has an address beneath its name. TCP 443 identifies the service we’re testing.</p>
     <p>The team verified both machines and used the same test tool and clock. Each completed row shows one attempt and its start time. A verified reply means the intended service returned the expected test data. A timeout means the machine heard nothing before the test ended.</p>
   </details>
-  <footer><a data-path href="../">← Engineering path</a><a href="./">Restart exercise</a></footer>
+  <footer><a data-path href="../">← My next step</a><a href="./">Restart exercise</a></footer>
 </main>
 </Frame>
 <script>
   const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
+  // With storage blocked the overview explains why saved progress is unavailable.
+  // Keep the header link there for anyone who wants the full path.
+  try{
+    void window.localStorage.length
+    for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-path],[data-handoff]')){
+      link.hash='path-title'
+    }
+  }catch{ /* Keep the ordinary overview links. */ }
   const labels={
     control:'Request a control check', repeat:'Hold and repeat all three tests',
     inspect:'Inspect the policy record', pass:'Pass this check',
@@ -137,7 +145,7 @@ const paths=[
           el('#note p').textContent=key==='pass'?
             'This pass covers only the two requests to server 24 on TCP 443 in run B. Kite got through, the control worked and the denial matches the other tenant’s request.':
             key==='hold'?'Keep server 24 on hold. A working control cannot explain this timeout. Ask for a fresh set of tests and the matching policy record.':
-            'Stop the handover and page support now. Send both verified replies from server 24 on TCP 443 for Kite’s request at 10:32:01 UTC and the other tenant’s at 10:32:03 UTC. Leave network settings unchanged.'
+            'Stop the handover and page support now. Send both verified replies from server 24 on TCP 443 for Kite’s request at 10:32:01 UTC and the other tenant’s at 10:32:03 UTC. Leave network settings unchanged. This practice incident stays separate from your Hall 01 shift.'
           const next=el('#note button')
           next.hidden=key==='escalate'
           next.dataset.action=key==='pass'?'transfer':'next'
@@ -187,6 +195,7 @@ const paths=[
   main :global(button){font:600 16px/1.35 system-ui;background:#1b425a;color:white;border:1px solid #5985a0;padding:12px 15px;cursor:pointer;border-radius:10px}
   main :global(button:hover){border-color:white}
   aside{background:#09212e;border-left:3px solid #86e8c9;padding:14px;scroll-margin:16px}
+  [data-handoff]:not([hidden]){display:inline-block;font-weight:700;min-height:24px}
   main button.primary{background:#85ebc6;color:#081920}
   #hint:not(:empty){margin-top:14px;scroll-margin:14px}
   summary,a{color:#a2dfff;cursor:pointer;padding:10px 0}

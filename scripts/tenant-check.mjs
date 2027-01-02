@@ -55,6 +55,27 @@ export async function tenantCheck(p,base){
   await p.reload()
   assert.equal(await p.isVisible('[data-handoff]'),false)
   assert.match(await read('#control'),/Pending/)
+  // The overview stays available even when practice returns to the active step.
+  assert.equal(await p.getAttribute('a[data-return]','href'),'../')
   await p.locator('a[data-path]').press('Enter')
-  await p.waitForURL(base)
+  await p.waitForURL(base+'#path-title')
+  await p.waitForFunction(()=>document.activeElement===document.querySelector('#path-title'))
+  await p.keyboard.press('Tab')
+  assert.ok(await p.locator('[data-step]:visible :focus').count())
+  // Plain navigation keeps the storage warning in view, above the step card.
+  const blocked=await p.context().newPage()
+  try{
+    blocked.setDefaultTimeout(4500)
+    await blocked.addInitScript(()=>{
+      Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
+    })
+    await blocked.goto(base+'tenant-check/')
+    await blocked.locator('[data-action=control]').waitFor()
+    await blocked.locator('a[data-path]').press('Enter')
+    await blocked.waitForURL(base)
+    const warning=blocked.locator('[data-unsaved]')
+    await warning.waitFor()
+    const box=await warning.boundingBox()
+    assert.ok(box.y>=0 && box.y+box.height<=blocked.viewportSize().height)
+  }finally{await blocked.close()}
 }
