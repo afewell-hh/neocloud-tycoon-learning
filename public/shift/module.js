@@ -315,7 +315,7 @@ function opportunity(a){
 let previous=''
 function tick(){
  const a=account()
- if(a.end&&s.step!==10){s.step=10;s.extra=null;checkpoint();render();return}
+ if(a.end&&s.step!==10){closeModal();s.step=10;s.extra=null;checkpoint();render();return}
  opportunity(a)
  $('clock').textContent=s.started===null?'Month 2 · Installed':a.end?'Month 3 · Settled':'Month 3 · '+time(a.t)
  $('rate').textContent=usd(a.rate);$('income').textContent=usd(a.total);$('cash').textContent=usd(a.end?a.total:0)
