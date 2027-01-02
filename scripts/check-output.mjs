@@ -7,7 +7,13 @@ for(const route of routes){
  const html=readFileSync('dist/'+route+'index.html','utf8')
  assert.match(html,/Game navigation/)
  if(route==='attachment/')assert.match(html,/samples the port at each heartbeat.*check when the port itself was sampled/)
- if(!route)assert.doesNotMatch(html.split("<main")[1],/href="\.\/(study|isolation|inspect|handback)\/|duty-desk/)
+ if(!route){
+  const path=html.split("<main")[1]
+  const practice='href="./inspect/?practice=plan"'
+  const handover=path.split('data-step="handover"')[1]?.split('</article>')[0]
+  assert.ok(handover?.split('<details')[1]?.split('</details>')[0].includes(practice))
+  assert.doesNotMatch(path.replace(practice,''),/href="\.\/(study|isolation|inspect|handback)\/|duty-desk/)
+ }
  if(modules.includes(route))assert.match(html,/src=".\/module.js\?v=/)
  for(const match of html.matchAll(/(?:href|src|poster)="([^"]+)"/g)){
   const url=new URL(match[1],base+route)

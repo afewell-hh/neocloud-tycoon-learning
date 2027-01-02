@@ -11,6 +11,6 @@
     "path": "Hedgehog AI Factory Operations", "title": "Bring Kite online",
     "brief": "All 32 servers are installed. Rent starts at $0 until Kite accepts service. Connect Kite, then restore access and recheck isolation after a server move.",
     "evidence": "simulation", "outcome": "Restore tenant access and recheck isolation after a host move.",
-    "completion": "Service restored", "source": "Fictional commands and dashboard summaries. Kite offer from Tycoon campaign 01. Service credits are a teaching assumption."
+    "completion": "Access retest", "source": "Fictional commands and dashboard summaries. Kite offer from Tycoon campaign 01. Service credits are a teaching assumption."
   }
 ]

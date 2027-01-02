@@ -1,19 +1,25 @@
-const $=id=>document.getElementById(id),key='nct.engineering.shift.v1',hour=3600000,period=730*hour,unit=5780,full=32*unit
+const $=id=>document.getElementById(id)
+const {key,hour,period,unit,full,project}=window.NorthstarShiftV1
 const fresh=()=>({step:0,view:0,tourPlan:2,started:null,jump:0,down:null,fix:null,last:0,day:0,extra:null,history:[],lastDrill:-1})
-let s=fresh(),local=true,visibleDrill=-1
-try{const stored=localStorage.getItem(key);if(stored)s=JSON.parse(stored)}catch{local=false}
+let s=fresh(),local=true,invalidSave=false,visibleDrill=-1
+try{
+ const stored=localStorage.getItem(key)
+ if(stored!==null){
+  let parsed
+  try{parsed=JSON.parse(stored)}catch{}
+  if(project(parsed,Date.now()))s=parsed
+  else invalidSave=true
+ }
+}catch{local=false}
 const usd=c=>(Math.round(c)/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
-function save(){if(local)try{localStorage.setItem(key,JSON.stringify(s))}catch{local=false}
+function save(){
+ if(invalidSave){
+  $('save').textContent='Could not read the saved shift. This session is temporary. Choose Restart preview to replace the unreadable save.'
+  return
+ }
+ if(local)try{localStorage.setItem(key,JSON.stringify(s))}catch{local=false}
 $('save').textContent=local?'Practice save · This browser only · Use one tab.':'Storage unavailable · Keep this tab open. Closing it clears this preview.'}
-function account(){
- const t=s.started===null?0:Math.min(period,Math.max(s.last,Date.now()-s.started+s.jump))
- const lost=s.down===null?0:Math.min(hour,Math.max(0,(s.fix??t)-s.down))
- const short=s.down!==null&&s.fix===null&&lost<hour&&t<period
- const earning=s.started!==null&&t<period
- const rate=earning?full-(short?unit:0):0
- const total=Math.round((t*full-lost*unit)/hour)
- return {t,lost,short,earning,rate,total,end:t===period,covered:s.down!==null&&s.fix===null&&!short}
-}
+function account(){return project(s,Date.now())}
 function time(ms){return Math.floor(ms/hour)+'h '+String(Math.floor(ms/60000)%60).padStart(2,'0')+'m '+String(Math.floor(ms/1000)%60).padStart(2,'0')+'s'}
 function checkpoint(){s.last=account().t;save()}
 function btn(label,fn,cls='go'){return '<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>'}
@@ -30,7 +36,7 @@ explain('Rent starts after the customer signs at the end of month 2. This previe
 box(row('At '+time(a.t)+' of service',usd(a.t*full/hour))+row('Service credit · '+time(a.lost),'−'+usd(a.lost*unit/hour))+row('Net rent so far',usd(a.total)))+
 '<p class="sub">Proposed incident rule only. Confirmed loss of one host credits Kite for that host until recovery. A relief team restores service within one hour. Rounded lines may differ by a cent.</p>'+btn(account().end?'Back to settlement':'Back to my shift','closeModal()'))}
 function resetAsk(){show('Start the handover again?',explain('This clears the local shift, simulated rent and drill history in this preview.')+btn('Clear and restart','reset()'))}
-function reset(){closeModal();s=fresh();$('return').textContent='';save();render();window.scrollTo(0,0)}
+function reset(){closeModal();invalidSave=false;s=fresh();$('return').textContent='';save();render();window.scrollTo(0,0)}
 function draw(a){
 const accepted=s.started!==null,ready=s.step>=4,network=s.step>=3
 const status=a.end?'Kite · month-end snapshot':accepted?'Kite · training':s.step===5?'Tests passed · awaiting Kite':ready?'32 attached · tests pending':network?'VPC ready · 0 attached':'Kite · awaiting network'
@@ -289,7 +295,7 @@ function advance(n){
  if(n===5){s.started=Date.now();s.last=0}
  if(n===6){s.extra=null;notice();if(a.t>=period-hour){hint('The service window is closing. The move is deferred. Use the practice wheel or finish the month.');return} s.jump+=Math.min(hour,period-a.t-hour);s.down=account().t}
  if(n===8)s.fix=Math.min(a.t,s.down+hour)
- if(n===9){s.extra=null;s.jump+=period-a.t}
+ if(n===9){s.extra=null;s.jump+=period-a.t;s.last=period}
  if(n===8)window.dispatchEvent(new Event('northstar:practice-complete'))
  s.step++;$('return').textContent='';checkpoint();render(true)
 }
@@ -318,7 +324,7 @@ function tick(){
  if(a.end&&s.step!==10){closeModal();s.step=10;s.extra=null;checkpoint();render();return}
  opportunity(a)
  $('clock').textContent=s.started===null?'Month 2 · Installed':a.end?'Month 3 · Settled':'Month 3 · '+time(a.t)
- $('rate').textContent=usd(a.rate);$('income').textContent=usd(a.total);$('cash').textContent=usd(a.end?a.total:0)
+ $('rate').textContent=usd(a.rate);$('income').textContent=usd(a.total);$('cash').textContent=usd(a.collected)
  $('paid').textContent=a.end?'Invoice paid once':'At month close'
  $('gap').textContent=a.end?'Preview ended':a.rate===full?'Full contract rate':usd(full-a.rate)+'/h below potential'
  const closing=s.step===6&&a.t>=period-hour
