@@ -257,21 +257,27 @@ box(row('Verified','32 reached · 32 isolated')+row('Time credited',time(a.lost)
 '<p>Shift practiced · '+returnLink+'</p>'+
 explain('Optional · Advance to the first invoice. The jump includes all remaining hours at full service.')+btn('Settle at month end →','advance(9)','')+later(a);break
 case 10:title='First rent collected'
-body=explain('Kite paid the simulated invoice for month 3. This payment stays in the exercise.')+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+explain('That is rental income before operating costs. This practice month ends here.')+
-(s.fix===null
- ? explain((s.down===null?'The team handled the move.':'The relief crew restored service while the ticket was open.')+' You did not retest access and isolation before the month ended. This run adds no practice mark.')+
-   btn('Restart to practice the move','resetAsk()')
- : explain('Shift practiced · You verified access and isolation after the move. You can continue without repeating this shift.'))+
+body=(s.fix===null
+ ? explain('<strong class="gold">This run adds no practice mark.</strong> '+(s.down===null?'The team handled the move.':'The relief crew restored service.')+' You did not retest access and isolation before the month ended.')
+ : explain('<strong class="mint">Shift practiced</strong> · You verified access and isolation after the move. You can continue without repeating this shift.'))+
+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+
+explain('Kite paid the simulated invoice for month 3. This is rent before operating costs. The practice month ends here.')+
+(s.fix===null?btn('Restart to practice the move','resetAsk()'):'')+
 '<div class="row">'+returnLink+btn('Spin a practice drill','spin()')+'</div>';break
 }
 $('task').innerHTML='<div class="steps">'+[0,1,2,3,4].map(i=>'<i class="'+(chapter>i?'done':chapter===i?'now':'')+'"></i>').join('')+'</div><div class="eyebrow">0'+(chapter+1)+' &nbsp; / &nbsp; '+['Handover','Provision','First rent',a.covered?'Service restored':'Restore service','Settlement'][chapter]+'</div>'+(title?'<h2>'+title+'</h2>':'')+body
 if(s.step===3)bindDraft()
 }
 function later(a){
- return '<div class="row">'+(a.t<period-25*hour?btn('Let the hall run for 24 hours','dayJump()','btnlink'):'')+(s.step===6?btn('Skip the move and settle','finishAsk()','btnlink'):'')+'</div>'
+ return '<div class="row">'+(a.t<period-25*hour?btn('Let the hall run for 24 hours','dayJump()','btnlink'):'')+(s.step===6?btn(a.t>=period-hour?'Settle at month end':'Skip the move and settle','finishAsk()','btnlink'):'')+'</div>'
 }
 function dayJump(){if(![6,9].includes(s.step)||account().t>=period-25*hour)return;s.jump+=24*hour;checkpoint();render(true);$('return').textContent='24 selling hours added · $44,390.40 more rent. Optional requests never interrupt service.'}
-function finishAsk(){show('Leave the move to the team?',explain('Skip this incident and collect the remaining month at the full rate. You can restart the preview later to practice the move.')+btn('Skip and collect','settle()'))}
+function finishAsk(){
+ const closing=account().t>=period-hour
+ show(closing?'Settle the month?':'Leave the move to the team?',
+  explain((closing?'The team is handling the move.':'The team will handle the move.')+' Kite pays the full invoice. Without your retest, this run adds no practice mark. You can restart later to practice.')+
+  btn(closing?'Collect the invoice':'Skip and collect','settle()'))
+}
 function settle(){closeModal();s.jump=period;tick()}
 function advance(n){
  if(n!==s.step)return
