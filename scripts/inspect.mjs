@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import {parse} from 'yaml'
+export async function inspect(ctx,base){
+  const p=await ctx.newPage()
+  p.setDefaultTimeout(4000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto(base+'study/')
+  const saved=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage)))
+  const before=await saved()
+  await p.locator('a[href="../inspect/"]:visible').first().press('Enter')
+  await p.waitForURL(base+'inspect/')
+  const stage=p.locator('section:visible')
+  const press=sel=>stage.locator(sel).press('Enter')
+  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  const yaml=async()=>parse(await stage.locator('.yaml').textContent())
+  await fit()
+  const link=(await yaml()).spec.unbundled.link
+  assert.equal(link.switch.port,'leaf-01/E1/7')
+  assert.equal(link.server.port,'server-03/enp2s1')
+  await press('[data-field="server"]')
+  assert.match(await stage.locator('output').innerText(),/server.port/)
+  assert.equal(await stage.locator('[data-next]').isVisible(),false)
+  await press('[data-field="switch"]')
+  assert(await stage.locator('[data-field="switch"]').evaluate(el=>{
+    const css=getComputedStyle(el)
+    return css.color==='rgb(8, 25, 32)' && css.backgroundColor==='rgb(135, 235, 198)'
+  }))
+  assert.match(await stage.locator('output').innerText(),/spec.unbundled.link.switch.port/)
+  await fit()
+  await press('[data-next]')
+  const agent=await yaml()
+  assert.equal(agent.metadata.generation,agent.status.lastAppliedGen)
+  assert.equal(agent.status.state.interfaces['E1/7'].oper,'up')
+  await press('[data-format="json"]')
+  assert.deepEqual(JSON.parse(await stage.locator('.json').textContent()),agent)
+  await fit()
+  await press('[data-format="yaml"]')
+  await press('[data-next]')
+  for(const [target,action] of [['leaf-02/E1/11','hold'],['leaf-03/E1/5','continue']]){
+    const view=await yaml()
+    assert.equal(view.spec.unbundled.link.switch.port,target)
+    await stage.locator('input').fill(view.spec.unbundled.link.server.port)
+    await press('[type=submit]')
+    assert.equal(await stage.locator('[data-report]').isVisible(),false)
+    await stage.locator('input').fill(target)
+    await press('[type=submit]')
+    await stage.locator('[data-report]').waitFor()
+    for(const other of ['clear','hold','continue'].filter(item=>item!==action)){
+      await press('[data-call="'+other+'"]')
+      assert.equal(await stage.locator('aside').isVisible(),false)
+    }
+    await press('[data-call="'+action+'"]')
+    await stage.locator('aside').waitFor()
+    assert.equal(await stage.locator('[data-call][aria-pressed=true]').count(),1)
+    await fit()
+    if(action==='hold')await press('[data-next]')
+  }
+  const summary=stage.locator('[data-summary]')
+  assert(await summary.locator('h3').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+  assert.match(await summary.innerText(),/Server 06.*Hold[\s\S]*Server 15.*Test/)
+  assert.equal(await summary.locator('a.go').getAttribute('href'),'../isolation/')
+  await p.reload()
+  await p.locator('[data-field="server"]').waitFor()
+  assert.equal(await saved(),before)
+  assert.deepEqual(errors,[])
+  await p.close()
+}

@@ -1,0 +1,197 @@
+---
+import Frame from '../components/Frame.astro'
+import {tickets,conclusions,actions} from '../report.mjs'
+import '../report.css'
+---
+<Frame title="Write the shift review" optional>
+<main>
+ <header><small>Northstar Compute / Operations</small><small>Beginner · 6–9 min · Simulation</small></header>
+ <h1 id="title" tabindex="-1">What happened <em>on your shift?</em></h1>
+ <p>Kite Robotics sends camera images from a worker called <b>server-17</b> to its image service, the <b>camera API</b>. Kite says uploads are slow. Before you sign off, leave the next operator a timeline and tell Northstar’s CEO what you can confirm.</p>
+ <a href="#case" id="jump">Go to the shift records ↓</a>
+ <details id="guide" open>
+  <summary>Three times in one report · Worked example</summary>
+  <div class="example">
+   <div><time>09:55</time><b>Measured</b><p>A switch recorded a traffic sample.</p></div>
+   <div><time>10:00</time><b>Viewed</b><p>An operator saw that sample in a dashboard.</p></div>
+   <div><time>10:03</time><b>Reported</b><p>A caller described a slow upload.</p></div>
+  </div>
+  <p>The call tells us when someone reported a delay. We still don’t know when it began. Use a start time only if a record explicitly identifies the start of the problem. A switch reading alone can’t tell us whether the service worked. To check the upload, test the same worker and destination. Even two tests tell us only what happened at those moments.</p>
+ </details>
+ <noscript>Enable JavaScript to assemble the simulated report.</noscript>
+ <section id="case" tabindex="-1">
+  <header><small id="progress"></small><small>Kite · server-17 → camera API</small></header>
+  <h2 id="subject"></h2>
+  <p id="brief"></p>
+ </section>
+ <section id="sort">
+  <h2>Build the timeline</h2>
+  <p>Try three independent shifts. For each shift, choose its three records from earliest to latest. Use the time on each record. All times are UTC.</p>
+  {tickets.map((ticket,i)=><div class="cards" data-ticket={i} hidden>
+   {ticket.entries.map(entry=><button data-item={entry.id} aria-pressed="false">
+    <header><time>{entry.time}</time><span class="rank"></span></header>
+    <b>{entry.source}</b><span>{entry.claim}</span>
+   </button>)}
+  </div>)}
+  <div class="bar"><button id="undo">Undo last</button><span role="status" id="order"></span><button class="primary" id="arranged">Check timeline →</button></div>
+  <p id="orderHint" class="warn" role="status"></p>
+ </section>
+ <section id="assess" hidden>
+  <div class="timeline">
+   <h2 tabindex="-1" id="chronology">Your timeline</h2>
+   <ol id="entries"></ol>
+   <details><summary>How to judge a retest</summary><p>Compare the worker, customer and destination with the failed test. A different worker may use another network path. A passing check tells you the result for that request. It can’t establish the exact recovery time or rule out an intermittent issue.</p></details>
+  </div>
+  <div class="editor">
+   <fieldset><legend>When did the delay begin?</legend>
+    <button id="first-time" data-start="first"></button>
+    <button id="other-time" data-start="reported"></button>
+    <button data-start="unknown">Start time unknown</button>
+   </fieldset>
+   <fieldset><legend>What can you confirm?</legend>
+    {conclusions.map(([id,label])=><button data-state={id}>{label}</button>)}
+   </fieldset>
+   <fieldset><legend>Who takes the next action?</legend>
+    {actions.map(([id,label])=><button data-action={id}>{label}</button>)}
+   </fieldset>
+   <button id="review" class="primary">Review my report →</button>
+   <p id="hint" class="warn" role="status"></p>
+  </div>
+ </section>
+ <section id="report" hidden>
+  <h2 id="ready" tabindex="-1">Your shift report</h2>
+  <p>Check the scope, times and follow-up before moving on. Copy this draft if you want to keep it. Nothing is sent or saved to your account.</p>
+  <textarea readonly id="draft" aria-label="Shift report" spellcheck="false"></textarea>
+  <div class="bar"><button id="copy">Copy report</button><button id="next" class="primary">Next shift →</button></div>
+  <p id="message" role="status"></p>
+  <div id="finish" hidden>
+   <h2>Three shifts, three different answers</h2>
+   <p>A corrected filter explained a blank chart. A matching retest showed one successful upload. A different worker’s success left the original failure open. Those distinctions tell the next shift what to check and keep Northstar from promising an unsupported credit.</p>
+   <p>The next shift has a separate cleanup request in the training cluster.</p><a href="../rollback/">Verify the rehearsal rollback →</a><br/>
+   <a href="../study/">Return to engineering practice →</a>
+  </div>
+ </section>
+ <footer><a href="../study/">Engineering practice</a><button id="reset">Restart exercise</button></footer>
+</main>
+</Frame>
+<script>
+ import {tickets,review} from '../report.mjs'
+ const el=(id:string)=>document.getElementById(id)!
+ const btn=(id:string)=>el(id) as HTMLButtonElement
+ const draft=el('draft') as HTMLTextAreaElement
+ const set=(id:string,s:string)=>{el(id).textContent=s}
+ const picks=document.querySelectorAll<HTMLButtonElement>('fieldset button')
+ const guide=el('guide') as HTMLDetailsElement
+ const selected:Record<string,string>={}
+ let i=0,revision=0
+ const ids:string[]=[]
+ const cards=()=>document.querySelectorAll<HTMLButtonElement>('[data-ticket="'+i+'"] button')
+ function focus(id:string){
+  el(id).focus({preventScroll:true})
+  el(id==='chronology'?'assess':id).scrollIntoView({block:'start'})
+ }
+ function update(){
+  for(const b of cards()){
+   const rank=ids.indexOf(b.dataset.item!)
+   b.querySelector('.rank')!.textContent=rank<0?'':'#'+(rank+1)
+   b.setAttribute('aria-pressed',String(rank!==-1))
+  }
+  btn('undo').disabled=!ids.length
+  set('order',ids.length?ids.map(id=>tickets[i].entries.find(e=>e.id===id)!.time).join(' → '):'0 of 3 chosen')
+  set('orderHint','')
+ }
+ function start(){
+  revision++
+  const ticket=tickets[i]
+  const sequence=ticket.entries.toSorted((a,b)=>a.time.localeCompare(b.time))
+  const alternative=sequence.find(e=>e.id==='call') ?? sequence[1]
+  set('first-time',sequence[0].time+' UTC · '+sequence[0].source)
+  set('other-time',alternative.time+' UTC · '+alternative.source)
+  ids.length=0
+  el('jump').hidden=i!==0
+  el('entries').nextElementSibling?.removeAttribute('open')
+  for(const id of ['assess','report','finish'])el(id).hidden=true
+  el('sort').hidden=false
+  for(const id of ['orderHint','hint','message','entries'])set(id,'')
+  draft.value=''
+  for(const e of document.querySelectorAll<HTMLElement>('[data-ticket]'))e.hidden=Number(e.dataset.ticket)!==i
+  for(const group of ['start','state','action'])selected[group]=''
+  for(const b of picks)b.setAttribute('aria-pressed','false')
+  set('progress','Shift '+(i+1)+' of 3 · '+ticket.day+' · UTC')
+  set('subject',ticket.subject);set('brief',ticket.prompt)
+  for(const b of cards()){
+   b.onclick=()=>{
+    if(!ids.includes(b.dataset.item!))ids.push(b.dataset.item!)
+    else {set('orderHint','Already on the timeline. Use Undo last to change the order.');return}
+    update()
+   }
+  }
+  update()
+ }
+ btn('undo').onclick=()=>{ids.pop();update()}
+ btn('arranged').onclick=()=>{
+  const entries=tickets[i].entries
+  const ordered=entries.toSorted((a,b)=>a.time.localeCompare(b.time))
+  if(ids.length!==entries.length){set('orderHint','Choose all three records first.');return}
+  if(!ordered.every((e,j)=>ids[j]===e.id)){
+   set('orderHint','A later event is ahead of an earlier one. Undo the last picks and compare the times again.')
+   return
+  }
+  for(const e of ordered){
+   const li=document.createElement('li')
+   const stamp=document.createElement('b')
+   stamp.textContent=e.time+' · '+e.source
+   li.append(stamp,document.createTextNode(e.claim))
+   el('entries').append(li)
+  }
+  el('sort').hidden=true
+  el('assess').hidden=false
+  guide.open=false
+  el('jump').hidden=true
+  focus('chronology')
+ }
+ for(const b of picks){
+  b.onclick=()=>{
+   const key=Object.keys(b.dataset).find(k=>['start','state','action'].includes(k))!
+   selected[key]=b.dataset[key]!
+   for(const other of picks)if(key in other.dataset)other.setAttribute('aria-pressed',String(other===b))
+   set('hint','')
+  }
+ }
+ btn('review').onclick=()=>{
+  const result=review(i,ids,selected.start,selected.state,selected.action)
+  if(!result.text){
+   set('hint',Object.values(selected).includes('')?'Choose one option in each section.':result.hint)
+   el('hint').scrollIntoView({block:'nearest'})
+   return
+  }
+  draft.value=result.text
+  el('assess').hidden=true
+  el('report').hidden=false
+  el('finish').hidden=i!==tickets.length-1
+  el('next').hidden=!el('finish').hidden
+  draft.style.height='auto'
+  draft.style.height=(draft.scrollHeight+6)+'px'
+  focus('ready')
+ }
+ btn('copy').onclick=async()=>{
+  const current=revision
+  try{
+   await navigator.clipboard.writeText(draft.value)
+   if(current===revision)set('message','Report copied.')
+  }catch{
+   if(current!==revision)return
+   draft.focus()
+   draft.select()
+   set('message','Text selected. Use your device’s Copy command.')
+  }
+ }
+ btn('next').onclick=()=>{i++;start();focus('case')}
+ btn('reset').onclick=()=>{
+  i=0;start()
+  for(const d of document.querySelectorAll('details'))d.open=d===guide
+  el('title').focus({preventScroll:true})
+  window.scrollTo(0,0)
+ }
+ start()
+</script>

@@ -217,3 +217,20 @@ label,button{font-weight:650}
 .atlas .broken{opacity:.12}
 #oneBox[aria-pressed=true],#zoom[aria-pressed=true]{background:white;color:#104354;border-color:#809c9c}
 #atlas:not(.zoomed){max-height:none}
+
+/* Keep the action that advances the story ahead of optional records. */
+#job .orderTarget{display:flex;flex-wrap:wrap;gap:8px 32px;background:#103247;color:#cce1eb;padding:14px 18px;border-radius:9px;margin:14px 0;font-size:14px}
+#job .orderTarget b{display:block;font:600 15px/1.5 Menlo,monospace;color:#94f5d7;overflow-wrap:anywhere}
+#job #offline>summary{border:1px solid #168278;background:#e4f6f1;color:#085d56;border-radius:7px;padding:12px 14px}
+#job #offline,#job #reference{border:0;padding:0;margin-top:14px}
+#job #offline button{white-space:nowrap;font-size:14px;color:#006b5d}
+#job #afterLookup,#job .quiet{margin:8px 0;color:#405b67;font-size:14px}
+#job #complete{margin-top:16px;border:1px solid #75bbae}
+#job :is(#complete,#priorLookup) a.primary{display:inline-block;padding:14px 18px;font-weight:700;line-height:1.4;border-radius:7px;text-decoration:none;margin:14px 0 2px;min-height:48px}
+#job #complete a.primary:focus-visible{outline-color:#103247}
+#job:has(#complete:not([hidden])) form .primary{background:white;color:#006b5d}
+#job:has(#complete:not([hidden]))>.quiet{display:none}
+#job #reference summary,#job #record summary{font-size:14px}
+#job #priorLookup a.primary{display:block;width:fit-content;outline-color:#103247}
+@media(min-width:681px){#offline .scroll{scroll-padding-top:60px}}
+@media(max-width:680px){#job #offline td:last-child{justify-content:flex-end}#job #complete a.primary{display:block;text-align:center}}

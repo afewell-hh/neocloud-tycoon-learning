@@ -1,0 +1,159 @@
+---
+import Frame from '../components/Frame.astro'
+import {desk,actions} from '../rollback.mjs'
+import '../report.css'
+const first=desk[0]
+---
+<Frame title="Verify a network rollback" optional>
+<main>
+ <header><small>Northstar Compute / Hall 01</small><small>Beginner · 6–8 min · Simulation</small></header>
+ <h1 id="title" tabindex="-1">Did the rehearsal network <em>come down?</em></h1>
+ <p>Before onboarding a customer, Northstar rehearses network changes in <b>vlab</b>, an isolated training cluster. Today’s rehearsal is over. Your shift lead wants the temporary virtual private clouds (VPCs) removed so the next crew can use the space.</p>
+ <p>No servers used these VPCs. Kite’s camera uploads run on a separate production network. Its service ticket needs an upload test of its own.</p>
+ <a href="#pick">Go to the first decision ↓</a>
+ <details id="guide" open>
+  <summary>Follow one change through three places</summary>
+  <ol class="steps">
+   <li><b>01　Git</b><strong>What should exist?</strong>Each saved change has an ID. A revert adds a new change that undoes an earlier one and keeps both in history.</li>
+   <li><b>02　Argo CD</b><strong>What was applied?</strong>This controller makes the cluster match Git. Here it automatically removes resources dropped from Git. That’s called pruning. Match the synced ID to the revert.</li>
+   <li><b>03　Kubernetes</b><strong>What exists now?</strong>Read the VPC in the right cluster and namespace. Its unique ID (UID) identifies the object even when someone reuses its name.</li>
+  </ol>
+  <p><b>Example</b>　If Git says change 103 removed a network and Argo CD says “Synced at 102”, you’re still looking at the earlier state. Wait for 103. Then check what the cluster actually contains.</p>
+ </details>
+ <p class="caption">Replay only · Shortened IDs and selected output · No live commands, rewards or account changes</p>
+ <section id="pick" class="box">
+  <small>Camera rehearsal / First decision</small>
+  <h2>Which change should the lead undo?</h2>
+  <p>You own <b>camera-lab</b>. The team confirmed there are no attachments or peerings. A teammate saved a different change after yours. Pick the commit that added your VPC. The lead will review and push the revert.</p>
+  <div class="grid">
+   <div><b>Original record</b><pre>{'kubectl --context vlab -n default get vpc camera-lab -o yaml\n\nmetadata:\n  name: camera-lab\n  namespace: default\n  uid: '+first.createdUid}</pre></div>
+   <div><b>Git history · newest first</b>
+    <button data-pick={first.keep}><code>{first.keep}</code> · Update the lab welcome note<br/><span>M　README.md</span></button>
+    <button data-pick={first.add}><code>{first.add}</code> · Add the camera rehearsal<br/><span>A　active/camera-lab.yaml</span></button>
+    <p>M means modified. A means added.</p>
+   </div>
+  </div>
+  <p id="choice" role="status" class="warn"></p>
+ </section>
+ {desk.map((t,i)=><section data-step={i} class="box" hidden>
+  <header><small>Check {i+1} / {desk.length} · vlab / namespace default</small><small>{i===1?'Same ticket · two minutes later':i===0?'First read':'New cleanup ticket'}</small></header>
+  <h2 tabindex="-1">{t.name}</h2>
+  <p>{i===0?'Your lead used the ID you chose. The new commit removes only the rehearsal file. The welcome note is preserved.':i===1?'The controller has had time to catch up. Check the same network again.':'The lead has already reverted this separate rehearsal. You have the original record and a new set of readings.'}</p>
+  <div class="flow">
+   <article><b>01　Git</b><p>Both changes remain in history. The revert was pushed to main.</p>
+    <pre>{t.add+'  Add '+t.name+'\n'+t.undo+'  Revert '+t.undoOf+'\nD  active/'+t.name+'.yaml'}</pre>
+    <details><summary>What did the lead run?</summary><pre>{'git revert --no-edit '+t.add+'\ngit push origin main'}</pre><p>D marks the deleted file. The lead checked the original addition, ownership and absence of dependencies before the revert.</p></details>
+   </article>
+   <article><b>02　Argo CD</b><p>Check the revision that the controller has synced.</p>
+    <pre>{'argocd app get hedgehog-config\n\nSync: Synced\nRevision: '+t.revision+'\nAuto-prune: enabled'}</pre>
+   </article>
+   <article><b>03　Kubernetes</b><p class="original">Revert <code>{t.undo}</code><br/>Synced <code>{t.revision}</code><br/>Original UID　<code>{t.createdUid}</code></p>
+    {i===desk.length-1&&<div class="builder">
+     <p>Build the final read. Check the VPC name on this ticket and its namespace in the header above. The cluster is fixed.</p>
+     <code>kubectl --context vlab</code>
+     <label>-n · namespace<select name="namespace"><option value="">Choose namespace</option><option>sandbox</option><option>default</option></select></label>
+     <label>get vpc · name<select name="vpc"><option value="">Choose VPC</option><option>export-lab</option><option>camera-lab</option></select></label>
+     <code>--ignore-not-found -o yaml</code>
+     <p role="status" class="scope warn"></p>
+    </div>}
+    <button class="query">{i===desk.length-1?'Replay this read':'Read '+t.name} →</button>
+    <div class="result" hidden>
+     <pre>{'kubectl --context vlab -n default get vpc '+t.name+' '}<span class="flag">--ignore-not-found</span>{' -o yaml\n\n'+(t.exit?'Error: request timed out':t.liveUid?'metadata:\n  name: '+t.name+'\n  namespace: default\n  uid: '+t.liveUid:'(no output)')+'\n\nExit code: '+t.exit}</pre>
+     <p>With this flag, a missing VPC returns no output and exit code 0. A nonzero code means the read failed.</p>
+    </div>
+   </article>
+  </div>
+  <div class="decision" hidden>
+   <h3 tabindex="-1">What should you put in the handoff?</h3>
+   <p>Assign the next step. The next operator will carry out any retries.</p>
+   <div class="options">{actions.map(([id,label])=><button data-action={id}>{label}</button>)}</div>
+   <p role="status" class="feedback"></p>
+   <button class="next primary" hidden>{i===0?'Check again in two simulated minutes →':i===desk.length-1?'Review the shift →':'Next ticket →'}</button>
+  </div>
+ </section>)}
+ <section id="finish" class="box" hidden>
+  <small>Handoff / Four rehearsal networks</small>
+  <h2 tabindex="-1">Two cleanups confirmed. Two still open.</h2>
+  <ol>{desk.map((t,i)=>i!==0&&<li data-note={i}></li>)}</ol>
+  <p>The handoff is local to this page. Keep the production ticket open until someone tests Kite’s affected worker and service.</p>
+  <p><a href="../retire/">Next shift · Retire a network that still has server attachments →</a></p>
+  <a href="../report/">Review Kite’s upload evidence →</a>
+ </section>
+ <footer><a href="../study/">Engineering practice</a><button id="reset">Restart exercise</button></footer>
+ <noscript>Enable JavaScript to use the simulated command replay.</noscript>
+</main>
+</Frame>
+<style>
+.flag{white-space:nowrap}label{display:block;margin:8px 0}select{display:block;width:100%;min-height:44px;font:inherit;border-radius:7px;background:#081924;color:#effaff;border:1px solid #61859d;padding:6px}
+main{width:min(94%,1140px)}.box{margin:20px 0;border:1px solid #3d6579;background:linear-gradient(115deg,#133145,#0c2335);padding:clamp(12px,2vw,24px);border-radius:18px}
+.flow,.steps,.grid,.options{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);padding:0;list-style:none}
+.steps li,article{padding:15px;border-radius:12px;background:#102639;border:1px solid #36556b;color:#c1d6e6}
+.steps b,article b,code,button span{color:#8cead4}.steps strong{display:block;color:white;margin:6px 0}
+.grid,.options{grid-template-columns:repeat(2,1fr)}.grid{margin-top:20px}
+.grid button,.options button,.query{display:block;text-align:left;width:100%}.grid button,.query{margin-top:10px}
+pre{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:#061522;color:#d7ebff;padding:13px;font:14px/1.55 ui-monospace,monospace;border-radius:9px}
+h3,h2,.query,.feedback,.original,.box{scroll-margin-top:20px}.caption{font-size:14px}
+.feedback{color:#ffdb9a}.feedback.good{color:#91f3dc}#finish li{margin:14px 0}
+@media(max-width:900px){.grid,.flow,.steps,.options{grid-template-columns:1fr}.steps li{padding:12px}.steps strong{display:inline;margin-left:10px}.steps strong:after{content:' ';display:block}}
+</style>
+<script>
+ import {choose,desk,decide} from '../rollback.mjs'
+ const one=(el:ParentNode,q:string)=>el.querySelector<HTMLElement>(q)!
+ const steps=[...document.querySelectorAll<HTMLElement>('[data-step]')]
+ const move=(el:HTMLElement)=>{el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
+ function openStep(i:number){
+  const step=steps[i]||one(document,'#finish')
+  step.hidden=false
+  one(document,'#guide').removeAttribute('open')
+  move(one(step,'h2'))
+  step.scrollIntoView({block:'start'})
+ }
+ for(const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick]')){
+  btn.onclick=()=>{
+   if(!choose(desk[0],btn.dataset.pick)){one(document,'#choice').textContent='That commit changed the welcome note. Find the file named after your VPC.';return}
+   one(document,'#pick').hidden=true
+   openStep(0)
+  }
+ }
+ steps.forEach((step,i)=>{
+  const query=one(step,'.query'),next=one(step,'.next'),feedback=one(step,'.feedback')
+  query.onclick=()=>{
+   const builder=step.querySelector<HTMLElement>('.builder')
+   if(builder){
+    const ns=builder.querySelector<HTMLSelectElement>('[name=namespace]')!.value
+    const name=builder.querySelector<HTMLSelectElement>('[name=vpc]')!.value
+    if(ns!==desk[i].ns||name!==desk[i].query){
+     one(builder,'.scope').textContent=!ns||!name?'Choose both fields.':
+      ns!==desk[i].ns?'Wrong namespace. Even an empty result there would tell you nothing about this ticket.':
+      'Check the VPC name. A previous ticket can give an empty result in the right namespace.'
+     one(builder,'.scope').scrollIntoView({block:'nearest'})
+     return
+    }
+    builder.hidden=true
+   }
+   query.hidden=true
+   one(step,'.result').hidden=false
+   one(step,'.decision').hidden=false
+   const result=one(step,'.original')
+   result.tabIndex=-1
+   move(result)
+  }
+  for(const btn of step.querySelectorAll<HTMLButtonElement>('[data-action]')){
+   btn.onclick=()=>{
+    const {hint,note}=decide(desk[i],btn.dataset.action)
+    feedback.textContent=note||hint
+    if(note){
+     one(step,'.options').hidden=true
+     feedback.classList.add('good')
+     next.hidden=false
+     if(i>0)one(document,'[data-note="'+i+'"]').textContent=note
+     next.focus({preventScroll:true})
+    }
+    if(note)next.scrollIntoView({block:'nearest'})
+    else feedback.scrollIntoView({block:'nearest'})
+   }
+  }
+  next.onclick=()=>{step.hidden=true;openStep(i+1)}
+ })
+ one(document,'#reset').onclick=()=>{window.scrollTo(0,0);window.location.reload()}
+</script>

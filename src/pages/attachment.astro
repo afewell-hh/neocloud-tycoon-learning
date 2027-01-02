@@ -1,0 +1,398 @@
+---
+import {tickets as examples,reads as fixtures} from '../attachment.mjs'
+import Frame from '../components/Frame.astro'
+---
+<Frame title="Check Kite’s worker network" optional>
+<main>
+  <small>Northstar / Hall 01 / Day 2 operations</small>
+  <h1>Can Kite <em>start testing?</em></h1>
+  <p id="intro">Kite Robotics wants a worker to send camera images to its private AI service. The crew has installed the servers. You’re the network operator. Check the worker’s connection before the test team sends any traffic. For each handoff, cite the attachment record that supports your call. Try four independent tickets. Each one starts with a different worker and a fresh set of records.</p>
+  <div hidden id="moveIntro">
+    <p>Kite Robotics wants <b>server-17</b> to process camera images. The team set it up on staging, a subnet for preparing new servers. Kite asked the configuration team to replace staging with the <b>workers</b> subnet before its first service test.</p>
+    <p>As Northstar’s operator, check what the controller specifies. Should the test team proceed, or does the assignment need review?</p>
+    <p class="meta">Beginner · Two independent snapshots · Simulated · No live commands or credit</p>
+    <button id="beginMove" class="primary">Inspect the first snapshot ↓</button>
+  </div>
+  <div id="meta" class="meta">Beginner · 6–9 min · Simulated terminal · No live commands or credit</div>
+  <details id="guide" open>
+    <summary>How to check a worker · Worked example</summary>
+    <p>A virtual private cloud (VPC) keeps Kite’s network separate. The <b>workers</b> subnet is the part Kite chose for these servers. A Hedgehog <b>VPCAttachment</b> assigns a server’s connection to a subnet.</p>
+    <div id="moveExample" hidden class="example">
+      <small>Example · A different server</small>
+      <p>A Connection can have more than one attachment. If server-05 still has staging alongside workers, its replacement is incomplete. Ask the configuration team to review the staging entry. A working link alone can’t settle the question.</p>
+      <p>Read the complete list for the requested Connection. Cite the staging entry if it remains. If only workers remains for that Connection, cite it and check the switch report before testing.</p>
+    </div>
+    <div id="originalExample" class="example">
+      <small>Example · A different worker</small>
+      <code>connection: server-05--unbundled--leaf-01<br/>subnet: kite-practice/workers</code>
+      <p>This entry is for <b>server-05</b>. Select it for a request for server-05 on this subnet. For server-09, keep looking. Only report no match after checking the complete list.</p>
+    </div>
+    <ol>
+      <li><b>Check the scope.</b> Context tells you which controller you’re reading. Use hall-01 and its default namespace. Confirm the subnet under VPC and the worker’s planned port under Connection.</li>
+      <li><b>Check the assignment.</b> Read Attachments. Only a complete list in the correct scope can show a missing match. A failed read leaves the answer open.</li>
+      <li><b>If it matches, check the switch.</b> The Agent reports its last heartbeat, applied configuration and port state. In this exercise it samples the port at each heartbeat. In a real lab, check when the port itself was sampled. At 12:10 UTC, accept reports from 12:07 through 12:10 inclusive. Match <code>generation</code> to <code>lastAppliedGen</code> and look for <code>admin</code> and <code>oper</code> both up on the planned port. Admin tells you whether the port is enabled. Oper tells you whether the switch saw a working link when it reported.</li>
+    </ol>
+    <p>Even a current match only clears the worker for a test. The test team still needs to verify access and tenant isolation.</p>
+    <button id="start">Open the first ticket ↓</button>
+  </details>
+  <noscript>Enable JavaScript for the simulated terminal.</noscript>
+  <section id="ticket" tabindex="-1">
+    <div class="line"><small id="number"></small><small>30 Dec 2026 · 12:10 UTC</small></div>
+    <p id="moveTask" hidden>Treat each snapshot independently. Read Context, VPC, Connection and Attachments each time. If the replacement is complete, check Agent before recommending tests. Your decisions change no records.</p>
+    <h2>Approved request · <span id="worker"></span></h2>
+    <div class="route" aria-label="Requested frontend connection">
+      <div><small>Worker</small><b id="host"></b></div><span>→</span>
+      <div><small>Switch port</small><b id="port"></b></div><span>→</span>
+      <div><small>Target subnet</small><b>kite-practice/workers</b></div>
+    </div>
+    <p hidden id="replace"><b>Replace</b> kite-practice/staging with kite-practice/workers on this Connection.</p>
+    <p>Expected Connection<code id="connection"></code></p>
+  </section>
+  <div class="grid">
+    <article>
+      <div class="line"><small>Read-only terminal</small><small id="count" role="status"></small></div>
+      <h2>Inspect the records</h2>
+      <p>Choose a record to fill in its command, then press <b>Read</b>. Or type a command. Work in any order. A dot marks a lookup you tried. You may need fewer than five.</p>
+      <div id="menu" aria-label="Fill a practice command" role="group">
+        {fixtures(examples[0]).map(row=><button data-read={row.id}>{row.label}</button>)}
+      </div>
+      <form id="terminal">
+        <label for="command">Practice command</label>
+        <textarea id="command" rows="2" maxlength="180" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="kubectl config current-context"></textarea>
+        <button id="run" class="primary">Read ↵</button>
+      </form>
+      <p id="error" role="status"></p>
+      <div hidden id="record">
+        <div class="line"><b id="label"></b><div class="view"><button id="yaml" aria-pressed="true">YAML</button><button id="compact" aria-pressed="false">Compact</button></div></div>
+        <p id="target"></p>
+        <pre tabindex="0" id="output" aria-label="Simulated output"></pre>
+        <p id="explain"></p>
+        <button id="again">↑ Choose another record</button>
+        <button id="review">Review handoff ↓</button>
+      </div>
+    </article>
+    <article id="result">
+      <small>Operator handoff</small>
+      <div id="choices">
+        <h2 id="reviewTitle" tabindex="-1">Which record supports your call?</h2>
+        <p id="citeHelp">Choose the attachment whose Connection and subnet match the request, or explain why you can’t cite one.</p>
+        <div id="request">
+          <small>Requested connection and subnet</small>
+          <code id="requestedName"></code>
+          <code>kite-practice/workers</code>
+        </div>
+        <p id="waiting">Read Attachments in the terminal to see what the controller returned.</p>
+        <fieldset id="evidence" hidden>
+          <legend id="listState"></legend>
+          <template id="entry">
+            <label>
+              <input type="radio" name="cite"/>
+              <span><b></b><code></code><code></code></span>
+            </label>
+          </template>
+          <div id="rows"></div>
+          <label><input type="radio" name="cite" value="absent"/><span id="absentLabel">Complete list, no matching entry</span></label>
+          <label><input type="radio" name="cite" value="unknown"/><span>No list returned, assignment unknown</span></label>
+        </fieldset>
+        <div id="switchCheck">
+          <small>Switch report · UTC</small>
+          <div class="observation">
+            <p id="noSample">No report read yet. Look up the Agent if the attachment matches.</p>
+            <div id="snapshot" hidden><code id="sample"></code></div>
+          </div>
+          <p>Use samples from 12:07:00 through 12:10:00, including both limits.</p>
+        </div>
+        <button id="lookups">↑ Return to records</button>
+        <h2>Who takes it from here?</h2>
+        <p>Choose the action your readings support.</p>
+        <div class="options">
+          <button data-action="test">Ask the test team to check access</button>
+          <button data-action="conflict" hidden>Ask configuration to review the existing subnet assignment</button>
+          <button data-action="missing">Flag a missing attachment to the configuration team</button>
+          <button data-action="retry">Ask the shift operator to repeat the attachment lookup</button>
+          <button data-action="stale">Ask switch operations for a fresh report</button>
+        </div>
+        <p id="hint" tabindex="-1" role="status"></p>
+      </div>
+      <div id="handoff" tabindex="-1" hidden>
+        <h2>Shift ticket</h2>
+        <p id="note"></p>
+        <p id="limit">This ticket records a recommendation. It changes no configuration, customer service or revenue.</p>
+        <button id="next" class="primary">Next worker →</button>
+        <a id="serviceTest" hidden href="../prove-service/">Separate practice · Review the test team’s results →</a>
+        <a id="tryMove" hidden href="?case=move">Next practice · Check a worker moving out of staging →</a>
+        <a id="finish" hidden href="../study/">Finish and return to engineering practice →</a>
+      </div>
+    </article>
+  </div>
+  <footer><a href="../trace/">Guided walkthrough</a><a href="./">Restart tickets</a><a href="../">Engineering path</a></footer>
+  <details><summary>About these records</summary>
+    <p>These are shortened, fictional examples. The compact view is a lesson summary. Only the five listed lookups are simulated. Input stays in this page and is never run on a system. The three-minute window is this exercise’s rule.</p>
+    <p><a href="https://docs.hedgehog.cloud/latest/user-guide/vpcs/">Hedgehog VPCs and attachments</a> · <a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/">kubectl get reference</a></p>
+  </details>
+</main>
+</Frame>
+<script>
+  import {tickets as standard,moves,reads,assess,notes} from '../attachment.mjs'
+  const el=(id:string)=>document.getElementById(id)!
+  const command=el('command') as HTMLTextAreaElement
+  const guide=el('guide') as HTMLDetailsElement
+  const params=new URLSearchParams(location.search)
+  const moving=params.get('case')==='move'
+  const tickets=moving?(params.get('first')==='2'?[...moves].reverse():moves):standard
+  if(moving){
+    for(const id of ['intro','meta','originalExample','start'])el(id).hidden=true
+    for(const id of ['moveIntro','moveTask','replace','moveExample'])el(id).hidden=false
+    document.querySelector<HTMLButtonElement>('[data-action="conflict"]')!.hidden=false
+    el('citeHelp').textContent='Cite the entry for the requested Connection, even if the subnet differs. A replacement requires workers and no staging entry on that Connection.'
+    el('absentLabel').textContent='Complete list, no entry for this Connection'
+    el('next').textContent='Try the other snapshot →'
+    el('beginMove').onclick=()=>{guide.open=false;focusTicket()}
+  }
+  let index=0,compact=moving&&matchMedia('(max-width:420px)').matches
+  let records=reads(tickets[index])
+  let current:typeof records[number]|undefined
+  const seen=new Set<string>()
+  const directions:Record<string,string>={
+    context:'Confirm hall-01. The simulated context uses the default namespace.',
+    vpc:'Find workers under subnets. The VPC name and subnet name form kite-practice/workers.',
+    attachments:moving?'Find the requested Connection. Which subnet does its attachment specify? Check the complete list for other entries on that Connection.':'Match the whole Connection name and the target subnet in the same entry. Check whether this read completed.',
+    connection:'Follow the server and switch fields to the two ends of the planned cable.',
+    agent:'Each simulated heartbeat includes a new port sample. Compare the heartbeat with the 12:07 cutoff, then compare generations and port states.'
+  }
+  function focusTicket(){
+    el('ticket').focus({preventScroll:true})
+    el('ticket').scrollIntoView({block:'start'})
+  }
+  function updateNotes(){
+    const {entries,sample}=notes(tickets[index],seen)
+    el('sample').textContent=sample.replace('2026-12-30T','').replace('Z',' UTC')
+    el('snapshot').hidden=!sample
+    el('noSample').hidden=!!sample
+    if(entries===undefined || !el('evidence').hidden)return
+    el('waiting').hidden=true
+    el('evidence').hidden=false
+    el('listState').textContent=entries?'Complete list · default':'Lookup timed out'
+    const rows=entries??[]
+    for(const item of moving&&index===1?[...rows].reverse():rows){
+      const template=el('entry') as HTMLTemplateElement
+      const label=template.content.firstElementChild!.cloneNode(true) as HTMLLabelElement
+      label.querySelector('input')!.value=item.name
+      label.querySelector('b')!.textContent='Attachment · '+item.name
+      const lines=label.querySelectorAll('code')
+      lines[0].textContent=item.connection
+      lines[1].textContent=item.subnet
+      el('rows').append(label)
+    }
+  }
+  function show(){
+    const t=tickets[index]
+    records=reads(t)
+    current=undefined
+    seen.clear()
+    el('rows').replaceChildren()
+    document.querySelectorAll<HTMLInputElement>('input[name=cite]').forEach(input=>input.checked=false)
+    el('evidence').hidden=el('snapshot').hidden=true
+    el('noSample').hidden=false
+    el('waiting').hidden=false
+    el('sample').textContent=el('listState').textContent=''
+    el('requestedName').textContent=t.connection
+    command.value=''
+    for(const id of ['error','hint','output','note'])el(id).textContent=''
+    el('record').hidden=el('handoff').hidden=true
+    el('choices').hidden=false
+    el('number').textContent=(moving?'Snapshot ':'Ticket ')+(index+1)+' of '+tickets.length+' · hall-01 / default'
+    el('worker').textContent=el('host').textContent=t.worker
+    el('port').textContent=t.leaf+' / '+t.port
+    el('connection').textContent=t.connection
+    el('count').textContent='0 of '+records.length+' attempted'
+    el('target').textContent='Requested: '+t.worker+' → '+t.leaf+'/'+t.port+' · kite-practice/workers'
+    records.forEach(row=>{
+      const b=document.querySelector<HTMLButtonElement>('[data-read="'+row.id+'"]')!
+      b.removeAttribute('data-tried')
+      b.setAttribute('aria-label',row.label)
+      b.onclick=()=>{
+        command.value=row.command
+        clearPreview()
+        if(!matchMedia('(pointer: coarse)').matches)command.focus({preventScroll:true})
+        el('run').scrollIntoView({block:'nearest'})
+      }
+    })
+  }
+  function clearPreview(){
+    el('record').hidden=true
+    el('error').textContent=el('hint').textContent=''
+  }
+  command.oninput=clearPreview
+  function render(){
+    if(!current)return
+    el('label').textContent=current.label+' · Simulated'
+    el('output').textContent=compact?current.compact:current.yaml
+    el('explain').textContent=directions[current.id]
+    el('yaml').setAttribute('aria-pressed',String(!compact))
+    el('compact').setAttribute('aria-pressed',String(compact))
+    el('record').hidden=false
+    el('output').scrollTop=0
+  }
+  el('yaml').onclick=()=>{compact=false;render()}
+  el('compact').onclick=()=>{compact=true;render()}
+  const normalize=(s:string)=>s.trim().replace(/[ \t]+/g,' ')
+  command.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(el('terminal') as HTMLFormElement).requestSubmit()}
+  }
+  el('terminal').onsubmit=e=>{
+    e.preventDefault()
+    const input=normalize(command.value)
+    current=records.find(row=>normalize(row.command)===input)
+    el('hint').textContent=''
+    if(!current){
+      el('record').hidden=true
+      el('error').textContent='This rehearsal supports the five lookups above in hall-01, default namespace. Choose a record to fill its command. Nothing ran.'
+      return
+    }
+    el('error').textContent=''
+    seen.add(current.id)
+    updateNotes()
+    el('count').textContent=seen.size+' of '+records.length+' attempted'
+    const b=document.querySelector<HTMLButtonElement>('[data-read="'+current.id+'"]')!
+    b.dataset.tried='yes'
+    b.setAttribute('aria-label',current.label+' · attempted')
+    render()
+    el('output').focus({preventScroll:true})
+    if(matchMedia('(max-width:860px) and (min-height:620px)').matches)
+      el('menu').scrollIntoView({block:'start'})
+    else el('record').scrollIntoView({block:'nearest'})
+  }
+  for(const b of document.querySelectorAll<HTMLButtonElement>('[data-action]')){
+    b.onclick=()=>{
+      const decision=b.dataset.action!
+      const cite=document.querySelector<HTMLInputElement>('input[name=cite]:checked')?.value
+      const result=assess(tickets[index],seen,decision,cite)
+      if(!result.ok){
+        const hint=el('hint')
+        const recite=moving && result.field==='citation' && !el('evidence').hidden
+        if(recite)el('evidence').before(hint)
+        else el('choices').append(hint)
+        hint.textContent=result.hint
+        if(recite)hint.focus({preventScroll:true})
+        hint.scrollIntoView({block:recite?'start':'nearest'})
+        return
+      }
+      el('choices').hidden=true
+      el('handoff').hidden=false
+      el('note').textContent=result.report
+      el('serviceTest').hidden=decision!=='test'
+      el('finish').hidden=index<tickets.length-1
+      el('next').hidden=!el('finish').hidden
+      el('tryMove').hidden=moving||el('finish').hidden
+      el('handoff').focus()
+    }
+  }
+  el('evidence').onchange=()=>{el('hint').textContent=''}
+  el('review').onclick=()=>{
+    const target=el('choices').hidden?el('handoff'):el('reviewTitle')
+    target.focus({preventScroll:true})
+    target.scrollIntoView({block:'start'})
+  }
+  el('lookups').onclick=el('again').onclick=()=>{
+    el('menu').querySelector('button')!.focus({preventScroll:true})
+    el('menu').scrollIntoView({block:'start'})
+  }
+  el('start').onclick=()=>{guide.open=false;focusTicket()}
+  el('next').onclick=()=>{index++;show();focusTicket()}
+  show()
+</script>
+<style>
+:global(body){margin:0;background:radial-gradient(ellipse at 15% 30%,#103049,transparent 55%),#08141f;color:#eff8ff;font:16px/1.48 system-ui;min-height:100vh;color-scheme:dark}
+main{width:min(1080px,92%);margin:auto;padding:26px 0 40px}
+main,main *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.05em;margin:10px 0 14px}
+h2{font-size:23px;letter-spacing:-.035em;margin:7px 0;line-height:1.2}
+p,ol{color:#bfd1de;max-width:94ch}
+p+p,li+li{margin-top:8px}
+em,a{color:#8deacc;font-style:normal}
+b{color:#eef6ff}
+small,.meta{font:650 12px/1.5 ui-monospace,monospace;color:#a9d5ff;text-transform:uppercase;letter-spacing:.8px}
+.meta{margin:12px 0}
+a{text-underline-offset:4px}
+details,article,#ticket{border-radius:16px;padding:clamp(15px,2vw,24px);border:1px solid #314b60;background:#102434}
+details{margin:12px 0 18px}
+summary{color:#a8dfff;font-weight:630;cursor:pointer}
+details[open] summary{margin-bottom:12px}
+.example{background:#0b1927;padding:14px 16px;border-left:3px solid #88dcc6;margin-top:16px}
+code,pre,textarea{font:15px/1.5 ui-monospace,monospace;color:#a2efdf;white-space:pre-wrap;overflow-wrap:anywhere}
+.example code{display:block;margin:6px 0}
+ol{padding-left:22px}
+#connection{display:block}
+#ticket{background:linear-gradient(120deg,#123048,#0c2730);scroll-margin:12px}
+.line,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.route{display:flex;align-items:center;gap:12px;margin:15px 0}
+.route div{background:#071923;border:1px solid #325369;border-radius:9px;padding:10px 14px;flex:1}
+.route b{display:block;overflow-wrap:anywhere}
+.route span{color:#89decd}
+.grid{display:grid;grid-template-columns:1.46fr 1fr;gap:16px;margin:16px 0;align-items:start}
+article{background:#0d1d2b}
+#menu,.view{display:flex;gap:6px;flex-wrap:wrap}
+#menu{margin:14px 0;scroll-margin:12px}
+#again,#review,#lookups{margin:12px 4px 6px 0}
+#reviewTitle{scroll-margin:14px}
+#request,#switchCheck{background:#061723;border-left:3px solid #8deacc;padding:10px;margin:12px 0}
+#result code{display:block;font-size:14px;overflow-wrap:anywhere}
+#switchCheck p,#waiting{font-size:15px;margin-top:6px}
+#evidence{padding:0;border:0;margin:15px 0 0;width:100%}
+#evidence legend{font-size:15px;color:#c3d7eb;font-weight:650;padding:0}
+#evidence label{display:flex;gap:8px;align-items:center;padding:9px;margin-top:6px;min-height:44px;border:1px solid #42617a;border-radius:10px;cursor:pointer;font-size:15px;font-weight:450}
+#evidence label:has(:checked){border-color:#8deacc;background:#143743}
+#evidence label:focus-within{outline:2px solid #ffd491;outline-offset:1px}
+#switchCheck .observation{min-height:66px}
+#noSample{margin-top:0!important}
+#evidence b{display:block;margin-bottom:2px}
+@media(max-width:360px){
+  #switchCheck .observation{min-height:78px}
+  #rows label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 8px}
+  #rows label span{display:contents}
+  #rows label code{grid-column:1/-1}
+}
+#evidence input{flex:none;margin:0;width:18px;height:18px;accent-color:#8deacc}
+@media(max-width:420px){#result code{font-size:13px}}
+button,textarea{border:1px solid #4b6880;border-radius:9px;padding:9px 11px}
+button{min-height:44px;color:white;background:#17334a;font:600 15px/1.35 system-ui;cursor:pointer}
+#menu button{flex:auto;font-size:14px;padding-inline:8px}
+#menu button::before{content:'•';visibility:hidden;margin-right:4px;color:#8deacc}
+#menu button[data-tried]::before{visibility:visible}
+#target{font-size:14px;color:#cbe4ff;margin-top:10px;overflow-wrap:anywhere}
+button:hover{border-color:#8deacc}
+button.primary,#start,button[aria-pressed=true]{background:#8deacc;color:#082333}
+button.primary:hover,#start:hover{background:#cdfef1}
+:focus-visible{outline:3px solid #ffd491;outline-offset:3px}
+#terminal{display:grid;grid-template-columns:1fr auto;gap:6px}
+label{grid-column:1/-1;font-weight:600}
+textarea,pre{background:#06121c;width:100%;font-size:15px}
+textarea{resize:vertical}
+#record{padding-top:14px;margin-top:16px;border-top:1px solid #314b60}
+pre{border:1px solid #2e4d62;border-radius:9px;padding:12px;line-height:1.48;margin:10px 0;tab-size:2;max-height:430px;overflow:auto}
+#explain,#limit{font-size:15px}
+.options{display:grid;gap:9px;margin-top:16px}
+.options button{text-align:left;padding:12px}
+#hint:not(:empty),#error:not(:empty){margin-top:12px;color:#ffcf88}
+#handoff a{display:block;padding:14px 0}
+#next{margin-top:16px;width:100%}
+#note{white-space:pre-line;overflow-wrap:anywhere}
+footer{border-top:1px solid #344f62;padding:10px 0}
+footer a{padding:10px 0}
+@media(max-width:860px){
+  .grid{grid-template-columns:1fr}
+  main{width:min(94%,630px);padding-top:15px}
+  .route{display:grid;grid-template-columns:1fr;gap:4px}
+  .route span{display:none}
+  .route div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;padding:6px 9px}
+  .route b{font-size:14px}
+  small,.meta{letter-spacing:.2px}
+  code,pre{font-size:13px}
+  textarea{font-size:16px}
+  #terminal{grid-template-columns:1fr}
+  h2{font-size:21px}
+}
+</style>

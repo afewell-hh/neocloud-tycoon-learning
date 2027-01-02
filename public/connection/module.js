@@ -162,7 +162,24 @@ window.addEventListener('beforeprint',diagrams);
 window.addEventListener('afterprint',diagrams);
 
 const rows=[["compute-017", "scaleout-nic-0-port-0", "scaleout-plane-a-leaf-01", "E1/17/1"], ["compute-017", "scaleout-nic-0-port-1", "scaleout-plane-b-leaf-01", "E1/17/1"], ["compute-017", "scaleout-nic-1-port-0", "scaleout-plane-a-leaf-01", "E1/17/2"], ["compute-017", "scaleout-nic-1-port-1", "scaleout-plane-b-leaf-01", "E1/17/2"], ["compute-017", "scaleout-nic-2-port-0", "scaleout-plane-a-leaf-02", "E1/17/1"], ["compute-017", "scaleout-nic-2-port-1", "scaleout-plane-b-leaf-02", "E1/17/1"], ["compute-017", "scaleout-nic-3-port-0", "scaleout-plane-a-leaf-02", "E1/17/2"], ["compute-017", "scaleout-nic-3-port-1", "scaleout-plane-b-leaf-02", "E1/17/2"], ["compute-017", "scaleout-nic-4-port-0", "scaleout-plane-a-leaf-03", "E1/17/1"], ["compute-017", "scaleout-nic-4-port-1", "scaleout-plane-b-leaf-03", "E1/17/1"], ["compute-017", "scaleout-nic-5-port-0", "scaleout-plane-a-leaf-03", "E1/17/2"], ["compute-017", "scaleout-nic-5-port-1", "scaleout-plane-b-leaf-03", "E1/17/2"], ["compute-017", "scaleout-nic-6-port-0", "scaleout-plane-a-leaf-04", "E1/17/1"], ["compute-017", "scaleout-nic-6-port-1", "scaleout-plane-b-leaf-04", "E1/17/1"], ["compute-017", "scaleout-nic-7-port-0", "scaleout-plane-a-leaf-04", "E1/17/2"], ["compute-017", "scaleout-nic-7-port-1", "scaleout-plane-b-leaf-04", "E1/17/2"], ["compute-021", "scaleout-nic-0-port-0", "scaleout-plane-a-leaf-01", "E1/21/1"], ["compute-021", "scaleout-nic-0-port-1", "scaleout-plane-b-leaf-01", "E1/21/1"], ["compute-021", "scaleout-nic-1-port-0", "scaleout-plane-a-leaf-01", "E1/21/2"], ["compute-021", "scaleout-nic-1-port-1", "scaleout-plane-b-leaf-01", "E1/21/2"], ["compute-021", "scaleout-nic-2-port-0", "scaleout-plane-a-leaf-02", "E1/21/1"], ["compute-021", "scaleout-nic-2-port-1", "scaleout-plane-b-leaf-02", "E1/21/1"], ["compute-021", "scaleout-nic-3-port-0", "scaleout-plane-a-leaf-02", "E1/21/2"], ["compute-021", "scaleout-nic-3-port-1", "scaleout-plane-b-leaf-02", "E1/21/2"], ["compute-021", "scaleout-nic-4-port-0", "scaleout-plane-a-leaf-03", "E1/21/1"], ["compute-021", "scaleout-nic-4-port-1", "scaleout-plane-b-leaf-03", "E1/21/1"], ["compute-021", "scaleout-nic-5-port-0", "scaleout-plane-a-leaf-03", "E1/21/2"], ["compute-021", "scaleout-nic-5-port-1", "scaleout-plane-b-leaf-03", "E1/21/2"], ["compute-021", "scaleout-nic-6-port-0", "scaleout-plane-a-leaf-04", "E1/21/1"], ["compute-021", "scaleout-nic-6-port-1", "scaleout-plane-b-leaf-04", "E1/21/1"], ["compute-021", "scaleout-nic-7-port-0", "scaleout-plane-a-leaf-04", "E1/21/2"], ["compute-021", "scaleout-nic-7-port-1", "scaleout-plane-b-leaf-04", "E1/21/2"]];
-for (const row of rows){const tr=document.querySelector('tbody').insertRow();for(const cell of row)tr.insertCell().textContent=cell}
+for(const row of rows){
+ const tr=$('offline').querySelector('tbody').insertRow();
+ for(const cell of row)tr.insertCell().textContent=cell;
+ const use=document.createElement('button');
+ use.type='button';
+ use.textContent='Use row';
+ use.setAttribute('aria-label','Use row for '+row[0]+' '+row[1]);
+ use.onclick=()=>{
+  $('sw').value=row[2];
+  $('port').value=row[3];
+  $('sw').dispatchEvent(new Event('input',{bubbles:true}));
+  $('offline').open=false;
+  const check=document.querySelector('#job button[type=submit]');
+  check.focus({preventScroll:true});
+  check.scrollIntoView({block:'center'});
+ };
+ tr.insertCell().append(use);
+}
 const matches=rows.filter(r=>r[0]==='compute-021'&&r[1]==='scaleout-nic-5-port-1');
 const byId=id=>document.getElementById(id), note=byId('note'),attempts=[];
 const equal=(s,t)=>s.trim().toLowerCase()===t.toLowerCase();
@@ -176,7 +193,7 @@ document.querySelector('form').onsubmit=e=>{
  attempts.push({attempt:attempts.length+1,switch:sw,port,switchOK,portOK,matched:switchOK&&portOK});
  byId('save').hidden=false;byId('complete').hidden=!(switchOK&&portOK);
  if(switchOK&&portOK) window.dispatchEvent(new Event('northstar:practice-complete'));
- note.textContent=switchOK&&portOK?'Both values match the map. The plan shows where the cable belongs. A live check would tell you whether the connection is up.':switchOK?'The switch matches. Check the complete side_b_interface value, including the final breakout number.':portOK?'The port matches. Recheck side_b_device for port 1 on this server. Include the plane and leaf number.':'Check that compute-021 and scaleout-nic-5-port-1 appear together on the row you are reading.';
+ note.textContent=switchOK&&portOK?'':switchOK?'The switch matches. Check the complete side_b_interface value, including the final breakout number.':portOK?'The port matches. Recheck side_b_device for port 1 on this server. Include the plane and leaf number.':'Check that compute-021 and scaleout-nic-5-port-1 appear together on the row you are reading.';
 };
 byId('save').onclick=()=>{const blob=new Blob([JSON.stringify({edition:4,labels:"training",revision:'9e39c73ae6d98d5f35e62640ad22240c9c462230',server:matches[0][0],adapterPort:matches[0][1],attempts},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Port-lookup-attempts.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
@@ -184,6 +201,11 @@ const pages=[...document.querySelectorAll('.page')],labels=['Topology','Server',
 let active=0;
 function go(i,scroll=true){
  active=i;
+ // Only remember which section this history entry was showing. A section
+ // never proves completion. Frame checks the saved practice separately.
+ if(scroll && (i===9 || history.state?.northstarWorkOrder)){
+  try{history.replaceState({...history.state,northstarWorkOrder:i===9},'')}catch{}
+ }
  pages.forEach((p,j)=>{p.hidden=i!==j;p.tabIndex=-1;$('steps').children[j].setAttribute('aria-current',i===j?'step':'false')});
  if(i!==2)$('film').pause();
  $('prev').hidden=i===0;$('next').hidden=i===9;
@@ -249,7 +271,19 @@ $('download').onclick=()=>{
  const data=[names,matches[0]].map(r=>r.join(',')).join('\r\n')+'\r\n';
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));link.download='Northstar-training-labels-9e39c73.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
-go(0,false);
+const resumeOrder=history.state?.northstarWorkOrder===true;
+go(resumeOrder?9:0,false);
+if(resumeOrder){
+ history.scrollRestoration='manual';
+ window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+  history.scrollRestoration='auto';
+  if(active!==9)return;
+  const prior=$('priorLookup');
+  const target=prior.hidden?$('job'):prior.querySelector('a');
+  target.focus({preventScroll:true});
+  (prior.hidden?target:prior).scrollIntoView({block:prior.hidden?'start':'center'});
+ }),{once:true});
+}
 
 
 const film=$('film');
@@ -336,8 +370,15 @@ function compareEnds(){
 compareEnds();
 const workForm=document.querySelector('form');
 workForm.addEventListener('submit',()=>{
- if(!$('complete').hidden)$('offline').open=false;
- requestAnimationFrame(()=>$('note').scrollIntoView({block:'center'}))
+ if($('complete').hidden){
+  $('note').scrollIntoView({block:'center'});
+  return;
+ }
+ $('offline').open=false;
+ $('record').open=false;
+ const link=$('complete').querySelector('a[data-return]');
+ link.focus({preventScroll:true});
+ $('complete').scrollIntoView({block:'center'});
 });
 const lookup=document.querySelector('#offline tbody');
 $('serverFilter').onchange=()=>{for(const tr of lookup.rows)tr.hidden=$('serverFilter').value!==''&&tr.cells[0].textContent!==$('serverFilter').value;lookup.closest('.scroll').scrollTop=0};
@@ -361,13 +402,11 @@ function pickNetwork(i){
  panTo(i)
 }
 [...$('scope').children].forEach((b,i)=>b.onclick=()=>pickNetwork(i));
-function updatePanHelp(){
- $('panHelp').textContent=$('atlas').classList.contains('zoomed')?'Swipe or scroll inside the diagram. Choose Fit diagram to return.':$('oneBox').getAttribute('aria-pressed')==='true'?'Start with one of Northstar’s 32 servers. Look up to see the two sets of switches, or planes, it connects to.':'All 32 servers connect to both planes. Find the A and B markers on each server.';
-}
+const clusterHint=$('zoomHint').textContent;
 $('zoom').onclick=()=>{
  const on=$('atlas').classList.toggle('zoomed');
  $('zoom').setAttribute('aria-pressed',on);$('zoom').textContent=on?'Fit diagram':'Enlarge';
- updatePanHelp();
+ $('zoomGuide').hidden=!on;
  panTo(network)
 };
 function showServer(single){
@@ -375,8 +414,9 @@ function showServer(single){
  for(const cls of ['allUnits','unitZoom','clusterMgmt','oneMgmt']){
   $('atlas').querySelector('.'+cls).setAttribute('display',single===['unitZoom','oneMgmt'].includes(cls)?'inline':'none');
  }
- $('zoomHint').textContent=single?'Eight scale-out network adapters (NICs), plus a separate BlueField-3 for the frontend and a baseboard management controller (BMC) port. Each NIC above the GPUs reaches both planes.':'Lines group links by function. Choose Show one server to see its separate interfaces.';
- updatePanHelp();
+ $('zoomHint').textContent=single?'Eight scale-out network adapters (NICs), plus a separate BlueField-3 for the frontend and a baseboard management controller (BMC) port. Each NIC above the GPUs reaches both planes.':clusterHint;
+ $('clusterGuide').hidden=single;
+ $('serverGuide').hidden=!single;
  compactView();
  pickNetwork(network)
 }
@@ -404,10 +444,10 @@ function compactView(){
  compact.innerHTML='<b class="whole">Scale-out / GPU Compute</b>'+
  ['A','B'].map((tag,j)=>'<div class="tile" data-net="'+(j+1)+'" style="color:'+(j?'#ffce7a':'#6ce7c6')+'"><b>Plane '+tag+'</b><i></i><i></i>Switches</div>').join('')+
  '<div class="whole">'+(single?'1 server · 8 scale-out NICs':'32 servers · 256 GPUs')+'<div class="unit">'+
- Array.from({length:single?8:32},(_,i)=>'<span>'+(single?i+1+'<br><small>A <em>B</em></small>':String(i+1).padStart(2,'0')+'<br><small>A <em>B</em></small>')+'</span>').join('')+'</div>Each server reaches A and B</div>'+
+ Array.from({length:single?8:32},(_,i)=>'<span>'+(single?i+1+'<br><small>A <em>B</em></small>':String(i+1).padStart(2,'0')+'<br><small>A <em>B</em></small>')+'</span>').join('')+'</div>Each '+(single?'adapter':'server')+' reaches A and B</div>'+
  '<div class="tile whole" data-net="5" style="color:#f4ecd6"><b>Scale-up · inside each server</b>8 GPUs · NVLink &amp; NVSwitch</div>'+
  '<div class="tile" data-net="3" style="color:#95c7ff"><b>Frontend</b>CPU Converged<i></i>'+(single?'BlueField-3<br>2 × 400G':'Clients &amp; storage')+'</div>'+
  '<div class="tile" data-net="4" style="color:#d6b2ff"><b>Out-of-band</b>Management<i></i>'+(single?'BMC port':'Hardware access')+'</div>';
 }
 $('oneBox').onclick=()=>showServer($('oneBox').getAttribute('aria-pressed')==='false');
-showServer(true);
+showServer(false);

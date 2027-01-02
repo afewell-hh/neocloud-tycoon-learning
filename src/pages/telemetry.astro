@@ -1,0 +1,220 @@
+---
+import Frame from '../components/Frame.astro'
+import {ports} from '../telemetry.mjs'
+import '../telemetry.css'
+const calls=[
+ ['traffic','Measured traffic','Report a recent nonzero sample.'],
+ ['empty','No matching series','Check the inventory and labels.'],
+ ['stale','Old observation','Request a newer reading.'],
+ ['zero','Measured zero','Report a recent zero sample.'],
+ ['multiple','Multiple sources','Resolve the collector labels.'],
+ ['error','Request failed','Retry the query.']
+]
+---
+<Frame title="A flat line in Hall 01" optional>
+<main>
+ <small>Northstar Compute &nbsp; / &nbsp; Hall 01 &nbsp; / &nbsp; Operations</small>
+ <section id="intro">
+  <h1 id="title" tabindex="-1">Did the traffic <em>stop?</em></h1>
+  <p>Kite Robotics sends batches of camera images to its AI service. At noon the shift lead notices that traffic into port E1/5 has fallen to zero. A worker on that port sends images to Kite’s service. Your manager wants to know whether the service stalled or the workers simply paused between batches.</p>
+  <div class="meta">Beginner · 5–8 min · Simulated monitoring · Practice only</div>
+  <div class="panel">
+   <header><strong>Inbound utilization</strong><small>leaf-01 &nbsp; / &nbsp; E1/5</small></header>
+   <svg viewBox="0 0 500 165" role="img" aria-label="Five minutes of inbound samples. Utilization initially varies and the last three readings are zero. The last sample is at 11:59:35 UTC.">
+    <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#56ebcb" stop-opacity=".3"/><stop offset="1" stop-color="#56ebcb" stop-opacity="0"/></linearGradient></defs>
+    <g stroke="#355066" stroke-dasharray="4 5"><path d="M54 18H475M54 73H475M54 128H475M475 18V128"/></g>
+    <path d="M54 128V84L96 52L138 79L180 37L222 66L264 55L306 94L348 128Z" fill="url(#fill)"/>
+    <path d="M54 84L96 52L138 79L180 37L222 66L264 55L306 94L348 128H440" fill="none" stroke="#70eacf" stroke-width="3"/>
+    <g fill="#70eacf">{[[54,84],[96,52],[138,79],[180,37],[222,66],[264,55],[306,94],[348,128],[390,128],[440,128]].map(([x,y])=><circle cx={x} cy={y} r="4"/>)}</g>
+    <g fill="#bed5e4" font-size="15"><text x="0" y="23">100%</text><text x="8" y="78">50%</text><text x="16" y="133">0%</text><text x="54" y="155">11:55</text><text x="475" y="155" text-anchor="end">12:00 UTC</text></g>
+    <g fill="#ffda90"><text x="445" text-anchor="end" y="65">Last sample</text><text x="445" y="85" text-anchor="end">11:59:35</text><path d="M440 91v25" stroke="#ffda90"/></g>
+   </svg>
+   <p>Each dot measures traffic entering this switch port as a percentage of its capacity. This kind of reading is called a <b>gauge</b>. The chart covers five minutes. The last dot tells you about one sample.</p>
+  </div>
+  <h2>Read the last dot</h2>
+  <p>At noon, the latest sample for E1/5 is 25 seconds old. You can report that it measured 0% at 11:59:35. The chart alone can’t tell you whether Kite tried to send images or whether its service worked.</p>
+  <p>Check E1/5 and five neighboring ports to see which readings you can trust. Other workers can be busy even if Kite’s service has stalled. Use each result to choose what you can tell the next shift.</p>
+  <button class="primary" id="begin">Inspect the six ports →</button>
+ </section>
+ <noscript>Enable JavaScript to use these simulated controls.</noscript>
+ <section id="desk" hidden>
+  <header><small id="progress"></small><small>12:00 UTC · Simulation</small></header>
+  <h2 id="target" tabindex="-1"></h2>
+  <p>Match the port selector to the ticket. It keeps your last selection. Then check the response, the labels and the age of each sample.</p>
+  <details open id="guide"><summary>How to read this panel</summary>
+   <p>The inventory lists six interfaces on switch <b>leaf-01</b>. A selector filters stored measurements by labels such as switch and interface. A collector sends those measurements to the monitoring system.</p>
+   <p>A successful query can return no series, one series or several. Check the collector names before combining results. An error means the request itself failed.</p>
+   <p>For this exercise, a reading up to <b>90 seconds old</b> counts as recent. Use the traffic sample’s own time. A switch heartbeat tells you when the switch checked in. Each traffic sample has its own timestamp.</p>
+  </details>
+  <div class="grid">
+   <article class="panel">
+    <small>Inbound gauge · leaf-01</small>
+    <div class="select"><label for="port">Interface</label><select id="port">{ports.map(port=><option>{port}</option>)}</select><button class="primary" id="read">Run query</button></div>
+    <details><summary>Inspect the simulated PromQL</summary>
+     <p>PromQL is the language used to query Prometheus. Read the gauge and its age at the same evaluation time. Subtracting the sample timestamp from the evaluation time gives its age in seconds.</p>
+     <pre id="prom"></pre>
+     <p>These examples use fictional labels and percentage values. No network request runs. <a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#timestamp">Prometheus functions</a></p>
+    </details>
+    <div id="result" hidden>
+     <h3 id="scope" tabindex="-1"></h3>
+     <p hidden role="status" id="mismatch"></p>
+     <header><small id="status"></small><div><button id="summary" aria-pressed="true">Panel</button> <button id="raw" aria-pressed="false">Records</button></div></header>
+     <div id="cards"></div>
+     <pre id="detail" hidden></pre>
+     <p>At 12:00 UTC, samples from 11:58:30 through noon count as recent.</p>
+    </div>
+   </article>
+   <article>
+    <div id="choices">
+     <h3 id="question"></h3>
+     <div class="choices">{calls.map(([id,label,note])=><button data-call={id}><b>{label}</b><span>{note}</span></button>)}</div>
+     <p role="status" id="hint"></p>
+    </div>
+    <div id="accepted" class="panel" tabindex="-1" hidden>
+     <small>Operator handoff</small><h3 id="which"></h3><p id="report"></p>
+     <button class="primary" id="next">Next port →</button>
+    </div>
+   </article>
+  </div>
+ </section>
+ <section id="ceo" hidden>
+  <small>Northstar · CEO desk</small>
+  <h2 tabindex="-1" id="decision">Does Northstar owe Kite a credit?</h2>
+  <p>You’ve just received the operator’s report. Kite pays for access to the service even between batches. In this practice agreement, a verified period of service unavailability can qualify for a credit. A credit would reduce Kite’s bill. No one has yet checked whether a batch was scheduled during the quiet period.</p>
+  <div class="panel"><small>Shift summary · 12:00 UTC</small><div id="recap"></div></div>
+  <div id="actions" class="choices">
+   <button id="credit">Issue a credit from the first zero through noon</button>
+   <button id="verify">Ask for Kite’s timed service checks and the applicable credit terms</button>
+   <button id="dismiss">Close the inquiry because another port saw traffic</button>
+  </div>
+  <p id="feedback" role="status"></p>
+  <div id="close" class="panel" tabindex="-1" hidden>
+   <h3>Hold the decision open</h3>
+   <p>Kite could be between batches, or the service could have failed. Confirm when Kite expected a batch, which path it used and when the test team saw requests succeed or fail. Compare that interval with the contract before calculating any adjustment.</p>
+   <p>Practice complete. No change to Northstar’s cash, service or credentials.</p>
+   <p><a href="../panel/">Next shift · Inspect a blank dashboard →</a></p>
+   <a href="../prove-service/">Practice reading the tenant tests →</a>
+  </div>
+ </section>
+ <footer><a href="../study/">Engineering practice</a><button id="reset">Restart exercise</button></footer>
+</main>
+</Frame>
+<script>
+ import {ports,query,assess} from '../telemetry.mjs'
+ const el=(id:string)=>document.getElementById(id)!
+ const port=el('port') as HTMLSelectElement
+ const guide=el('guide') as HTMLDetailsElement
+ let i=0,raw=false,read:ReturnType<typeof query>=null
+ const focus=(id:string)=>{
+  el(id).focus({preventScroll:true})
+  el(id).scrollIntoView({block:id==='scope'||id==='decision'?'start':'nearest'})
+ }
+ const update=()=>{
+  read=null
+  el('result').hidden=true
+  el('hint').textContent=''
+  const gauge='fabric_agent_interface_in_utilization{hostname="leaf-01",interface="'+port.value+'"}'
+  el('prom').textContent=gauge+'\n\ntime() - timestamp('+gauge+')'
+ }
+ function ticket(){
+  update()
+  el('intro').hidden=el('accepted').hidden=true
+  el('desk').hidden=el('choices').hidden=false
+  port.disabled=false
+  ;(el('read') as HTMLButtonElement).disabled=false
+  el('progress').textContent='Port '+(i+1)+' of '+ports.length+' · leaf-01'
+  el('target').textContent='Check '+ports[i]+' on leaf-01'
+  el('question').textContent='What can you report for '+ports[i]+'?'
+  if(i)guide.open=false
+  el('target').focus({preventScroll:true})
+  el('desk').scrollIntoView({block:'start'})
+ }
+ function view(){
+  el('summary').setAttribute('aria-pressed',String(!raw))
+  el('raw').setAttribute('aria-pressed',String(raw))
+  el('cards').hidden=raw
+  el('detail').hidden=!raw
+ }
+ el('begin').onclick=ticket
+ port.onchange=update
+ el('summary').onclick=()=>{raw=false;view()}
+ el('raw').onclick=()=>{raw=true;view()}
+ el('read').onclick=()=>{
+  update()
+  read=query(port.value)
+  if(!read)return
+  const {samples,error}=read
+  el('scope').textContent='Target '+ports[i]+' · Selected '+port.value
+  el('mismatch').hidden=port.value===ports[i]
+  el('mismatch').textContent=port.value===ports[i]?'':'Different port. Select '+ports[i]+' and run the query again before reporting.'
+  el('status').textContent=error||'Success · '+samples.length+' series'
+  el('cards').replaceChildren()
+  el('cards').textContent=error?'No response received.':samples.length?'':'No series matched the selector.'
+  for(const row of samples){
+   const card=document.createElement('div')
+   const value=document.createElement('strong')
+   value.textContent=row.value+'%'
+   const info=document.createElement('span')
+   info.textContent='leaf-01 / '+row.port+' · '+row.collector+'\n'+row.time+' UTC · '+row.age+' seconds old'
+   card.append(value,info)
+   el('cards').append(card)
+  }
+  el('detail').textContent=JSON.stringify(read,null,2)
+  view()
+  el('result').hidden=false
+  focus('scope')
+ }
+ for(const button of document.querySelectorAll<HTMLButtonElement>('[data-call]')){
+  button.onclick=()=>{
+   const result=assess(ports[i],port.value,read,button.dataset.call)
+   if(!result.ok){
+    el('hint').textContent=result.hint
+    el('hint').scrollIntoView({block:'nearest'})
+    return
+   }
+   el('choices').hidden=true
+   el('accepted').hidden=false
+   port.disabled=true
+   ;(el('read') as HTMLButtonElement).disabled=true
+   el('which').textContent=ports[i]+' · '+button.querySelector('b')!.textContent
+   el('report').textContent=result.report
+   const item=document.createElement('details')
+   const label=document.createElement('summary')
+   const note=document.createElement('p')
+   label.textContent=el('which').textContent
+   note.textContent=result.report
+   item.append(label,note)
+   el('recap').append(item)
+   el('next').textContent=i===ports.length-1?'Brief the CEO →':'Next port →'
+   focus('accepted')
+  }
+ }
+ el('next').onclick=()=>{
+  if(++i<ports.length)return ticket()
+  el('desk').hidden=true
+  el('ceo').hidden=false
+  focus('decision')
+ }
+ for(const [id,msg] of [
+  ['credit','A zero could also occur between batches. Which records would show when Kite lost access?'],
+  ['dismiss','Another port could be handling a different job. What evidence would establish whether Kite had access?']
+ ]){
+  el(id).onclick=()=>{el('feedback').textContent=msg;el('feedback').scrollIntoView({block:'nearest'})}
+ }
+ el('verify').onclick=()=>{
+  el('actions').hidden=el('feedback').hidden=true
+  el('close').hidden=false
+  focus('close')
+ }
+ el('reset').onclick=()=>{
+  i=0;raw=false;port.selectedIndex=0;guide.open=true
+  update()
+  el('recap').replaceChildren()
+  el('feedback').textContent=''
+  for(const id of ['intro','actions','feedback'])el(id).hidden=false
+  for(const id of ['desk','accepted','ceo','close'])el(id).hidden=true
+  el('prom').closest('details')!.open=false
+  el('title').focus({preventScroll:true})
+  window.scrollTo(0,0)
+ }
+</script>

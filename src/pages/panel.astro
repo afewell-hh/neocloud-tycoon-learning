@@ -1,0 +1,197 @@
+---
+import Frame from '../components/Frame.astro'
+import '../panel.css'
+const choices=[
+ ['gap','Check collection coverage','Both reads succeeded without a series.'],
+ ['sample','Report the measured zero','Both reads confirm zero at one sample.'],
+ ['failure','Retry a failed request','Report persistent query failures.'],
+ ['access','Ask the dashboard owner','Share the direct read and request panel verification.'],
+ ['dispatch','Dispatch a technician','Report a confirmed physical fault.']
+]
+---
+<Frame title="A blank panel in Hall 01" optional>
+<main>
+ <header><small>Northstar Compute · Hall 01</small><small>Beginner · 6–8 min · Simulation</small></header>
+ <h1 id="title" tabindex="-1">Should we send <em>a technician?</em></h1>
+ <p>Kite Robotics uses Northstar’s servers to process camera images. You’re the network operator. The shift lead sees a blank traffic chart and wonders if a cable has failed. Before anyone goes to the rack, check which port the dashboard actually asked about.</p>
+ <details id="help">
+  <summary>How to read a blank panel</summary>
+  <p>Each worker connects to a numbered port on a switch. A collector sends measurements to Prometheus, a database that stores readings over time. The dashboard requests a series of readings for a particular switch, port and time range.</p>
+  <p>Imagine the ticket says port 8, but a saved dashboard still asks for port 4. A blank result for port 4 tells you nothing about port 8. Inspect the request, correct the selection and compare it with a query made directly from the ticket.</p>
+  <p>A 60-second step asks for a reading every minute. The stored sample may be a few seconds older than that minute. A successful query with no matching series gives you no value. A measured zero is a value. A timeout leaves the query unanswered. If the inspector is unavailable, get help from someone with access.</p>
+ </details>
+ <noscript>Enable JavaScript for this simulated dashboard.</noscript>
+ <section id="ticket" tabindex="-1">
+  <div><small id="step"></small><h2 id="target"></h2></div>
+  <div><b>11:45–12:00 UTC</b><p id="brief"></p></div>
+ </section>
+ <div class="desk">
+  <article>
+   <header><h2>Inbound utilization</h2><small>Simulated panel</small></header>
+   <p>Traffic entering the switch, as a percentage of port capacity.</p>
+   <div class="filters">
+    <label>Switch<select id="device"><option>leaf-01</option><option>leaf-02</option></select></label>
+    <label>Interface<select id="port">{['E1/1','E1/5','E1/7','E1/9','E1/12'].map(v=><option>{v}</option>)}</select></label>
+    <label>Range · UTC<select id="window"><option value="earlier">11:15–11:30</option><option value="ticket">11:45–12:00</option></select></label>
+   </div>
+   <div class="plot">
+    <div id="blank"></div>
+    <svg id="plot" viewBox="0 0 480 125" aria-hidden="true">
+     <path id="line" fill="none" stroke="#7ef1cd" stroke-width="3"/>
+     <circle id="last" cx="470" r="5" fill="#ffdc8b"/>
+    </svg>
+    <div class="labels"><span id="from"></span><strong id="value"></strong><span id="to"></span></div>
+   </div>
+   <p id="instruction"></p>
+   <button class="primary" id="inspect">Inspect panel request</button>
+   <section id="panelRead" tabindex="-1" hidden>
+    <div class="reading"><b>Panel inspector</b><p id="panelText"></p>
+     <details id="details"><summary>View query and labels</summary><pre id="expr"></pre></details>
+    </div>
+    <p id="mismatch" class="warn" hidden></p>
+    <button id="correct" hidden>Return to the filter ↑</button>
+   </section>
+  </article>
+  <article>
+   <h2>Check the ticket directly</h2>
+   <p>Run a separate query using the ticket’s port and time. This bypasses saved dashboard settings. Both checks still rely on the same monitoring system.</p>
+   <div id="directTarget"></div>
+   <button id="compare">Run ticket query</button>
+   <section tabindex="-1" id="direct" hidden>
+    <div class="reading"><b>Direct query</b><p id="directText"></p></div>
+    <button id="control">Compare neighboring port E1/7</button>
+    <p id="neighbor" role="status"></p>
+   </section>
+  </article>
+ </div>
+ <section id="decision">
+  <h2 id="ask"></h2>
+  <p>Choose the action supported by the current panel request and your direct check.</p>
+  <div class="choices">{choices.map(([id,label,note])=><button data-call={id}><b>{label}</b><span>{note}</span></button>)}</div>
+  <p role="status" class="warn" id="hint"></p>
+ </section>
+ <article id="report" hidden tabindex="-1">
+  <small>Shift handoff</small>
+  <p id="note"></p>
+  <button id="next" class="primary">Next ticket →</button>
+  <div id="finish" hidden>
+   <h2>What would justify a site visit?</h2>
+   <p>A missing chart alone never confirmed a cable fault. Get a recent switch reading and a check at the mapped worker. If those indicate a link failure, send the exact endpoints and times to the site team. Verify Kite’s service separately.</p>
+   <p><a href="../report/">Next shift · Write the incident report →</a></p>
+   <a href="../trace/">Trace a worker to its switch port →</a>
+  </div>
+ </article>
+ <footer><a href="../study/">Engineering practice</a><button id="reset">Restart exercise</button></footer>
+ <details>
+  <summary>About this exercise</summary>
+  <p>Four independent fictional tickets. Results, percentages and times are simulated. Each chart with data shows one evaluation per minute. The tickets cover different days. The inspector shows the time of the underlying sample at the last evaluation. The monitoring system has data from 11:42 UTC in these examples. The controls illustrate an operator workflow. They make no live queries and award no credit.</p>
+  <p><a href="https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/panel-inspector/">Grafana panel inspector</a> · <a href="https://prometheus.io/docs/prometheus/latest/querying/api/#range-queries">Prometheus range queries</a></p>
+ </details>
+</main>
+</Frame>
+<script>
+ import {cases,lookup,decide,scopeFor,mismatch} from '../panel.mjs'
+ const el=(id:string)=>document.getElementById(id)!
+ const sel=(id:string)=>el(id) as HTMLSelectElement
+ const btn=(id:string)=>el(id) as HTMLButtonElement
+ const set=(id:string,text:string)=>{el(id).textContent=text}
+ const focus=(id:string)=>{el(id).focus({preventScroll:true});el(id).scrollIntoView({block:'nearest'})}
+ const fields=['device','port','window']
+ const scope=()=>({device:sel('device').value,port:sel('port').value,window:sel('window').value})
+ const range=(s:ReturnType<typeof scope>)=>s.window==='ticket'?['11:45','12:00']:['11:15','11:30']
+ let i=0,inspected=false,compared=false
+ function describe(s:ReturnType<typeof scope>,r:ReturnType<typeof lookup>){
+  if(r.status==='denied')return 'Your account lacks permission to inspect this panel. The request and its response are unknown.'
+  const result=r.status==='empty'?'Success · no matching series.':r.status==='error'?'Request timed out. No response.':
+   'Success · 1 series. Final evaluation used '+r.value+'% sampled at '+r.time+' UTC.'
+  return 'Hall 01 Prometheus · '+s.device+' / '+s.port+' · '+range(s).join('–')+' UTC · 60 s step · inbound %. '+result
+ }
+ function draw(){
+  inspected=compared=false
+  for(const id of ['mismatch','panelRead','direct'])el(id).hidden=true
+  for(const id of ['hint','neighbor','directText','panelText'])set(id,'')
+  ;(el('details') as HTMLDetailsElement).open=false
+  const s=scope(),r=lookup(i,s)
+  const [from,to]=range(s)
+  set('from',from);set('to',to)
+  el('plot').toggleAttribute('hidden',r.status!=='sample')
+  el('blank').hidden=r.status==='sample'
+  set('blank',r.status==='error'?'Query error':'No data')
+  set('value',r.status==='sample'?'Last · '+r.value+'%':'')
+  if(r.status==='sample'){
+   const points=[30,38,27,31,49,34,24,41,45,28,14,23,17,8,16,r.value]
+   el('line').setAttribute('d',points.map((v,k)=>(k?'L':'M')+(5+31*k)+' '+(116-v)).join(' '))
+   el('last').setAttribute('cy',String(116-r.value))
+  }
+  set('instruction',sel('port').disabled?'Inspect the saved request first.':'Inspect this selection, then run the ticket query again.')
+ }
+ function start(){
+  const c=cases[i],target='leaf-01 / '+c.target
+  set('step','Ticket '+(i+1)+' of '+cases.length+' · '+['Dec 30','Dec 31','Jan 1','Jan 2'][i])
+  set('target',target);set('brief',c.brief)
+  set('ask','What will you report for '+target+'?')
+  set('directTarget',target+' · 11:45–12:00 UTC')
+  for(const id of fields){sel(id).value=c.start[id];sel(id).disabled=true}
+  el('report').hidden=true;el('decision').hidden=false
+  btn('compare').disabled=btn('inspect').disabled=false
+  draw()
+ }
+ for(const id of fields)sel(id).onchange=draw
+ btn('inspect').onclick=()=>{
+  const s=scope(),r=lookup(i,s)
+  inspected=true
+  set('hint','')
+  for(const id of fields)sel(id).disabled=r.status==='denied'
+  set('instruction',r.status==='denied'?'The filters are locked for this panel.':'Change a filter to refresh the chart. Inspect again after each change.')
+  set('panelText',describe(s,r))
+  el('details').hidden=r.status==='denied'
+  set('expr',r.status==='denied'?'':'fabric_agent_interface_in_utilization{hostname="'+s.device+'",interface="'+s.port+'"}\n\n'+
+   (r.status==='sample'?'Returned labels · hostname='+s.device+' · interface='+s.port+' · collector=collector-a':r.status==='error'?'Labels unknown. The request timed out.':'No series matched the requested labels.'))
+  const warning=mismatch(i,s)
+  el('correct').hidden=el('mismatch').hidden=!warning
+  btn('correct').onclick=()=>{
+   const expected=scopeFor(i)
+   const field=fields.find(id=>s[id]!==expected[id])
+   if(field)focus(field)
+  }
+  set('mismatch',warning)
+  el('panelRead').hidden=false
+  focus('panelRead')
+ }
+ btn('compare').onclick=()=>{
+  const target=scopeFor(i)
+  compared=true
+  set('hint','')
+  set('directText',describe(target,lookup(i,target,true)))
+  el('direct').hidden=false
+  focus('direct')
+ }
+ btn('control').onclick=()=>{
+  const s={...scopeFor(i),port:'E1/7'}
+  set('neighbor',describe(s,lookup(i,s,true))+' This shows that another port reported. Coverage for '+cases[i].target+' must be checked separately.')
+  el('neighbor').scrollIntoView({block:'nearest'})
+ }
+ for(const b of document.querySelectorAll<HTMLButtonElement>('[data-call]')){
+  b.onclick=()=>{
+   const result=decide(i,scope(),inspected,compared,b.dataset.call)
+   if(!result.ok){set('hint',result.hint);el('hint').scrollIntoView({block:'nearest'});return}
+   for(const id of fields)sel(id).disabled=true
+   btn('compare').disabled=btn('inspect').disabled=true
+   el('decision').hidden=true
+   el('report').hidden=false
+   set('note',result.note)
+   el('next').hidden=i===cases.length-1
+   el('finish').hidden=!el('next').hidden
+   focus('report')
+  }
+ }
+ btn('next').onclick=()=>{i++;start();el('ticket').focus({preventScroll:true});el('ticket').scrollIntoView({block:'start'})}
+ btn('reset').onclick=()=>{
+  i=0
+  for(const d of document.querySelectorAll('details'))d.open=false
+  start()
+  el('title').focus({preventScroll:true})
+  window.scrollTo(0,0)
+ }
+ start()
+</script>

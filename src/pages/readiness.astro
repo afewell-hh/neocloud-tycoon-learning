@@ -1,0 +1,251 @@
+---
+import Frame from '../components/Frame.astro'
+import {cases,assess} from '../readiness.mjs'
+
+const tickets=[cases[0][0],...cases.flatMap(set=>set.slice(1))]
+const checks=[
+  ['fresh','Heartbeat age','0–180 s','Over 180 s'],
+  ['matched','Generations','Match','Differ'],
+  ['up','Admin and oper','Both up','One or both down']
+]
+---
+<Frame title="Check frontend readiness" optional>
+<main>
+  <small>NORTHSTAR &nbsp; / &nbsp; HALL 01 &nbsp; / &nbsp; HANDOVER</small>
+  <h1>Can Kite start frontend tests?</h1>
+  <p>The crew checked the cables and peer identities. You decide which servers can move on to tests of Kite’s private access.</p>
+  <small>Simulation · No path marks or payment</small>
+  <noscript>Enable JavaScript to work the tickets after the example.</noscript>
+  {tickets.map((t,i)=>{
+    const {endpoint,age,fresh,matched,up,action}=assess(t)
+    const number=i?(i-1)%4+1:0
+    const note=!fresh?'Request a fresh Agent report. Check all three conditions again.':
+      !matched?'Recheck the Agent until it reports the requested generation. Confirm freshness and both port states again.':
+      !up?'Ask the crew to check the link. Require a fresh report with matching generations and both states up.':
+      'Verify the network attachment, then test that Kite gets a reply and another tenant is blocked. Only Kite can accept service.'
+    return (
+    <section hidden={i!==0} data-set={i>4?2:i?1:0}>
+      {i===0 && <small data-ticket-set></small>}
+      <header><h2 tabindex="-1">Server {t.host}</h2><small>{i?'Ticket '+number+' of 4':'Worked example'}</small></header>
+      <div class="grid">
+        <div>
+          <article>
+            <h3>Connection · planned cable</h3>
+            <div class="trace">
+              {i===0 ? <>
+                <span>Server<code>server-{t.host}/enp2s1</code></span>
+                <i aria-hidden="true"></i>
+                <span>Switch<code>{endpoint}</code></span>
+              </> : <>
+                <button data-end="server" aria-pressed="false">Server<code>server-{t.host}/enp2s1</code></button>
+                <i aria-hidden="true"></i>
+                <button data-end="switch" aria-pressed="false">Switch<code>{endpoint}</code></button>
+              </>}
+            </div>
+            <h3>Agent · {t.leaf}<span>Now 10:09:00 UTC</span></h3>
+            <dl>
+              <dt>Heartbeat</dt><dd>{t.heartbeat} UTC</dd>
+              <dt>Requested generation</dt><dd>{t.requested}</dd>
+              <dt>Applied generation</dt><dd>{t.applied}</dd>
+              <dt>{t.port} · admin / oper</dt><dd>{t.admin} / {t.oper}</dd>
+            </dl>
+          </article>
+          <details>
+            <summary>Field names and exercise rules</summary>
+            <p>All times are 30 Dec 2026 UTC. Each ticket stands alone. In this replay the port sample and Agent heartbeat (<code>status.lastHeartbeat</code>) share a timestamp. The exercise allows an age of 0 to 180 seconds inclusive.</p>
+            <p>Match the Connection’s <code>spec.unbundled.link.switch.port</code> to the Agent name and interface. Compare <code>metadata.generation</code> with <code>status.lastAppliedGen</code> on that same Agent. Check both states under <code>status.state.interfaces</code>.</p>
+            <a href="../inspect/">Read a full YAML example →</a>
+          </details>
+        </div>
+        {i===0 ? <div>
+          <h3>Follow the switch end</h3>
+          <p>The Connection names the intended switch <b>leaf-01</b> and port <b>E1/7</b>. Read that switch’s Agent report.</p>
+          <ol>
+            <li><b>Age.</b> The heartbeat is 35 seconds old. We allow up to 180 seconds, including 180.</li>
+            <li><b>Revision.</b> The Agent applied generation 41, exactly what was requested.</li>
+            <li><b>Port.</b> Admin up means enabled. Oper up means the link was live at that reading.</li>
+          </ol>
+          <p>All three pass. Start access tests. If any check fails, hold that host for another observation. A live link alone cannot establish tenant access.</p>
+          <button data-next>Open the first ticket →</button>
+        </div> : <form autocomplete="off">
+          <h3>File your handoff</h3>
+          <p>Select a cable end or type it here.</p>
+          <label>Switch endpoint
+            <input name="endpoint" data-answer={endpoint} placeholder="leaf-NN/E1/N" autocapitalize="off" spellcheck="false" required maxlength="40"/>
+          </label>
+          {checks.map(([key,label,yes,no])=>
+            <label>{label}
+              <select name={key} required data-answer={String({fresh,matched,up}[key])}>
+                <option value="">Choose…</option>
+                <option value="true">{yes}</option>
+                <option value="false">{no}</option>
+              </select>
+            </label>
+          )}
+          <label>Next action
+            <select name="action" required data-answer={action}>
+              <option value="">Choose…</option>
+              <option value="hold">Hold for recheck</option>
+              <option value="test">Start tests</option>
+              <option value="clear">Accept service</option>
+            </select>
+          </label>
+          <button>Check handoff</button>
+          <div role="status"></div>
+        </form>}
+      </div>
+      {i>0 && <aside tabindex="-1" hidden>
+        <small data-result></small>
+        <h3>Server {t.host} · {action==='test'?'Start tests':'Hold'}</h3>
+        <p>{endpoint} · {t.heartbeat} UTC ({age} s old) · Applied {t.applied} of {t.requested} · {t.admin} / {t.oper}</p>
+        <p>{note}</p>
+        {number<4 ? <button data-next>Next ticket →</button> :
+          <div>
+            <h3>Shift log · Four hosts reviewed</h3>
+            <ul></ul>
+            <p>These decisions authorize tests or rechecks only. No traffic was sent.</p>
+            <p><a href="../prove-service/">Check the worker’s address and access →</a></p>
+            <a href="../isolation/">Practice the tenant tests →</a>
+          </div>}
+      </aside>}
+    </section>)
+  })}
+  <footer><a href="../">Engineering path</a><a href="../study/">Study catalog</a><a id="repeat" href="?set=2">Try different hosts</a></footer>
+</main>
+</Frame>
+<script>
+  const set=new URLSearchParams(location.search).get('set')==='2'?'2':'1'
+  document.querySelector('[data-ticket-set]')!.textContent=set==='2'
+    ?'Ticket set 2 · Same example, new hosts':'Ticket set 1 · Four hosts'
+  if(set==='2')document.querySelector('a#repeat')!.setAttribute('href','./')
+  const steps=[...document.querySelectorAll<HTMLElement>('section[data-set="0"],section[data-set="'+set+'"]')]
+  const hints:Record<string,string>={
+    endpoint:'Copy the complete switch end, including the leaf name and port.',
+    fresh:'Subtract heartbeat time from 10:09:00. Exactly three minutes still counts.',
+    matched:'Compare requested and applied numbers in the same Agent report.',
+    up:'Read both interface states. An enabled port can still have no live link.',
+    action:'Start tests only when the report is fresh, generations match and both states are up. Service acceptance belongs to Kite.'
+  }
+  const log:string[]=[]
+  steps.forEach((step,i)=>{
+    const next=step.querySelector<HTMLButtonElement>('[data-next]')
+    if(next)next.onclick=()=>{
+      step.hidden=true
+      const target=steps[i+1]
+      target.hidden=false
+      target.querySelector('h2')!.focus({preventScroll:true})
+      target.scrollIntoView()
+    }
+    const form=step.querySelector('form')
+    if(!form)return
+    const fields=[...form.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-answer]')]
+    const endpoint=form.querySelector('input')!
+    const ends=step.querySelectorAll<HTMLButtonElement>('[data-end]')
+    function syncEnds(){
+      for(const end of ends){
+        end.setAttribute('aria-pressed',String(endpoint.value.trim()===end.querySelector('code')!.textContent))
+      }
+    }
+    endpoint.addEventListener('input',syncEnds)
+    for(const end of ends)end.onclick=()=>{
+      endpoint.value=end.querySelector('code')!.textContent!
+      syncEnds()
+      form.querySelector('[role=status]')!.textContent=''
+      endpoint.scrollIntoView({block:'nearest'})
+    }
+    let attempts=0
+    form.onsubmit=e=>{
+      e.preventDefault()
+      attempts++
+      const wrong=fields.find(f=>f.value.trim()!==f.dataset.answer)
+      if(wrong){
+        form.querySelector('[role=status]')!.textContent=hints[wrong.name]
+        wrong.focus()
+        form.scrollIntoView({block:'nearest'})
+        return
+      }
+      for(const end of ends)end.disabled=true
+      form.hidden=true
+      step.classList.add('reviewed')
+      const note=step.querySelector('aside')!
+      note.hidden=false
+      const result=attempts===1?'First try':'Revised'
+      note.querySelector('[data-result]')!.textContent=result
+      log.push(note.querySelector('h3')!.textContent+' · '+result)
+      const list=note.querySelector('ul')
+      if(list)for(const line of log){
+        const item=document.createElement('li')
+        item.textContent=line
+        list.append(item)
+      }
+      note.focus({preventScroll:true})
+      note.scrollIntoView({block:'nearest'})
+    }
+  })
+</script>
+<style>
+:global(body){margin:0;background:radial-gradient(ellipse at top right,#133447,transparent 60%),#081620;color:#eff9ff;font:16px/1.45 system-ui;min-height:100vh}
+main{max-width:940px;margin:auto;padding:clamp(14px,3vw,34px)}
+[hidden]{display:none!important}
+h1,h2,h3,p,ol,ul{margin:8px 0}
+h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.035em;line-height:1.13}
+h2{font-size:26px}h3{font-size:18px}
+small,summary{font:650 13px/1.4 system-ui;color:#96efda}
+p,li,dt{color:#c8deea}
+ol,ul{padding-left:20px}li{margin-bottom:6px}
+header,footer,article h3,.trace{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+section,footer{border-top:1px solid #355160;margin-top:18px;padding-top:9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.grid>*{min-width:0}
+article,form,aside{border-radius:14px;border:1px solid #395766;background:#0f2532}
+article{overflow:hidden}
+article h3{background:#1a384a;margin:0;padding:11px 15px;font-size:16px}
+article span{color:#c4ddeb;font-size:14px;font-weight:500}
+.trace{padding:16px}
+.trace span:last-child{text-align:right}
+.trace i{height:2px;flex:1;background:#72dabc}
+code,dd{font:600 15px/1.5 ui-monospace,monospace;color:#9ee9ff;overflow-wrap:anywhere}
+.trace code{display:block}
+dl{display:grid;grid-template-columns:1fr auto;gap:12px;padding:0 16px}
+dd{margin:0;text-align:right}
+form,aside{padding:16px}
+form h3{margin-top:0}
+label{display:grid;grid-template-columns:43% 57%;align-items:center;margin:7px 0;font-size:15px}
+input::placeholder{color:#a1b9c8}
+input,select,button{min-width:0;font:inherit;font-size:16px;color:white;background:#091926;padding:10px 8px;border:1px solid #547c95;border-radius:8px}
+button{cursor:pointer;background:#87ebc6;color:#061822;border:none;font-weight:700;margin-top:7px;padding:12px 18px}
+button:hover{background:#befce5}
+.trace button{margin:0;padding:5px 7px;border:1px solid #547c95;background:#091926;color:#c4ddeb;font:500 14px/1.4 system-ui}
+.trace button:enabled:hover{border-color:white}
+.trace button[aria-pressed=true]{background:#184344;border-color:#87ebc6}
+.trace button:disabled{cursor:default}
+form p{font-size:14px}
+a{color:#9ee9ff}
+summary{cursor:pointer;padding:12px 0;font-size:14px}
+[role=status]:not(:empty){color:#ffda9b;margin-top:10px}
+aside{margin-top:12px;background:#113536;scroll-margin:14px}
+footer a{padding:7px 0;font-size:14px}
+:focus-visible{outline:3px solid #ffd598;outline-offset:2px}
+@media(min-width:801px){
+  .reviewed{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
+  .reviewed header{grid-column:1/-1}
+  .reviewed .grid{grid-template-columns:1fr}
+  .reviewed aside{margin:0}
+}
+@media(max-width:800px){
+.grid{grid-template-columns:1fr;gap:0}
+dl{gap:6px;margin:10px 0}
+article h3,.trace,form{padding:10px 12px}
+.trace code{font-size:14px}
+label{grid-template-columns:41% 59%;font-size:14px}
+input,select{padding:10px 4px}
+}
+@media(max-width:430px){
+label:last-of-type{grid-template-columns:1fr;gap:4px}
+}
+@media(max-width:365px){
+label{grid-template-columns:1fr;gap:3px}
+.trace code{font-size:12px}
+.trace button{padding:4px 2px}
+}
+</style>

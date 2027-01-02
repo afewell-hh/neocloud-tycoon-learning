@@ -1,0 +1,47 @@
+---
+import Frame from '../components/Frame.astro'
+import Assignment from '../components/Assignment.astro'
+import catalog from '../catalog.json'
+import '../path.css'
+---
+<Frame title="Engineering study catalog" optional>
+<main>
+  <small>Northstar Compute &nbsp; / &nbsp; Self-directed study</small>
+  <h1>Engineering practice</h1>
+  <p>Choose a hands-on exercise. Use a connection map to check a ticket or try a simulated operator shift. Each supplies its own starting point. You can study without playing the campaign.</p>
+  <p>The <a href="../">Kite engineering path</a> recognizes these same exercises in order when saved in this browser. Both handoff decisions stay on the path. Practice changes no company cash or capacity and earns no credential.</p>
+  <p><a href="#practice">Jump to more practice ↓</a></p>
+  <section aria-label="Kite exercises">
+    {catalog.map(entry=><Assignment entry={entry} study/>)}
+  </section>
+  <h2 id="practice" tabindex="-1">More practice</h2>
+  <p>These optional cases have no path marks.</p>
+  <ul>
+    <li><a href="../report/">Write a shift report for Kite’s camera service →</a></li>
+    <li><a href="../rollback/">Verify that a rehearsal network was removed →</a></li>
+    <li><a href="../retire/">Retire a network with server attachments →</a></li>
+    <li><a href="../inspect/">Read a switch handover in YAML →</a></li>
+    <li><a href="../readiness/">Decide when to start frontend tests →</a></li>
+    <li><a href="../prove-service/">Check Kite’s worker address and access →</a></li>
+    <li><a href="../worker-move/">Review Kite’s worker move →</a></li>
+    <li><a href="../former-worker/">Check Kite’s former worker before maintenance →</a></li>
+    <li><a href="../trace/">Trace Kite’s active worker to its switch port →</a></li>
+    <li><a href="../panel/">Inspect a blank dashboard before sending a technician →</a></li>
+    <li><a href="../telemetry/">Investigate a flat traffic chart and brief the CEO →</a></li>
+    <li><a href="../attachment/">Check Kite’s worker network in a simulated terminal →</a></li>
+    <li><a href="../isolation/">Verify tenant isolation →</a></li>
+    <li><a href="../handback/">Check a moved host →</a></li>
+    <li><a href="../../duty-desk/">Take the duty desk →</a></li>
+  </ul>
+  <details><summary>How these examples work</summary>
+    {catalog.map(e=><p><b>{e.title} · </b>{e.source}</p>)}
+    <p>Hedgehog supports this educational work. Use fictional examples only in public feedback.</p>
+  </details>
+</main>
+</Frame>
+<style>
+section{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin:26px 0}
+li{padding:8px 0}
+summary{cursor:pointer}
+p{max-width:75ch}
+</style>

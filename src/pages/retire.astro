@@ -1,0 +1,211 @@
+---
+import Frame from '../components/Frame.astro'
+import {inventory,checks} from '../retire.mjs'
+import '../report.css'
+const decisions=[
+ ['retire','Recommend removing vision-lab'],
+ ['close','Confirm the network cleanup'],
+ ['wait','Wait for the switch to catch up'],
+ ['stop','Pause and request complete evidence']
+]
+---
+<Frame title="Retire the rehearsal network" optional>
+<main>
+ <header><small>Northstar / Operator shift</small><small>Beginner · 7–10 min · Simulation</small></header>
+ <h1 id="title" tabindex="-1">Can we retire <em>vision-lab?</em></h1>
+ <p>Northstar finished a camera training rehearsal. Two servers used a private network called <b>vision-lab</b>. The next crew needs those servers. Your lead will remove their network access, then retire the network. You check the evidence between steps.</p>
+ <p>This isolated lab uses direct changes approved by the lead. The previous rollback exercise used Git. Both are simulations. Nothing here runs against a live cluster or changes your company.</p>
+ <div class="map" aria-label="Network inventory">
+  <div class="run"><b>server-01</b><span>leaf-01 + 02</span></div>
+  <div class="run"><b>server-05</b><span>leaf-03 + 04</span></div>
+  <div class="bridge" id="bridge">Two attachments</div>
+  <div class="network"><b>vision-lab</b><span id="parent">VPC present</span></div>
+  <div class="other"><b>test-vpc</b><span>Other crew · keep</span></div>
+ </div>
+ <section id="scope">
+  <h2>Which two records belong to this change?</h2>
+  <p>A virtual private cloud (VPC) contains subnets. A <b>VPC attachment</b> joins a server connection to one subnet. Removing the attachment leaves the physical cable in place.</p>
+  <p>The lab owner released server-01 and server-05. There are no peerings or other dependencies. Another crew is still working on <b>test-vpc</b>.</p>
+  <details open><summary>Read one attachment in YAML</summary>
+   <pre># kubectl -n default get vpcattachment server-01-web-servers -o yaml
+
+metadata:
+  name: server-01-web-servers
+spec:
+  subnet: vision-lab/web-servers
+  connection: server-01--mclag--leaf-01--leaf-02</pre>
+   <p>Read <code>spec.subnet</code> as <b>network / subnet</b>. The part before the slash identifies the VPC. The attachment’s own name can be misleading.</p>
+  </details>
+  <div class="box">
+   <small>13:59 UTC · vlab / default · Operator console</small>
+   <pre>kubectl -n default get vpcattachments -o yaml</pre>
+   <p>Selected fields from a successful read. The lab owner confirmed that no one else is editing these records. Mark the records to include in the handoff.</p>
+   {inventory.map(r=><label><input type="checkbox" value={r.name}/><span><b>{r.name}</b><br/>Subnet　<code>{r.subnet}</code><br/><span class="wire">{r.connection}</span></span></label>)}
+   <p>Keep a copy of the VPC definition before any change. In this replay the backup stays fictional.</p>
+   <button id="backup">Simulate saving the VPC YAML</button>
+   <pre id="receipt" role="status" hidden>kubectl -n default get vpc vision-lab -o yaml &gt; vision-lab-backup.yaml
+
+Exit 0 · Backup checked · vision-lab-backup.yaml</pre>
+   <p role="status" id="scopeFeedback" class="warn"></p>
+   <button id="submit" class="primary">Send plan to the simulated lead →</button>
+  </div>
+ </section>
+ <section id="monitor" hidden>
+  <details id="guide" open>
+   <summary>How to read the four switch reports</summary>
+   <p>The controller gives each leaf switch a desired configuration. Its <b>Agent</b> reports the last version it applied. Compare the generation numbers within each row. If a switch wants 12 and has applied 11, that switch is one change behind.</p>
+   <p>Check <b>leaf-01 through leaf-04</b> individually. An attachment must disappear from the API and each Agent’s desired configuration. Wait for all four switches to apply that configuration. The VPC itself can still appear until the lead removes it. Then check all four again for both kinds of removal.</p>
+   <p>Allow up to ten simulated minutes per change. If a read fails, a switch is missing, or the time expires, stop and ask for help.</p>
+  </details>
+  {checks.map((t,i)=><section class="box" data-step={i} hidden>
+   <small>{t.time} UTC · Check {i+1} of 4 · {t.elapsed/60} min since change</small>
+   <h2>{['The lead removed both attachments','A fresh read just arrived','The lead removed the VPC','Support sent a fresh read'][i]}</h2>
+   <p>{[
+    'The lead checked your backup and targets, then removed the two attachments at 14:00. Is it safe to remove the VPC now?',
+    'The lead has kept the VPC in place. Check the refreshed API summary and all four switch reports before recommending the next step.',
+    'At 14:04 the lead rechecked the inventory, then removed vision-lab. A teammate copied the switch readings into a handoff. Can you sign off?',
+    'The lead paused the handoff. This time the table comes directly from the controller. Can you confirm cleanup?'
+   ][i]}</p>
+   {i===3&&<div id="verify">
+    <p>Check that the retired VPC is absent. The previous operator had selected the other crew’s network. Choose the target and replay a named read.</p>
+    <label for="lookup">VPC to check</label>
+    <select id="lookup"><option>test-vpc</option><option>vision-lab</option></select>
+    <button id="query">Run simulated read</button>
+    <pre id="result" role="status" hidden></pre>
+   </div>}
+   <div class="strip">Attachment read successful · Both named attachments absent<br/>Subnet references · {t.refs}　|　VPC · <span class="state">{i===3?'Check above':t.present?'present':'absent'}</span></div>
+   <p><b>{i===2?'Copied handoff':'Agent readings'}</b> · Entries describe only vision-lab. “Links” counts the two attachment entries still in the desired configuration.</p>
+   <table><thead><tr><th>Switch</th><th>Desired</th><th>Applied</th><th>Links</th><th>VPC</th></tr></thead>
+    <tbody>{t.rows.map(r=><tr><th scope="row">{r.name}</th><td>{r.desired}</td><td>{r.applied}</td><td>{r.attached?'1':'0'}</td><td>{r.vpc?'Yes':'No'}</td></tr>)}</tbody>
+   </table>
+   <details><summary>Inspect the last row in YAML</summary>
+    <pre>{(i===2?'# Copied extract':'# kubectl -n default get agent '+t.rows[3].name+' -o yaml')+'\n\nmetadata:\n  name: '+t.rows[3].name+'\n  generation: '+t.rows[3].desired+'\nstatus:\n  lastAppliedGen: '+t.rows[3].applied+'\nspec:\n  vpcAttachments: {}\n  vpcs:'+(t.present?'\n    vision-lab: {}  # fields omitted':' {}')}</pre>
+    <p>Filtered to the target keys. Other networks are omitted. The generation belongs to one switch.</p>
+   </details>
+   <h3>What do you recommend?</h3>
+   <div class="options" hidden={i===3}>{decisions.map(([id,title])=><button data-action={id}>{title}</button>)}</div>
+   <p class="reply" role="status"></p>
+   <button class="next primary" hidden>{['Advance to the next read','Review the second change','Read the support reply','Check the neighboring tenant'][i]} →</button>
+  </section>)}
+ </section>
+ <section id="tenant" class="box" hidden>
+  <small>14:07 UTC · A separate service check</small>
+  <h2>What can the other crew rely on?</h2>
+  <p><b>test-vpc</b> and its original attachment remain in the inventory. The other crew sent a test request from server-03 to its own image service. The service replied successfully at 14:07.</p>
+  <button id="broad">All tenant traffic worked throughout the change</button>
+  <button id="narrow">This request worked at 14:07</button>
+  <p class="warn" id="tenantHint" role="status"></p>
+ </section>
+ <section class="box" id="finish" hidden>
+  <small>Shift record · Simulation · UTC</small>
+  <h2>vision-lab retired</h2>
+  <p><b>13:59</b>　Backup checked · vision-lab-backup.yaml</p>
+  <p><b>14:00–14:04</b>　Removed server-01-web-servers and server-05-worker-nodes. No references remained. All four leaf switches reported the change applied.</p>
+  <p><b>14:04–14:06</b>　Removed vision-lab. The first handoff repeated leaf-03. Support supplied a fresh read. The VPC was absent and all four switches reported the second change applied.</p>
+  <p><b>14:07</b>　One request on test-vpc succeeded. The checks establish configuration cleanup. Continuous service, traffic isolation and host cleanup need separate evidence.</p>
+  <a href="../study/">Return to engineering practice →</a>
+ </section>
+ <footer><a href="../rollback/">Review the Git rollback</a><button id="restart">Restart exercise</button></footer>
+ <noscript>Enable JavaScript to use this simulation.</noscript>
+</main>
+</Frame>
+<style>
+main{max-width:890px;overflow-wrap:anywhere}.map,.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.map{margin:20px 0;gap:0 10px;text-align:center}.map div{display:grid;padding:10px;border-radius:10px}.map span{font-size:14px}.run,.other{background:#162e42;border:1px solid #3a5871}.bridge{grid-column:1/-1;position:relative;color:#99efdb;font-weight:600}.bridge:before,.bridge:after{content:"";position:absolute;left:24%;height:100%;border-left:2px solid #85e2cf}.bridge:after{left:76%}.map .network{grid-column:1/-1;background:#123e43;border:1px solid #5fbfae;color:#acffea}.map .other{grid-column:1/-1;margin-top:8px;display:flex;gap:12px;align-items:center;justify-content:center}.bridge.off:before,.bridge.off:after{border-left:2px dashed #688394}.off{color:#bbcdda}.network.off{background:#112232;border-color:#496177;color:#bbcdda}
+.box{margin-top:16px;padding:clamp(12px,3vw,25px);border-radius:16px;border:1px solid #426782;background:linear-gradient(125deg,#143449,#0c2032)}
+pre{border:1px solid #2c495e;padding:13px;background:#071522;border-radius:8px;color:#c1e1fa;font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{color:#8cead4}
+label{display:flex;gap:10px;padding:10px;border-top:1px solid #37566d;cursor:pointer}input{width:21px;height:21px;flex:none;accent-color:#8cead4}.wire{font:13px ui-monospace,monospace;color:#bcd0e6}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:center}th,td{padding:9px 3px;border-bottom:1px solid #345574}thead,tbody th{color:#96e9da}tbody tr:nth-child(odd){background:#112437}.strip{padding:12px;background:#0a2032;border-radius:8px}.reply{color:#ffdb9a}.reply.done{color:#91f3dc}select{min-height:44px;font:inherit;color:#edf8ff;background:#112c40;border:1px solid #6cb8cc;padding:7px;border-radius:8px;margin:0 7px 6px 0}button{text-align:left}#tenant button{margin:6px 0;width:100%}.map,.box,summary{scroll-margin:12px}
+@media(max-width:620px){.options{grid-template-columns:1fr}table{font-size:clamp(12px,3.5vw,15px)}th,td{padding:9px 1px}.bridge{font-size:13px}.bridge:before{left:21%}.bridge:after{left:79%}.map div{padding:8px}label{padding:9px 0}}
+</style>
+<script>
+ import {inventory,checks,judge,plan} from '../retire.mjs'
+ const el=(id:string)=>document.getElementById(id)!
+ const steps=[...document.querySelectorAll<HTMLElement>('[data-step]')]
+ function focus(node:HTMLElement){
+  node.tabIndex=-1
+  node.focus({preventScroll:true})
+  node.scrollIntoView({block:'start'})
+ }
+ function step(i:number){
+  const t=checks[i]
+  if(!t){
+   el('monitor').hidden=true
+   el('tenant').hidden=false
+   focus(el('tenant'))
+   return
+  }
+  el('scope').hidden=true
+  el('monitor').hidden=false
+  steps[i].hidden=false
+  el('bridge').textContent='0 attachments'
+  el('bridge').classList.add('off')
+  el('parent').textContent=t.present?'VPC present':i===3?'Confirm absence':'VPC absent'
+  el('parent').parentElement!.classList.toggle('off',!t.present)
+  if(i===0)focus(el('bridge').parentElement!)
+  else focus(steps[i])
+ }
+ el('backup').onclick=()=>{
+  el('receipt').hidden=false
+  el('backup').textContent='Backup saved in simulation'
+  el('scopeFeedback').textContent=''
+  el('submit').scrollIntoView({block:'nearest'})
+ }
+ el('submit').onclick=()=>{
+  const targets=[...document.querySelectorAll<HTMLInputElement>('input:checked')].map(c=>c.value)
+  const result=plan({context:'vlab',namespace:'default',records:inventory,backup:!el('receipt').hidden,targets})
+  if(result==='ready')return step(0)
+  el('scopeFeedback').textContent=result==='scope'?'Check each subnet before the slash. Select exactly the two records in vision-lab.':result==='backup'?'The plan needs a backup of the VPC first.':'Stop and check the inventory with the lead.'
+  el('scopeFeedback').scrollIntoView({block:'nearest'})
+ }
+ const explain=[
+  'leaf-04 still reports 29 against 30. Wait for it to catch up. If ten minutes pass without convergence, stop and ask for support.',
+  'All four switches have applied the attachment removal. No references remain. The VPC should still be present. The lead can now retire it.',
+  'The copied record shows leaf-03 twice. Ask support for a fresh report that includes leaf-04. A repeated row cannot stand in for a missing switch.',
+  'The API and all four named switches now agree. That confirms configuration cleanup. Check the other crew’s service evidence separately.'
+ ]
+ const hints=['Compare the two numbers for each switch. Has every switch applied the desired change?', 'Look at what was removed first. Should the VPC itself be gone yet?', 'Read the switch names in order. Which four do you need?', 'Check the names, desired and applied generations, attachment counts and VPC entries. What is still missing for configuration cleanup?']
+ steps.forEach((section,i)=>{
+  const reply=section.querySelector<HTMLElement>('.reply')!
+  const next=section.querySelector<HTMLButtonElement>('.next')!
+  for(const b of section.querySelectorAll<HTMLButtonElement>('[data-action]')){
+   b.onclick=()=>{
+    if(b.dataset.action!==judge(checks[i])){
+     reply.textContent=hints[i]
+     reply.scrollIntoView({block:'nearest'})
+     return
+    }
+    reply.textContent=explain[i]
+    reply.classList.add('done')
+    section.querySelector<HTMLElement>('.options')!.hidden=true
+    next.hidden=false
+    next.focus()
+   }
+  }
+  next.onclick=()=>{
+   section.hidden=true
+   el('guide').removeAttribute('open')
+   step(i+1)
+  }
+ })
+ const lookup=el('lookup') as HTMLSelectElement
+ el('query').onclick=()=>{
+  const right=lookup.value==='vision-lab'
+  const result=el('result')
+  result.hidden=false
+  result.textContent='kubectl -n default get vpc '+lookup.value+' -o name --ignore-not-found\n\n'+(right?'(no output) · Exit 0\nThe named read succeeded. This flag suppresses the missing object message.':'test-vpc returned · Exit 0\nThat network belongs to the other crew. Check the network named on your ticket.')
+  if(right){
+   el('parent').textContent='VPC absent'
+   lookup.disabled=true
+   el('query').hidden=true
+   steps[3].querySelector<HTMLElement>('.state')!.textContent='absent'
+   steps[3].querySelector<HTMLElement>('.options')!.hidden=false
+   focus(result)
+  }else result.scrollIntoView({block:'nearest'})
+ }
+ el('broad').onclick=()=>{
+  el('tenantHint').textContent='One reply at 14:07 leaves earlier traffic unobserved. What did this request establish?'
+  el('tenantHint').scrollIntoView({block:'nearest'})
+ }
+ el('narrow').onclick=()=>{el('tenant').hidden=true;el('finish').hidden=false;focus(el('finish'))}
+ el('restart').onclick=()=>{window.scrollTo(0,0);location.reload()}
+</script>
