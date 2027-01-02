@@ -56,7 +56,15 @@ try{
       if(i===4)assert.match(await p.innerText('#job .go'),/Finish the switch tour/)
       await go()
     }
-    await go();await click('Attach scale-out');await click('Attach 32 frontend');await go()
+    await go()
+    await click('Check draft')
+    assert.match(await p.innerText('#draftHint'),/subnet/i)
+    assert.equal(await p.locator('#applyOrder').count(),0)
+    await p.selectOption('#draftSubnet','kite/training')
+    await click('Check draft')
+    await fit()
+    await click('Apply 32')
+    await go()
     assert.equal(await p.innerText('#rate'),'$0.00')
     await go()
     if(skip){

@@ -33,19 +33,20 @@ function resetAsk(){show('Start the handover again?',explain('This clears the lo
 function reset(){closeModal();s=fresh();$('return').textContent='';save();render();window.scrollTo(0,0)}
 function draw(a){
 const accepted=s.started!==null,ready=s.step>=4,network=s.step>=3
-let svg='<svg viewBox="0 0 476 232" role="img" aria-label="32 servers grouped by number. '+(a.short?'Server 17 is unavailable.':accepted?'All serving Kite.':'Waiting for customer service.')+'">'
+const status=accepted?'Kite · training':s.step===5?'Tests passed · awaiting Kite':ready?'32 attached · tests pending':network?'VPC ready · 0 attached':'Kite · awaiting network'
+let svg='<svg viewBox="0 0 476 232" role="img" aria-label="32 servers grouped by number. '+(a.short?'Server 17 is unavailable.':accepted?'All serving Kite.':status)+'">'
 const paint=accepted?'#7aebc6':ready?'#8fbcff':'#58788f'
-svg+='<rect x="145" y="1" width="186" height="28" rx="7" fill="#142f3e" stroke="'+paint+'"/><text x="238" y="20" text-anchor="middle" font-size="13" fill="#e9f4ff">'+(network?'Kite · tenant network':'Kite · awaiting network')+'</text>'
+svg+='<rect x="110" y="1" width="256" height="28" rx="7" fill="#142f3e" stroke="'+paint+'"/><text x="238" y="20" text-anchor="middle" font-size="13" fill="#e9f4ff">'+status+'</text>'
 for(let i=0;i<8;i++){
  const x=5+i*59
- svg+='<path d="M238 30 V40 H'+(x+25)+' V56" fill="none" stroke="'+paint+'" stroke-width="1.4" '+(accepted?'class="signal"':'')+'/>'
+ if(ready)svg+='<path d="M238 30 V40 H'+(x+25)+' V56" fill="none" stroke="'+paint+'" stroke-width="1.4" '+(accepted?'class="signal"':'')+'/>'
  for(let j=0;j<4;j++){
  const n=j*8+i+1,y=55+j*45,bad=a.short&&n===17,c=bad?'#ffc070':paint
  svg+='<rect x="'+x+'" y="'+y+'" width="50" height="36" rx="5" fill="'+(bad?'#492e23':accepted?'#113936':'#142b3d')+'" stroke="'+c+'"/><text x="'+(x+7)+'" y="'+(y+18)+'" fill="#f0f7ff" font-size="13">'+String(n).padStart(2,'0')+'</text><text x="'+(x+34)+'" y="'+(y+17)+'" font-size="12" fill="'+c+'">'+(bad?'!':accepted?'✓':'•')+'</text>'
  for(let g=0;g<8;g++)svg+='<rect x="'+(x+6+5*g)+'" y="'+(y+24)+'" width="3.5" height="6" rx=".8" fill="'+c+'"/>'
  }}
 $('hall').innerHTML=svg+'</svg>'
-$('legend').innerHTML='<span>Each tile · 8 GPUs</span>'+(a.short?'<strong class="gold">Server 17 offline · 248 GPUs serving</strong>':accepted?'<strong class="mint">32 serving · 256 GPUs</strong>':ready?'32 attached · awaiting sign-off':'32 installed · 0 serving')
+$('legend').innerHTML='<span>Each tile · 8 GPUs</span>'+(a.short?'<strong class="gold">Server 17 offline · 248 GPUs serving</strong>':accepted?'<strong class="mint">32 serving · 256 GPUs</strong>':network?status:'32 installed · 0 serving')
 }
 const tour=[
 ['kubectl get switches','Find the frontend switch','Start with inventory. The handover identifies frontend-leaf-01 as the switch for server 17’s tenant access. Notice its full name because port numbers repeat.','Switch in inventory','frontend-leaf-01'],
@@ -155,7 +156,49 @@ function plot(label,color,y){return '<div class="sub">'+label+'<svg viewBox="0 0
 function forward(){if(s.view<4)s.view++;save();render(true)}
 function back(){s.view--;save();render(true)}
 function hint(text){$('note').textContent=text}
-function choose(k){if(k==='wrong')hint('The intended service uses the frontend connection. The scale-out fabric carries GPU traffic between servers. Return to the approved host list.');else if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('Refreshing the graph gives you another observation. The customer still cannot reach the server. Check which connection the attachment selects.')}
+function choose(k){if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('Refreshing the graph gives you another observation. The customer still cannot reach the server. Check which connection the attachment selects.')}
+// K-32 is an offline order. Draft review never changes tenant state.
+const orderSubnet='kite/training'
+function attachment(){
+ return explain('Kite’s private network is ready. All 32 servers are still outside it. A VPCAttachment tells Hedgehog which Connection to join to which subnet.')+
+ box('<b>Worked example · server 18</b><p>Its frontend cable is recorded as <code>host-18-front</code>. Pair that name with <code>kite/training</code> to put the link on the training subnet inside Kite’s VPC. The switch port number stays in the Connection record.</p>')+
+ explain('The team checked the other 31 drafts. Compare server 17’s proposal below with K-32. Use the menus to correct any mismatch before applying the batch.')+
+ box('<div class="eyebrow">Order K-32 · server 17</div>'+row('Frontend Connection',planned.connection)+row('Approved subnet',orderSubnet))+
+ '<div class="capture"><div class="sub">Proposed attachment · shortened YAML · simulation</div><pre id="proposal"></pre>'+
+ '<label>Connection <select id="draftConnection"><option>host-17-front</option><option>host-23-front</option></select></label>'+
+ '<label>Subnet <select id="draftSubnet"><option>kite/staging</option><option>kite/training</option></select></label>'+
+ '<button id="checkDraft">Check draft against K-32</button><div role="status" id="draftHint"></div><div id="approval"></div></div>'
+}
+function matchesOrder(){
+ return $('draftConnection').value===planned.connection && $('draftSubnet').value===orderSubnet
+}
+function bindDraft(){
+ const connection=$('draftConnection'),subnet=$('draftSubnet')
+ // Restore only known menu options. A restored proposal always requires a fresh check.
+ if(s.draft?.connection==='host-23-front')connection.value='host-23-front'
+ if(s.draft?.subnet===orderSubnet)subnet.value=orderSubnet
+ function update(){
+  $('approval').replaceChildren()
+  $('draftHint').textContent=''
+  $('proposal').textContent='kind: VPCAttachment\nspec:\n  connection: '+connection.value+'\n  subnet: '+subnet.value
+ }
+ connection.onchange=subnet.onchange=()=>{
+  update()
+  s.draft={connection:connection.value,subnet:subnet.value}
+  save()
+ }
+ update()
+ $('checkDraft').onclick=()=>{
+  const valid=matchesOrder()
+  const feedback=$('draftHint')
+  feedback.className=valid?'mint':'gold'
+  feedback.textContent=valid?'K-32 matches. Apply your draft with the other 31, then test tenant access and isolation.':
+   connection.value!==planned.connection?'Server 23 already has a draft. Repeating its Connection leaves server 17 out. Match the frontend name in K-32.':
+   'Check the part after the slash. The VPC matches, but K-32 authorizes only the training subnet. Change the subnet and check again.'
+  $('approval').innerHTML=valid?'<button id="applyOrder" class="go" onclick="advance(3)">Apply 32 attachments →</button>':''
+  $('approval').scrollIntoView({block:'nearest'})
+ }
+}
 // The path can finish loading after a saved shift, or change while the link has focus.
 const pathLabels={
  connection:'Return to the path to check the cable map →',
@@ -187,25 +230,23 @@ explain('First, check that the planned switch is in inventory and that the link 
 case 1:body=command();break
 case 2:title='Give Kite a private network'
 body=explain('The simulated switch checks passed. A virtual private cloud (VPC) gives Kite an isolated network. Start with the approved service order. Creating a VPC alone leaves the servers disconnected.')+
-box(row('Order K-32 · tenant','Kite Robotics')+row('VPC / subnet','kite / training')+row('Approved range','10.42.0.0/24')+row('Access','32 frontend connections'))+next('Create VPC from order →');break
-case 3:title='Connect the right side of each host'
-body=explain('The controller reports the kite VPC is ready. Each VPC attachment joins a server connection to a subnet. Use the approved frontend connections for tenant access. Keep GPU-to-GPU traffic separate.')+
-box(row('Target subnet','kite / training')+row('Example · server 17','host-17-front')+row('Order K-32','Servers 01–32'))+
-'<div class="stack">'+btn('Attach scale-out connections',"choose('wrong')",'')+btn('Attach 32 frontend connections','advance(3)','')+'</div>';break
+box(row('Order K-32 · tenant','Kite Robotics')+row('VPC / subnet','kite/training')+row('Approved range','10.42.0.0/24')+row('Access','32 frontend connections'))+next('Create VPC from order →');break
+case 3:title='Review server 17’s attachment'
+body=attachment();break
 case 4:title='Can Kite use the service?'
 body=explain('The switch agents report the requested revision applied. Check what a tenant can actually do. Kite must reach its assigned hosts and stay isolated from other tenants.')+box(row('Attachments applied','32 of 32')+row('Access tests','Pending'))+next('Run the tenant checks →');break
 case 5:title='Hand the cluster to Kite'
-body=explain('The lab checked access from Kite and tried the same path from a separate test tenant. The commissioning team supplied the remaining acceptance evidence for this scenario.')+box(row('Kite → assigned hosts','32 reached')+row('Other tenant → Kite','32 blocked')+row('Access with either frontend switch offline','Both passed')+row('Specialist test · 256 GPUs','100% / 100% / 100%')+'<p class="sub">Commissioning work order WO-01, revision 2. After recovery from an uplink loss, each minute met the full training target. Separate simulated specialist report.</p>'+row('Customer signature','Pending'))+explain('Submit revision 2. Kite will sign at month 2 close and the first selling hour starts immediately in month 3.')+next('Send to Kite for sign-off →');break
+body=explain('The simulated lab tried to reach each server twice, once as Kite and once as another tenant. Only Kite should get through. The commissioning team tested failover separately using a second frontend path outside this single-link tour.')+box(row('Kite → assigned hosts','32 reached')+row('Other tenant → Kite','32 blocked')+row('Specialist report · frontend failover','Both checks passed')+row('Specialist test · 256 GPUs','100% each minute for 3 min')+'<p class="sub">Commissioning work order WO-01, revision 2. The team recorded three one-minute intervals after recovery from an uplink loss. Separate simulated specialist report.</p>'+row('Customer signature','Pending'))+explain('Submit revision 2. Kite will sign at month 2 close and the first selling hour starts immediately in month 3.')+next('Send to Kite for sign-off →');break
 case 6:title='Your first paying customer'
 body=explain('Kite signed. All 256 GPUs are reserved. Watch rent accrue, even if you close the browser. Kite pays at the end of this 730-hour selling month.')+
 box('<div class="eyebrow">Kite Robotics &nbsp; / &nbsp; Operations</div><p>“First run is underway. We have a scheduled host move coming up. Can you cover the next shift?”</p>')+
-explain('Jump ahead one hour for your first service ticket. The change waits until you take the shift.')+next('Take the next shift · up to +1 hour →')+later(a);break
+explain('One task remains in this exercise. Jump ahead one selling hour to handle a scheduled server move and verify that Kite still has access.')+next('Take the next shift · up to +1 hour →')+later(a);break
 case 7:title='Server 17 missed the move'
 body=explain('Kite lost access to one server after a move. The old connection is isolated. Ticket 17 authorizes one attachment change. Check the new link against the target. If records conflict, stop and contact support.')+
 box(row('Approved move','host-17-front → host-17-spare')+row('Current physical link','host-17-spare · Up')+row('Attachment still selects','host-17-front')+row('Tenant test at move','31 of 32 reached'))+
 '<div class="stack">'+btn('Request a cable replacement',"choose('wire')",'')+btn(a.covered?'Review the attachment fix':'Update the attachment to host-17-spare','advance(7)','')+btn('Just refresh the dashboard',"choose('refresh')",'')+'</div>';break
 case 8:title='Prove service is back'
-body=explain('The approved attachment now points to host-17-spare on kite / training. The controller applied the change. Recheck both access and isolation before closing the ticket.')+
+body=explain('The approved attachment now points to host-17-spare on kite/training. The controller applied the change. Recheck both access and isolation before closing the ticket.')+
 box(row('Target','host-17-spare')+row('Switch agents','Desired and applied match')+row('Tenant evidence','Recheck required'))+next('Retest access and isolation →');break
 case 9:title='Kite has all 32 again'
 body=box('<div class="eyebrow">Service update sent to Kite</div><p>We corrected server 17’s network attachment after its move. Tests reached all 32 hosts. The retired path and the separate tenant remain blocked. Please confirm your training job has resumed.</p>')+explain('The credit stops at recovery. Full rent resumes for the remaining service hours.')+
@@ -218,6 +259,7 @@ body=explain('Kite paid the simulated invoice for month 3. This payment stays in
 '<div class="row">'+returnLink+btn('Spin a practice drill','spin()')+'</div>';break
 }
 $('task').innerHTML='<div class="steps">'+[0,1,2,3,4].map(i=>'<i class="'+(chapter>i?'done':chapter===i?'now':'')+'"></i>').join('')+'</div><div class="eyebrow">0'+(chapter+1)+' &nbsp; / &nbsp; '+['Handover','Provision','First rent','Restore service','Settlement'][chapter]+'</div>'+(title?'<h2>'+title+'</h2>':'')+body
+if(s.step===3)bindDraft()
 }
 function later(a){
  return '<div class="row">'+(a.t<period-25*hour?btn('Let the hall run for 24 hours','dayJump()','btnlink'):'')+(s.step===6?btn('Skip the move and settle','finishAsk()','btnlink'):'')+'</div>'
@@ -227,7 +269,9 @@ function finishAsk(){show('Leave the move to the team?',explain('Skip this incid
 function settle(){closeModal();s.jump=period;tick()}
 function advance(n){
  if(n!==s.step)return
+ if(n===3&&(!$('applyOrder')||!matchesOrder()))return
  const a=account()
+ if(n===3)delete s.draft
  if(n===5){s.started=Date.now();s.last=0}
  if(n===6){s.extra=null;notice();if(a.t>=period-hour){hint('The service window is closing. The move is deferred. Use the practice wheel or finish the month.');return} s.jump+=Math.min(hour,period-a.t-hour);s.down=account().t}
  if(n===8)s.fix=Math.min(a.t,s.down+hour)
