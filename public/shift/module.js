@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),key='nct.engineering.shift.v1',hour=3600000,period=730*hour,unit=5780,full=32*unit
-const fresh=()=>({step:0,view:0,started:null,jump:0,down:null,fix:null,last:0,day:0,extra:null,history:[],lastDrill:-1})
+const fresh=()=>({step:0,view:0,tourPlan:2,started:null,jump:0,down:null,fix:null,last:0,day:0,extra:null,history:[],lastDrill:-1})
 let s=fresh(),local=true,visibleDrill=-1
 try{const stored=localStorage.getItem(key);if(stored)s=JSON.parse(stored)}catch{local=false}
 const usd=c=>(Math.round(c)/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
@@ -49,21 +49,26 @@ $('legend').innerHTML='<span>Each tile · 8 GPUs</span>'+(a.short?'<strong class
 }
 const tour=[
 ['kubectl get switches','Find the frontend switch','Start with inventory. The handover identifies frontend-leaf-01 as the switch for server 17’s tenant access. Notice its full name because port numbers repeat.','Switch in inventory','frontend-leaf-01'],
-['kubectl get connection host-17-front -o yaml','Trace the planned link','A Connection describes the planned cable. In this single-link example, the two indented port fields belong to different ends. Read the one under switch. For example, leaf-02/E1/6 means switch leaf-02, interface E1/6. Port numbers can differ from server numbers.','host-17-front','frontend-leaf-01 / E1/17'],
+['kubectl get connection host-17-front -o yaml','Trace the planned link','A Connection describes the planned cable. In this single-link example, the two indented port fields belong to different ends. Read the one under switch. For example, leaf-02/E1/6 means switch leaf-02, interface E1/6. Port numbers can differ from server numbers.'],
 ['kubectl get agents -o wide','Check the switch agent','An agent applies the controller’s instructions on a switch. Compare its version with the approved handover and check its last heartbeat before relying on the readings.','Agent version / baseline','0.96.0 / 0.96.0'],
-['kubectl fabric inspect switch --name frontend-leaf-01 --ports','Read the physical port','Admin up means the port is enabled. Oper up means the link is currently up. Compare the planned endpoint with this switch’s report. An adjacent port can also be up.','E1/17 · admin / oper','Up / Up'],
-['Grafana · Interfaces','Compare the dashboard','Grafana shows the trend behind the last reading. Match the switch, port and time range. A healthy link can still carry no tenant traffic before provisioning.','frontend-leaf-01 / E1/17','10:00–10:05']
+['kubectl fabric inspect switch --name frontend-leaf-01 --ports','Read the physical port','Admin up means the port is enabled. Oper up means the link is currently up. Compare the planned endpoint with this switch’s report. An adjacent port can also be up.'],
+['Grafana · Interfaces','Compare the dashboard','Grafana shows the trend behind the last reading. Match the switch, port and time range. A healthy link can still carry no tenant traffic before provisioning.',null,'10:00–10:05']
 ]
 function command(){const [cmd,title,tip,key,value]=tour[s.view]
 return '<h2>'+title+'</h2><div class="sub">Guided check '+(s.view+1)+' of 5 · Simulated handover at 10:05</div>'+explain(tip)+btn((s.view===4?'Open ':'Run ')+'<code>'+cmd.replace('--ports','<span style="white-space:nowrap">--ports</span>').replace('--name','<span style="white-space:nowrap">--name</span>')+'</code>','run()','')+'<div id="result"></div>'+(s.view?btn('← Previous check','back()','btnlink'):'')}
 // A fixed teaching capture. The intended link and switch observation are
 // independent. No input is executed or persisted as a lab result.
-const planned={connection:'host-17-front',server:'server-17/enp2s1',leaf:'frontend-leaf-01',port:'E1/17'}
-const report={leaf:'frontend-leaf-01',rows:[
- ['E1/16','host-16-front','up','down'],
- ['E1/17','host-17-front','up','up'],
- ['E1/18','host-18-front','up','up']
-]}
+// Saves created before the revised tour retain the original cabling,
+// including when returning straight to the dashboard midway through a shift.
+const planned={connection:'host-17-front',server:'server-17/enp2s1',leaf:'frontend-leaf-01',
+ get port(){return s.tourPlan===2?'E1/23':'E1/17'}}
+const report={leaf:'frontend-leaf-01',get rows(){
+ return [
+  ['E1/17',s.tourPlan===2?'host-23-front':'host-17-front','up','up'],
+  ['E1/18','host-18-front','up','up'],
+  ['E1/23',s.tourPlan===2?'host-17-front':'host-23-front','up','up']
+ ]
+}}
 function revealReading(){
  const result=$('result')
  result.tabIndex=-1
@@ -91,7 +96,7 @@ spec:
       server:
         port: ${server}
       switch:
-        port: ${leaf}/${port}</pre>
+        port: <span>${leaf}/${port}</span></pre>
  <form id="tracePort">
   <label for="plannedPort">Which interface on ${leaf} should you inspect?</label>
   <div class="row"><input id="plannedPort" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="portHint"><button type="submit">Check port</button></div>
@@ -116,7 +121,8 @@ function readReport(){
  $('result').innerHTML=`<div class="capture">
  <div class="eyebrow">Simulated port report · 10:05</div>
  <h3>${report.leaf}</h3>
- <p>On the plan, ${planned.connection} connects to ${planned.leaf} / ${planned.port}. Select that row in the report.</p>
+ <p>Select the port you traced for ${planned.connection}. Compare the switch and the entire interface name.</p>
+ <details><summary>Review the planned endpoint</summary><p>${planned.leaf} / ${planned.port}</p></details>
  <div class="ports"><div><span>Port</span><span>Connection</span><span>Admin / Oper</span></div>
  ${report.rows.map(([port,name,admin,oper])=>`<button data-port="${port}" aria-pressed="false"><span>${port}</span><span>${name}</span><span>${admin} / ${oper}</span></button>`).join('')}</div>
  <div id="finding"></div><p class="response" id="portHint" role="status"></p><div id="continueTour"></div>
@@ -144,7 +150,7 @@ function readReport(){
 function run(){const i=s.view,t=tour[i]
 if(i===1)return readPlan()
 if(i===3)return readReport()
-$('result').innerHTML=box('<div class="eyebrow">Simulated summary · 10:05</div>'+row(t[3],t[4])+(i===2?row('Last heartbeat','10:04:54 · 6 s ago')+row('Desired / applied revision','42 / 42'):'')+(i===4?'<div class="plots">'+plot('Link state · up','#70e2bb',9)+plot('Traffic · 0 Gb/s','#9bc8ff',37)+'</div>':''))+(i===4?next('Finish the switch tour →'):btn('Next check →','forward()'))}
+$('result').innerHTML=box('<div class="eyebrow">Simulated summary · 10:05</div>'+(i===2?row('Agent','frontend-leaf-01'):'')+row(i===4?report.leaf+' / '+planned.port:t[3],t[4])+(i===2?row('Last heartbeat','10:04:54 · 6 s ago')+row('Desired / applied revision','42 / 42'):'')+(i===4?'<div class="plots">'+plot('Link state · up','#70e2bb',9)+plot('Traffic · 0 Gb/s','#9bc8ff',37)+'</div>':''))+(i===4?next('Finish the switch tour →'):btn('Next check →','forward()'))}
 function plot(label,color,y){return '<div class="sub">'+label+'<svg viewBox="0 0 150 44"><path d="M0 8H150M0 23H150M0 38H150" stroke="#344b5d"/><path d="M0 '+y+'H150" stroke-width="3" stroke="'+color+'"/></svg></div>'}
 function forward(){if(s.view<4)s.view++;save();render(true)}
 function back(){s.view--;save();render(true)}
