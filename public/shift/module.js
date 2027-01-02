@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),key='nct.engineering.shift.v1',hour=3600000,period=730*hour,unit=5780,full=32*unit
-const fresh=()=>({step:0,view:0,started:null,jump:0,down:null,fix:null,last:0,day:0,extra:null,history:[],lastDrill:-1})
+const fresh=()=>({step:0,view:0,tourPlan:2,started:null,jump:0,down:null,fix:null,last:0,day:0,extra:null,history:[],lastDrill:-1})
 let s=fresh(),local=true,visibleDrill=-1
 try{const stored=localStorage.getItem(key);if(stored)s=JSON.parse(stored)}catch{local=false}
 const usd=c=>(Math.round(c)/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
@@ -49,15 +49,108 @@ $('legend').innerHTML='<span>Each tile · 8 GPUs</span>'+(a.short?'<strong class
 }
 const tour=[
 ['kubectl get switches','Find the frontend switch','Start with inventory. The handover identifies frontend-leaf-01 as the switch for server 17’s tenant access. Notice its full name because port numbers repeat.','Switch in inventory','frontend-leaf-01'],
-['kubectl get connection host-17-front -o yaml','Trace the planned link','The handover already names server 17’s frontend Connection. Open that record to see its endpoints. For a full list you could use kubectl get connections. Follow its first link. A plan alone cannot prove link health.','host-17-front','frontend-leaf-01 / E1/17'],
+['kubectl get connection host-17-front -o yaml','Trace the planned link','A Connection describes the planned cable. In this single-link example, the two indented port fields belong to different ends. Read the one under switch. For example, leaf-02/E1/6 means switch leaf-02, interface E1/6. Port numbers can differ from server numbers.'],
 ['kubectl get agents -o wide','Check the switch agent','An agent applies the controller’s instructions on a switch. Compare its version with the approved handover and check its last heartbeat before relying on the readings.','Agent version / baseline','0.96.0 / 0.96.0'],
-['kubectl fabric inspect switch --name frontend-leaf-01 --ports','Read the physical port','Admin up means the port is enabled. Oper up means the link is currently up. Check E1/17 against the plan. Neither proves that Kite has a tenant network.','E1/17 · admin / oper','Up / Up'],
-['Grafana · Interfaces','Compare the dashboard','Grafana shows the trend behind the last reading. Match the switch, port and time range. A healthy link can still carry no tenant traffic before provisioning.','frontend-leaf-01 / E1/17','10:00–10:05']
+['kubectl fabric inspect switch --name frontend-leaf-01 --ports','Read the physical port','Admin up means the port is enabled. Oper up means the link is currently up. Compare the planned endpoint with this switch’s report. An adjacent port can also be up.'],
+['Grafana · Interfaces','Compare the dashboard','Grafana shows the trend behind the last reading. Match the switch, port and time range. A healthy link can still carry no tenant traffic before provisioning.',null,'10:00–10:05']
 ]
 function command(){const [cmd,title,tip,key,value]=tour[s.view]
 return '<h2>'+title+'</h2><div class="sub">Guided check '+(s.view+1)+' of 5 · Simulated handover at 10:05</div>'+explain(tip)+btn((s.view===4?'Open ':'Run ')+'<code>'+cmd.replace('--ports','<span style="white-space:nowrap">--ports</span>').replace('--name','<span style="white-space:nowrap">--name</span>')+'</code>','run()','')+'<div id="result"></div>'+(s.view?btn('← Previous check','back()','btnlink'):'')}
+// A fixed teaching capture. The intended link and switch observation are
+// independent. No input is executed or persisted as a lab result.
+// Saves created before the revised tour retain the original cabling,
+// including when returning straight to the dashboard midway through a shift.
+const planned={connection:'host-17-front',server:'server-17/enp2s1',leaf:'frontend-leaf-01',
+ get port(){return s.tourPlan===2?'E1/23':'E1/17'}}
+const report={leaf:'frontend-leaf-01',get rows(){
+ return [
+  ['E1/17',s.tourPlan===2?'host-23-front':'host-17-front','up','up'],
+  ['E1/18','host-18-front','up','up'],
+  ['E1/23',s.tourPlan===2?'host-17-front':'host-23-front','up','up']
+ ]
+}}
+function revealReading(){
+ const result=$('result')
+ result.tabIndex=-1
+ result.focus({preventScroll:true})
+ result.scrollIntoView({block:'nearest'})
+}
+function portFeedback(message,done=false){
+ $('portHint').textContent=message
+ $('continueTour').innerHTML=done?btn('Next check →','forward()'):''
+ const target=done?$('continueTour'):$('portHint')
+ target.scrollIntoView({block:'nearest'})
+}
+function readPlan(){
+ const {connection,server,leaf,port}=planned
+ $('result').innerHTML=`<div class="capture">
+ <div class="eyebrow">Simulated YAML · excerpt</div>
+ <pre>apiVersion: wiring.githedgehog.com/v1beta1
+kind: Connection
+metadata:
+  name: ${connection}
+  namespace: default
+spec:
+  unbundled:
+    link:
+      server:
+        port: ${server}
+      switch:
+        port: <span>${leaf}/${port}</span></pre>
+ <form id="tracePort">
+  <label for="plannedPort">Which interface on ${leaf} should you inspect?</label>
+  <div class="row"><input id="plannedPort" maxlength="64" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="portHint"><button type="submit">Check port</button></div>
+ </form>
+ <p class="response" id="portHint" role="status"></p><div id="continueTour"></div>
+ </div>`
+ $('plannedPort').oninput=()=>{$('continueTour').replaceChildren();$('portHint').textContent=''}
+ $('tracePort').onsubmit=e=>{
+  e.preventDefault()
+  const answer=$('plannedPort').value.trim().toLowerCase()
+  if([port,leaf+'/'+port].some(x=>x.toLowerCase()===answer)){
+   portFeedback('The plan puts '+connection+' on '+leaf+' / '+port+'. Check whether the switch has reported recently before relying on its port state.',true)
+  }else{
+   portFeedback(answer.includes('enp')||answer.includes('server-')?
+    'That is the server end. Follow the indentation under switch and find the port on the other end.':
+    'Read the port under switch. Match the switch name first, then keep the entire interface after the first slash, including its own slash.')
+  }
+ }
+ revealReading()
+}
+function readReport(){
+ $('result').innerHTML=`<div class="capture">
+ <div class="eyebrow">Simulated port report · 10:05</div>
+ <h3>${report.leaf}</h3>
+ <p>Select the port you traced for ${planned.connection}. Compare the switch and the entire interface name.</p>
+ <details><summary>Review the planned endpoint</summary><p>${planned.leaf} / ${planned.port}</p></details>
+ <div class="ports"><div><span>Port</span><span>Connection</span><span>Admin / Oper</span></div>
+ ${report.rows.map(([port,name,admin,oper])=>`<button data-port="${port}" aria-pressed="false"><span>${port}</span><span>${name}</span><span>${admin} / ${oper}</span></button>`).join('')}</div>
+ <div id="finding"></div><p class="response" id="portHint" role="status"></p><div id="continueTour"></div>
+ </div>`
+ const rows=$('result').querySelectorAll('[data-port]')
+ rows.forEach((button,index)=>button.onclick=()=>{
+  const [port,name,admin,oper]=report.rows[index]
+  rows.forEach(other=>other.setAttribute('aria-pressed',String(other===button)))
+  $('finding').replaceChildren()
+  $('continueTour').replaceChildren()
+  $('portHint').textContent=''
+  if(report.leaf!==planned.leaf||port!==planned.port||name!==planned.connection)
+   return portFeedback('That row belongs to a different connection. Match the full switch name and port to the plan before reading the link state.')
+  if(admin!=='up'||oper!=='up')
+   return portFeedback('Hold here. The planned port is not both enabled and operational. Ask switch operations to review the report.')
+  $('finding').innerHTML=`<div class="stack"><b>What can you report about ${port} at 10:05?</b>
+  <button data-finding="ready">Kite can reach its private network.</button>
+  <button data-finding="link">The port is enabled and the link is up.</button></div>`
+  $('finding').querySelector('[data-finding=ready]').onclick=()=>portFeedback('This reading is from a switch. Kite still needs a private network, an attachment and access tests. Which claim can this switch support?')
+  $('finding').querySelector('[data-finding=link]').onclick=()=>portFeedback('Admin up means enabled. Oper up means the link was working when sampled. Compare the dashboard next. Tenant access and isolation still need separate tests.',true)
+  $('finding').scrollIntoView({block:'nearest'})
+ })
+ revealReading()
+}
 function run(){const i=s.view,t=tour[i]
-$('result').innerHTML=box('<div class="eyebrow">Simulated summary · 10:05</div>'+row(t[3],t[4])+(i===2?row('Last heartbeat','10:04:54 · 6 s ago')+row('Desired / applied revision','42 / 42'):'')+(i===4?'<div class="plots">'+plot('Link state · up','#70e2bb',9)+plot('Traffic · 0 Gb/s','#9bc8ff',37)+'</div>':''))+(i===4?next('Finish the switch tour →'):btn('Next check →','forward()'))}
+if(i===1)return readPlan()
+if(i===3)return readReport()
+$('result').innerHTML=box('<div class="eyebrow">Simulated summary · 10:05</div>'+(i===2?row('Agent','frontend-leaf-01'):'')+row(i===4?report.leaf+' / '+planned.port:t[3],t[4])+(i===2?row('Last heartbeat','10:04:54 · 6 s ago')+row('Desired / applied revision','42 / 42'):'')+(i===4?'<div class="plots">'+plot('Link state · up','#70e2bb',9)+plot('Traffic · 0 Gb/s','#9bc8ff',37)+'</div>':''))+(i===4?next('Finish the switch tour →'):btn('Next check →','forward()'))}
 function plot(label,color,y){return '<div class="sub">'+label+'<svg viewBox="0 0 150 44"><path d="M0 8H150M0 23H150M0 38H150" stroke="#344b5d"/><path d="M0 '+y+'H150" stroke-width="3" stroke="'+color+'"/></svg></div>'}
 function forward(){if(s.view<4)s.view++;save();render(true)}
 function back(){s.view--;save();render(true)}
