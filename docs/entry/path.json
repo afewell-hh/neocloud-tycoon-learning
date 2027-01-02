@@ -1,0 +1,87 @@
+{
+  "id": "northstar-hedgehog-operations",
+  "edition": 1,
+  "level": "Beginner",
+  "status": "proposal",
+  "sourceRevision": "142b251be924fa3e621aaf54e61cddbf7b113e12",
+  "modules": [
+    {
+      "id": "accept-shift", "title": "Take the keys to Hall 01", "sources": ["welcome", "foundations-recap"],
+      "mode": "brief", "minutes": 8, "labMinutes": 0,
+      "work": "Trace a training job from frontend to scale-out on the installation map. Explain which interface answers each operator question.",
+      "proof": "Annotated ticket identifying the intended endpoint, operator authority and support boundary."
+    },
+    {
+      "id": "inspect-handover", "title": "Find the port the crew handed over", "sources": ["mastering-interfaces"],
+      "mode": "read", "minutes": 15, "labMinutes": 11,
+      "work": "Discover the assigned Connection in kubectl. Compare the Agent, fabric plugin, Grafana port and Gitea change history.",
+      "proof": "Timestamped endpoint, generation comparison and port report with one untested service claim."
+    },
+    {
+      "id": "trace-intent", "title": "Trace a rehearsal network through the controller", "sources": ["how-it-works"],
+      "mode": "change", "minutes": 12, "labMinutes": 9,
+      "work": "Create an unattached practice VPC in the leased slice. Read back the spec and compare Agent generations.",
+      "proof": "Owned object UID and readback. Explain why no leaf change may be needed.",
+      "reset": "Check for dependencies, remove only this rehearsal VPC and confirm absence by a successful list."
+    },
+    {
+      "id": "provision", "title": "Prepare Kite’s frontend network", "sources": ["vpc-provisioning"],
+      "mode": "change", "minutes": 18, "labMinutes": 14,
+      "work": "Choose allocated ranges for one static and one DHCP subnet. Validate and apply the approved VPC, then compare actual and requested settings.",
+      "proof": "VPC identity, subnet and allocation readback. A successful apply alone is insufficient.",
+      "reset": "Checkpoint the leased slice for attachments. On exit run the verified retirement sequence."
+    },
+    {
+      "id": "attach", "title": "Connect Kite’s two test hosts", "sources": ["vpc-attachments"],
+      "mode": "change", "minutes": 16, "labMinutes": 12,
+      "work": "Discover the two assigned Connections and redundancy types. Create each VPCAttachment against the correct subnet.",
+      "proof": "Both references and matching entries on every affected leaf with current and applied generations equal.",
+      "reset": "Retain only within this lease. On exit remove owned attachments before the VPC and check convergence."
+    },
+    {
+      "id": "prove-service", "title": "Decide whether Kite can start training", "sources": ["connectivity-validation"],
+      "mode": "test", "minutes": 18, "labMinutes": 14,
+      "work": "Use assigned test clients to verify addressing, a lease, permitted reachability and a prohibited flow to the same service.",
+      "proof": "Lease record, permitted response and independent enforcement evidence tied to the exact blocked attempt. Silence alone means hold."
+    },
+    {
+      "id": "watch-fabric", "title": "Investigate a slow training job", "sources": ["telemetry-overview", "dashboard-interpretation"],
+      "mode": "read", "minutes": 16, "labMinutes": 12,
+      "work": "Select the host, interface and time in Grafana. Query Prometheus for rates and established versus expected peers. Compare logs and controller health.",
+      "proof": "Time-bounded observations with units and labels. Distinguish missing data from zero, and correlation from a cause."
+    },
+    {
+      "id": "support-case", "title": "Explain a missing address to support", "sources": ["events-status", "pre-support-diagnostics", "troubleshooting-framework", "diagnosis-lab"],
+      "mode": "read", "minutes": 20, "labMinutes": 15,
+      "work": "Investigate a prepared DHCP report from plan to attachment, generation, heartbeat, port, Events and logs. Compare a fresh host with the reported one. Collect a private diagnostic bundle in the assigned workspace and redact the support copy.",
+      "proof": "Sanitized handoff with times, evidence limits, smallest next test and escalation owner. Keep diagnostic bundles private."
+    },
+    {
+      "id": "retire", "title": "Return the temporary capacity", "sources": ["decommission-cleanup"],
+      "mode": "change", "minutes": 14, "labMinutes": 11,
+      "work": "Back up owned configuration. Check dependencies. Detach the leased hosts, confirm removal and convergence, then delete only the owned VPC.",
+      "proof": "Successful reads prove absence in the API. Wait again after VPC deletion until every affected Agent spec drops this VPC and its applied generation matches current. Verify the unrelated tenant baseline.",
+      "reset": "Return the lease only after postconditions pass. On timeout preserve evidence and quarantine the slice for support."
+    },
+    {
+      "id": "git-recovery", "title": "Undo an approved practice change", "sources": ["rollback-recovery"],
+      "mode": "change", "minutes": 20, "labMinutes": 15,
+      "work": "Use an isolated Gitea repo and Argo CD application. Verify pruning, dry-run and commit one owned VPC. Observe exact sync, then revert that commit.",
+      "proof": "Original and revert revisions, object UID, healthy sync and verified pruning. No general incident recovery claim.",
+      "reset": "Confirm the owned object is absent and the isolated application is back at baseline. Stop on conflicting commits."
+    },
+    {
+      "id": "independent-shift", "title": "Hand back an unfamiliar host", "sources": ["connectivity-validation", "diagnosis-lab"],
+      "mode": "assessment", "minutes": 24, "labMinutes": 20,
+      "work": "On a fresh lease, independently provision, inspect and test a changed host. Compare a valid handback with incomplete evidence and a seeded incident.",
+      "proof": "Independent grader sees exact scoped changes, fresh attachment, allowed and blocked results, safe escalation and cleanup. No hints.",
+      "reset": "Repeat the retirement checks and verify the original unrelated tenant state before releasing the slice."
+    },
+    {
+      "id": "close-shift", "title": "Brief the next operator", "sources": ["post-incident-review"],
+      "mode": "brief", "minutes": 10, "labMinutes": 0,
+      "work": "Use the shift evidence to write a short post-incident review for the next operator and a separate update to Kite.",
+      "proof": "Timeline, unknowns, impact and two measurable follow-ups with owners. No unsupported root cause or restoration claim."
+    }
+  ]
+}
