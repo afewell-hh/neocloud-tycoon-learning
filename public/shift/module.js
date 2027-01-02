@@ -28,25 +28,25 @@ show('Where the money goes',explain('Kite reserves all 256 GPUs. The offer assum
 box(row('256 × $8.50 at 100% billing','$2,176.00/h')+row('Agreed average × 85%','$1,849.60/h')+row('One server · 8 GPUs','$57.80/h')+row('730 hours at full delivery','$1,350,208.00'))+
 explain('Rent starts after the customer signs at the end of month 2. This preview follows month 3 only. Service is invoiced and settled once at close. Costs and profit are outside this view.')+
 box(row('At '+time(a.t)+' of service',usd(a.t*full/hour))+row('Service credit · '+time(a.lost),'−'+usd(a.lost*unit/hour))+row('Net rent so far',usd(a.total)))+
-'<p class="sub">Proposed incident rule only. Confirmed loss of one host credits Kite for that host until recovery. A relief team restores service within one hour. Rounded lines may differ by a cent.</p>'+btn('Back to my shift','closeModal()'))}
+'<p class="sub">Proposed incident rule only. Confirmed loss of one host credits Kite for that host until recovery. A relief team restores service within one hour. Rounded lines may differ by a cent.</p>'+btn(account().end?'Back to settlement':'Back to my shift','closeModal()'))}
 function resetAsk(){show('Start the handover again?',explain('This clears the local shift, simulated rent and drill history in this preview.')+btn('Clear and restart','reset()'))}
 function reset(){closeModal();s=fresh();$('return').textContent='';save();render();window.scrollTo(0,0)}
 function draw(a){
 const accepted=s.started!==null,ready=s.step>=4,network=s.step>=3
-const status=accepted?'Kite · training':s.step===5?'Tests passed · awaiting Kite':ready?'32 attached · tests pending':network?'VPC ready · 0 attached':'Kite · awaiting network'
-let svg='<svg viewBox="0 0 476 232" role="img" aria-label="32 servers grouped by number. '+(a.short?'Server 17 is unavailable.':accepted?'All serving Kite.':status)+'">'
+const status=a.end?'Kite · month-end snapshot':accepted?'Kite · training':s.step===5?'Tests passed · awaiting Kite':ready?'32 attached · tests pending':network?'VPC ready · 0 attached':'Kite · awaiting network'
+let svg='<svg viewBox="0 0 476 232" role="img" aria-label="32 servers grouped by number. '+(a.short?'Server 17 is unavailable.':a.earning?'All serving Kite.':status)+'">'
 const paint=accepted?'#7aebc6':ready?'#8fbcff':'#58788f'
 svg+='<rect x="110" y="1" width="256" height="28" rx="7" fill="#142f3e" stroke="'+paint+'"/><text x="238" y="20" text-anchor="middle" font-size="13" fill="#e9f4ff">'+status+'</text>'
 for(let i=0;i<8;i++){
  const x=5+i*59
- if(ready)svg+='<path d="M238 30 V40 H'+(x+25)+' V56" fill="none" stroke="'+paint+'" stroke-width="1.4" '+(accepted?'class="signal"':'')+'/>'
+ if(ready)svg+='<path d="M238 30 V40 H'+(x+25)+' V56" fill="none" stroke="'+paint+'" stroke-width="1.4" '+(a.earning?'class="signal"':'')+'/>'
  for(let j=0;j<4;j++){
  const n=j*8+i+1,y=55+j*45,bad=a.short&&n===17,c=bad?'#ffc070':paint
  svg+='<rect x="'+x+'" y="'+y+'" width="50" height="36" rx="5" fill="'+(bad?'#492e23':accepted?'#113936':'#142b3d')+'" stroke="'+c+'"/><text x="'+(x+7)+'" y="'+(y+18)+'" fill="#f0f7ff" font-size="13">'+String(n).padStart(2,'0')+'</text><text x="'+(x+34)+'" y="'+(y+17)+'" font-size="12" fill="'+c+'">'+(bad?'!':accepted?'✓':'•')+'</text>'
  for(let g=0;g<8;g++)svg+='<rect x="'+(x+6+5*g)+'" y="'+(y+24)+'" width="3.5" height="6" rx=".8" fill="'+c+'"/>'
  }}
 $('hall').innerHTML=svg+'</svg>'
-$('legend').innerHTML='<span>Each tile · 8 GPUs</span>'+(a.short?'<strong class="gold">Server 17 offline · 248 GPUs serving</strong>':accepted?'<strong class="mint">32 serving · 256 GPUs</strong>':network?status:'32 installed · 0 serving')
+$('legend').innerHTML='<span>Each tile · 8 GPUs</span>'+(a.short?'<strong class="gold">Server 17 offline · 248 GPUs serving</strong>':a.end?'At close · 32 servers · 256 GPUs':accepted?'<strong class="mint">32 serving · 256 GPUs</strong>':network?status:'32 installed · 0 serving')
 }
 const tour=[
 ['kubectl get switches','Find the frontend switch','Start with inventory. The handover identifies frontend-leaf-01 as the switch for server 17’s tenant access. Notice its full name because port numbers repeat.','Switch in inventory','frontend-leaf-01'],
@@ -156,7 +156,7 @@ function plot(label,color,y){return '<div class="sub">'+label+'<svg viewBox="0 0
 function forward(){if(s.view<4)s.view++;save();render(true)}
 function back(){s.view--;save();render(true)}
 function hint(text){$('note').textContent=text}
-function choose(k){if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('Refreshing the graph gives you another observation. The customer still cannot reach the server. Check which connection the attachment selects.')}
+function choose(k){if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('A graph refresh cannot change the attachment. Compare the Connection it selected at the time of the move with the approved target.')}
 // K-32 is an offline order. Draft review never changes tenant state.
 const orderSubnet='kite/training'
 function attachment(){
@@ -214,6 +214,7 @@ addEventListener('northstar:shift-return',event=>{
  if(link)link.textContent=pathLabel
 })
 // The task panel is rebuilt at each step, including after a reload.
+const missingMark='<p class="gold missing-mark">The path has no saved mark for this shift. Check browser storage before using Restart preview to repeat the exercise. Restart clears this run and its drill history.</p>'
 function task(a){
 const returnLink=new URLSearchParams(location.search).get('study')==='1'
  ? '<a href="../study/">Return to study catalog →</a>'
@@ -225,7 +226,7 @@ switch(s.step){
 case 0:title='The hall is ready. Why is rent still zero?'
 body=explain('Professional Services just installed your first 32 servers. You’re Northstar’s new fabric operator. Kite Robotics needs a private network before its first training job can start.')+
 box('<div class="eyebrow">Installation team &nbsp; / &nbsp; Handover</div><p>We’ve checked the hardware. You’ll set up tenant access. Start with server 17’s frontend link.</p><p>Planned switch · <code>frontend-leaf-01</code><br>Connection · <code>host-17-front</code><br>Approved agent · <code>0.96.0</code></p>')+
-explain('First, check that the planned switch is in inventory and that the link is up. Then you’ll set up access and ask Kite to sign off.')+
+explain('First, check that the planned switch is in inventory and that the link is up. Then set up access and ask Kite to sign off. Finish the exercise by restoring service after a scheduled server move.')+
 '<p class="sub">About 5 minutes · Guided simulation · Basic Kubernetes familiarity helpful</p>'+next('Inspect server 17 →');break
 case 1:body=command();break
 case 2:title='Give Kite a private network'
@@ -239,39 +240,52 @@ case 5:title='Hand the cluster to Kite'
 body=explain('The simulated lab tried to reach each server twice, once as Kite and once as another tenant. Only Kite should get through. The commissioning team tested failover separately using a second frontend path outside this single-link tour.')+box(row('Kite → assigned hosts','32 reached')+row('Other tenant → Kite','32 blocked')+row('Specialist report · frontend failover','Both checks passed')+row('Specialist test · 256 GPUs','100% each minute for 3 min')+'<p class="sub">Commissioning work order WO-01, revision 2. The team recorded three one-minute intervals after recovery from an uplink loss. Separate simulated specialist report.</p>'+row('Customer signature','Pending'))+explain('Submit revision 2. Kite will sign at month 2 close and the first selling hour starts immediately in month 3.')+next('Send to Kite for sign-off →');break
 case 6:title='Your first paying customer'
 body=explain('Kite signed. All 256 GPUs are reserved. Watch rent accrue, even if you close the browser. Kite pays at the end of this 730-hour selling month.')+
-box('<div class="eyebrow">Kite Robotics &nbsp; / &nbsp; Operations</div><p>“First run is underway. We have a scheduled host move coming up. Can you cover the next shift?”</p>')+
-explain('One task remains in this exercise. Jump ahead one selling hour to handle a scheduled server move and verify that Kite still has access.')+next('Take the next shift · up to +1 hour →')+later(a);break
-case 7:title='Server 17 missed the move'
-body=explain('Kite lost access to one server after a move. The old connection is isolated. Ticket 17 authorizes one attachment change. Check the new link against the target. If records conflict, stop and contact support.')+
-box(row('Approved move','host-17-front → host-17-spare')+row('Current physical link','host-17-spare · Up')+row('Attachment still selects','host-17-front')+row('Tenant test at move','31 of 32 reached'))+
+(a.t>=period-hour
+ ? explain('The final hour is underway. The team will handle the move. Settle the month, then restart the preview if you want to practice the move.')
+ : box('<div class="eyebrow">Kite Robotics &nbsp; / &nbsp; Operations</div><p>“First run is underway. We have a scheduled host move coming up. Can you cover the next shift?”</p>')+
+   explain('One task remains. Jump ahead one selling hour to handle the move and retest access and isolation. Skipping it settles the invoice without a restoration mark for this run.')+
+   next('Take the next shift · up to +1 hour →'))+later(a);break
+case 7:title=a.covered?'Replay · Server 17’s move':'Server 17 missed the move'
+body=(a.covered?explain('The relief crew restored service after one hour. The hall shows current service. Review the original ticket below, then repeat the checks for practice.'):'')+explain('Kite lost access to one server after a move. The old connection is isolated. Ticket 17 authorizes one attachment change. Check the new link against the target. If records conflict, stop and contact support.')+
+box(row('Approved move','host-17-front → host-17-spare')+row(a.covered?'Link at the move':'Current physical link','host-17-spare · Up')+row(a.covered?'Attachment at the move':'Attachment still selects','host-17-front')+row('Tenant test at move','31 of 32 reached'))+
 '<div class="stack">'+btn('Request a cable replacement',"choose('wire')",'')+btn(a.covered?'Review the attachment fix':'Update the attachment to host-17-spare','advance(7)','')+btn('Just refresh the dashboard',"choose('refresh')",'')+'</div>';break
-case 8:title='Prove service is back'
-body=explain('The approved attachment now points to host-17-spare on kite/training. The controller applied the change. Recheck both access and isolation before closing the ticket.')+
+case 8:title=a.covered?'Replay · Verify the restored service':'Prove service is back'
+body=(a.covered?explain('The relief crew restored access. Finish this practice retest without adding a service credit.'):'')+explain('The approved attachment now points to host-17-spare on kite/training. The controller applied the change. Recheck both access and isolation before closing the ticket.')+
 box(row('Target','host-17-spare')+row('Switch agents','Desired and applied match')+row('Tenant evidence','Recheck required'))+next('Retest access and isolation →');break
 case 9:title='Kite has all 32 again'
 body=box('<div class="eyebrow">Service update sent to Kite</div><p>We corrected server 17’s network attachment after its move. Tests reached all 32 hosts. The retired path and the separate tenant remain blocked. Please confirm your training job has resumed.</p>')+explain('The credit stops at recovery. Full rent resumes for the remaining service hours.')+
 box(row('Verified','32 reached · 32 isolated')+row('Time credited',time(a.lost))+row('Credit to Kite',usd(a.lost*unit/hour)))+
-'<p>Shift practiced · '+returnLink+'</p>'+
+missingMark+'<p>Shift practiced · '+returnLink+'</p>'+
 explain('Optional · Advance to the first invoice. The jump includes all remaining hours at full service.')+btn('Settle at month end →','advance(9)','')+later(a);break
 case 10:title='First rent collected'
-body=explain('Kite paid the simulated invoice for month 3. This payment stays in the exercise.')+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+explain('That is rental income before operating costs. This practice month ends here.')+
-(s.fix===null?explain('You settled without retesting the move. This run adds no practice mark.')+btn('Restart to practice the move','resetAsk()'):'')+
+body=(s.fix===null
+ ? explain('<strong class="gold">This run adds no practice mark.</strong> '+(s.down===null?'The team handled the move.':'The relief crew restored service.')+' You did not retest access and isolation before the month ended.')
+ : explain('<strong class="mint">Shift practiced</strong> · You verified access and isolation after the move.')+missingMark)+
+box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+
+explain('Kite paid the simulated invoice for month 3. This is rent before operating costs. The practice month ends here.')+
+(s.fix===null?btn('Restart to practice the move','resetAsk()'):'')+
 '<div class="row">'+returnLink+btn('Spin a practice drill','spin()')+'</div>';break
 }
-$('task').innerHTML='<div class="steps">'+[0,1,2,3,4].map(i=>'<i class="'+(chapter>i?'done':chapter===i?'now':'')+'"></i>').join('')+'</div><div class="eyebrow">0'+(chapter+1)+' &nbsp; / &nbsp; '+['Handover','Provision','First rent','Restore service','Settlement'][chapter]+'</div>'+(title?'<h2>'+title+'</h2>':'')+body
+$('task').innerHTML='<div class="steps">'+[0,1,2,3,4].map(i=>'<i class="'+(chapter>i?'done':chapter===i?'now':'')+'"></i>').join('')+'</div><div class="eyebrow">0'+(chapter+1)+' &nbsp; / &nbsp; '+['Handover','Provision','First rent',a.covered?'Service restored':'Restore service','Settlement'][chapter]+'</div>'+(title?'<h2>'+title+'</h2>':'')+body
 if(s.step===3)bindDraft()
 }
 function later(a){
- return '<div class="row">'+(a.t<period-25*hour?btn('Let the hall run for 24 hours','dayJump()','btnlink'):'')+(s.step===6?btn('Skip the move and settle','finishAsk()','btnlink'):'')+'</div>'
+ return '<div class="row">'+(a.t<period-25*hour?btn('Let the hall run for 24 hours','dayJump()','btnlink'):'')+(s.step===6?btn(a.t>=period-hour?'Settle at month end':'Skip the move and settle','finishAsk()','btnlink'):'')+'</div>'
 }
 function dayJump(){if(![6,9].includes(s.step)||account().t>=period-25*hour)return;s.jump+=24*hour;checkpoint();render(true);$('return').textContent='24 selling hours added · $44,390.40 more rent. Optional requests never interrupt service.'}
-function finishAsk(){show('Leave the move to the team?',explain('Skip this incident and collect the remaining month at the full rate. You can restart the preview later to practice the move.')+btn('Skip and collect','settle()'))}
+function finishAsk(){
+ const closing=account().t>=period-hour
+ show(closing?'Settle the month?':'Leave the move to the team?',
+  explain((closing?'The team is handling the move.':'The team will handle the move.')+' Kite pays the full invoice. Without your retest, this run adds no practice mark. You can restart later to practice.')+
+  btn(closing?'Collect the invoice':'Skip and collect','settle()'))
+}
 function settle(){closeModal();s.jump=period;tick()}
 function advance(n){
  if(n!==s.step)return
  if(n===3&&(!$('applyOrder')||!matchesOrder()))return
  const a=account()
  if(n===3)delete s.draft
+ if(a.end){tick();return}
  if(n===5){s.started=Date.now();s.last=0}
  if(n===6){s.extra=null;notice();if(a.t>=period-hour){hint('The service window is closing. The move is deferred. Use the practice wheel or finish the month.');return} s.jump+=Math.min(hour,period-a.t-hour);s.down=account().t}
  if(n===8)s.fix=Math.min(a.t,s.down+hour)
@@ -288,7 +302,7 @@ function drawDrill(){const menu=drills.map((_,i)=>i).filter(i=>i!==s.lastDrill&&
 function spin(id=drawDrill()){visibleDrill=id;s.lastDrill=id;save();const d=drills[id];show('<span class="wheel spin">✦</span>'+d[0],'<span class="tag">Beginner · 1 min · Practice only</span>'+explain(d[1])+'<div id="answers" class="stack">'+d[2].map((x,i)=>btn(x,'answer('+i+')','')).join('')+'</div><p class="sub">Training copy · No effect on customer service. '+(account().earning?'The company clock continues. ':'')+'<span id="count">'+s.history.length+'</span> of '+drills.length+' distinct drills complete.</p>')}
 function answer(i){const d=drills[visibleDrill],ok=i===d[4]
  if(ok){if(!s.history.includes(visibleDrill))s.history.push(visibleDrill);if(s.extra===visibleDrill)s.extra=null;save();notice();$('count').textContent=s.history.length}
- $('answers').innerHTML='<b class="'+(ok?'mint':'gold')+'">'+(ok?'Good call.':'Try a different approach.')+'</b>'+d[3]+(ok?btn('Back to my shift','closeModal()')+btn('Spin again','spin()',''):btn('Try again','spin(visibleDrill)'))}
+ $('answers').innerHTML='<b class="'+(ok?'mint':'gold')+'">'+(ok?'Good call.':'Try a different approach.')+'</b>'+d[3]+(ok?btn(account().end?'Back to settlement':'Back to my shift','closeModal()')+btn('Spin again','spin()',''):btn('Try again','spin(visibleDrill)'))}
 function notice(){$('extra').innerHTML=s.extra===null?'':'<div class="row sheet"><span>Optional desk request · '+drills[s.extra][0]+'</span>'+btn('Review','spin(s.extra)','')+btn('Dismiss','dismiss()','btnlink')+'</div>'}
 function dismiss(){s.extra=null;save();notice()}
 function opportunity(a){
@@ -301,20 +315,21 @@ function opportunity(a){
 let previous=''
 function tick(){
  const a=account()
- if(s.step===6&&a.t>=period-hour&&$('task').querySelector('.go')?.textContent.includes('Take the next'))$('task').querySelector('.go').remove()
- if(a.end&&s.step!==10){s.step=10;s.extra=null;checkpoint();render();return}
+ if(a.end&&s.step!==10){closeModal();s.step=10;s.extra=null;checkpoint();render();return}
  opportunity(a)
  $('clock').textContent=s.started===null?'Month 2 · Installed':a.end?'Month 3 · Settled':'Month 3 · '+time(a.t)
  $('rate').textContent=usd(a.rate);$('income').textContent=usd(a.total);$('cash').textContent=usd(a.end?a.total:0)
  $('paid').textContent=a.end?'Invoice paid once':'At month close'
  $('gap').textContent=a.end?'Preview ended':a.rate===full?'Full contract rate':usd(full-a.rate)+'/h below potential'
- const newKey=[s.step,a.covered,a.end].join()
+ const closing=s.step===6&&a.t>=period-hour
+ const newKey=[s.step,a.covered,a.end,closing].join()
  if(previous!==newKey){previous=newKey;draw(a)
+ if(closing)task(a)
  $('state').textContent=a.end?'Paid':a.short?'Service credit':a.earning?'In service':s.step===5?'Awaiting Kite':s.step>=3?'Provisioning':'Installed'
  $('why').textContent=a.end?'Month complete':a.short?'Server 17 unavailable':a.covered?'Relief crew restored access':a.earning?'Full service':s.step<3?'No tenant network':s.step===3?'No hosts attached':s.step===4?'Access unverified':'Awaiting signature'
  $('reason').textContent=a.end?'One invoice settled. No future rent modeled.':a.short?'New training rule · Kite receives $57.80 per hour of confirmed downtime for server 17. The relief crew covers you after one hour, even while away.':a.covered?'Recovery was automatic after one hour. Finish the training replay to review the fix.':a.earning?'Rent accrues while away. No service penalty from practice drills.':'Installation alone earns no rent. Connect Kite, verify access and secure acceptance.'
  $('actions').innerHTML=a.short?btn('Simulate 15 minutes of downtime','delay()','btnlink'):''
- if(a.covered&&s.step<=8){task(a);$('note').textContent='The relief crew restored access. Finish this replay at no further cost.'}
+ if(a.covered&&[7,8].includes(s.step)){task(a);hint('')}
  }
  $('elapsed').innerHTML=s.started===null?'':'<div class="bar"><i style="width:'+100*a.t/period+'%"></i></div><div class="sub">'+time(a.t)+' of 730 hours · Credit '+usd(a.lost*unit/hour)+'</div>'
 }
