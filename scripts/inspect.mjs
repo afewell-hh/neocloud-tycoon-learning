@@ -62,6 +62,40 @@ export async function inspect(ctx,base){
   assert.equal(await summary.locator('a.go').getAttribute('href'),'../isolation/')
   await p.reload()
   await p.locator('[data-field="server"]').waitFor()
+  await p.locator('a[href="?practice=plan"]').first().press('Enter')
+  await p.waitForURL(base+'inspect/?practice=plan')
+  const practice=p.locator('#comparison')
+  const enter=sel=>practice.locator(sel).press('Enter')
+  const read=async()=>parse(await practice.locator('pre').textContent()).spec.unbundled.link
+  await enter('[data-list]')
+  for(const wrong of ['host-13-front','host-03-spare']){
+    await enter('[data-record="'+wrong+'"]')
+    assert.notEqual((await read()).server.port,'server-03/enp2s1')
+    assert.match(await practice.locator('[data-help]').innerText(),/server-03\/enp2s1/)
+    assert.equal(await practice.locator('[data-review]').isVisible(),false)
+    await fit()
+  }
+  await enter('[data-record="host-03-front"]')
+  const controller=await read()
+  assert.equal(controller.server.port,'server-03/enp2s1')
+  assert.equal(controller.switch.port,'leaf-01/E1/7')
+  for(const [index,choice,check] of [[0,'hold',/E1\/8/],[1,'ask',/unavailable/i],[2,'next',/E1\/7/]]){
+    const approval=practice.locator('[data-approval]:visible')
+    assert.match(await approval.innerText(),check)
+    assert.deepEqual(await read(),controller)
+    for(const other of ['ask','hold','next'].filter(x=>x!==choice)){
+      await enter('[data-answer="'+other+'"]')
+      assert.equal(await practice.locator('[data-result]').isVisible(),false)
+    }
+    await enter('[data-answer="'+choice+'"]')
+    const reply=await practice.locator('[data-result]').innerText()
+    assert.match(reply,[/E1\/7.*E1\/8/s,/request/i,/tenant tests/i][index])
+    await fit()
+    if(index<2)await enter('[data-another]')
+  }
+  await p.reload()
+  await practice.locator('[data-list]').waitFor()
+  assert.equal(await practice.locator('[data-review]').isVisible(),false)
   assert.equal(await saved(),before)
   assert.deepEqual(errors,[])
   await p.close()

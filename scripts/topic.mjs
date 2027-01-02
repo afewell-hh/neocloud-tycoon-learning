@@ -63,6 +63,7 @@ export async function learnArrival(browser,base,width){
     const clear=await p.locator('#leave-topic').boundingBox()
     assert.ok(clear.y>=label.y+label.height,'Clear goal is separate from the selected goal')
     assert.equal(await p.isVisible('#next-case a[href*="trace/"]'),false)
+    assert.equal(await p.isVisible('#shift-review a'),false)
     assert.ok(await p.isVisible('#next-case a[href="../#growth"]'))
     assert.equal(p.url(),base)
     const before=await saved()

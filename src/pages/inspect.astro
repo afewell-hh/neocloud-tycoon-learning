@@ -1,4 +1,5 @@
 ---
+import WiringComparison from '../components/WiringComparison.astro'
 import Frame from '../components/Frame.astro'
 const jobs=[
   {server:'03',leaf:'01',port:'E1/7',gen:41,applied:41},
@@ -21,11 +22,12 @@ const outputs=[
 ]
 ---
 <Frame title="Read a switch handover" optional>
-<main>
+<main id="switch-handover">
   <div class="eyebrow">Northstar &nbsp; / &nbsp; Hall 01 &nbsp; / &nbsp; Frontend</div>
   <h1>Did the switch apply the change?</h1>
   <p>The crew says Kite’s links are up. Check the plan and switch reports before tenant tests.</p>
   <div class="tag">Beginner · Simulated lab · Read-only excerpts · No credit</div>
+  <p><a href="?practice=plan">Try the wiring lookup · Does the plan agree with the controller? →</a></p>
   <noscript>Enable JavaScript to trace the two endpoints and check the tickets.</noscript>
   {jobs.map((j,index)=>(
     <section hidden={index!==0} data-target={'leaf-'+j.leaf+'/'+j.port} data-ready={j.gen===j.applied?'yes':'no'}>
@@ -109,6 +111,7 @@ const outputs=[
   </section>
   <footer><a href="./">Restart</a><span>Fictional observations · Commands are never executed</span></footer>
 </main>
+<WiringComparison/>
 </Frame>
 <script>
   const tickets=[...document.querySelectorAll<HTMLElement>('main section[data-target]')]
