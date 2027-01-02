@@ -63,19 +63,24 @@ export async function tenantCheck(p,base){
   await p.keyboard.press('Tab')
   assert.ok(await p.locator('[data-step]:visible :focus').count())
   // Plain navigation keeps the storage warning in view, above the step card.
-  const blocked=await p.context().newPage()
-  try{
-    blocked.setDefaultTimeout(4500)
-    await blocked.addInitScript(()=>{
-      Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError')}})
-    })
-    await blocked.goto(base+'tenant-check/')
-    await blocked.locator('[data-action=control]').waitFor()
-    await blocked.locator('a[data-path]').press('Enter')
-    await blocked.waitForURL(base)
-    const warning=blocked.locator('[data-unsaved]')
-    await warning.waitFor()
-    const box=await warning.boundingBox()
-    assert.ok(box.y>=0 && box.y+box.height<=blocked.viewportSize().height)
-  }finally{await blocked.close()}
+  for(const mode of ['read','storage']){
+    const blocked=await p.context().newPage()
+    try{
+      blocked.setDefaultTimeout(4500)
+      await blocked.addInitScript(mode=>{
+        const deny=()=>{throw new DOMException('Blocked','SecurityError')}
+        if(mode==='storage')Object.defineProperty(window,'localStorage',{get:deny})
+        else Storage.prototype.getItem=deny
+      },mode)
+      await blocked.goto(base+'tenant-check/')
+      await blocked.locator('[data-action=control]').waitFor()
+      assert.equal(await blocked.getAttribute('a[data-path]','href'),'../')
+      await blocked.locator('a[data-path]').press('Enter')
+      await blocked.waitForURL(base)
+      const warning=blocked.locator('[data-unsaved]')
+      await warning.waitFor()
+      const box=await warning.boundingBox()
+      assert.ok(box.y>=0 && box.y+box.height<=blocked.viewportSize().height)
+    }finally{await blocked.close()}
+  }
 }

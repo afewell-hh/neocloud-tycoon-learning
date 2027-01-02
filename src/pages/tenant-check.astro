@@ -48,14 +48,14 @@ const paths=[
 </Frame>
 <script>
   const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
-  // With storage blocked the overview explains why saved progress is unavailable.
-  // Keep the header link there for anyone who wants the full path.
-  try{
-    void window.localStorage.length
+  // Frame has already tried to read the path when the document is ready.
+  // If that failed, keep the overview link so its storage warning stays visible.
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!el('[data-unsaved]').hidden)return
     for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-path],[data-handoff]')){
       link.hash='path-title'
     }
-  }catch{ /* Keep the ordinary overview links. */ }
+  })
   const labels={
     control:'Request a control check', repeat:'Hold and repeat all three tests',
     inspect:'Inspect the policy record', pass:'Pass this check',
