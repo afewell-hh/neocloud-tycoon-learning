@@ -8,7 +8,7 @@ Help an experienced cloud operator make a useful decision on their first shift i
 
 The [ordered path](src/path.mjs) begins with Kite. Professional Services installs the hall. The engineer traces a connection, reviews the handover, brings the customer online and responds to a server move. The two ordered practice entries are `connection` and `shift`. The player still makes the handover decisions. The [study catalog](https://afewell-hh.github.io/neocloud-tycoon/engineering/study/) provides individual practice within the same Tycoon site. A topic link into the ordered path still observes its prerequisites.
 
-A practice mark belongs to a module and its edition on this browser. It does not certify a skill. The operations assignments in [the curriculum proposal](docs/entry/README.md) include plans for real labs. The public exercises remain simulations and illustrations. Record the objective, edition and evidence mode when comparing a proposed assignment with existing practice. A shared name such as `prove-service` or `retire` cannot establish equivalent work.
+Use one tab for a shift so two sessions cannot overwrite the same local save. A practice mark belongs to a module and its edition on this browser. It does not certify a skill. The operations assignments in [the curriculum proposal](docs/entry/README.md) include plans for real labs. The public exercises remain simulations and illustrations. Record the objective, edition and evidence mode when comparing a proposed assignment with existing practice. A shared name such as `prove-service` or `retire` cannot establish equivalent work.
 
 ## Start a module
 
@@ -18,7 +18,7 @@ Use Node 24. Run `npm ci`, then `npm run dev` and open `/neocloud-tycoon/enginee
 
 ## Check both source histories
 
-The companion files for Tycoon's worker move and cleanup exercises live under [docs/entry](docs/entry/). The Astro site alone does not exercise these files. To include both optional browser suites in a local run, use the following after installing dependencies.
+The companion files for Tycoon's worker move and cleanup exercises live under [docs/entry](docs/entry/). The Astro site alone does not exercise these files. The optional browsers below cover the worker move and tenant transfer. Verify embedded cleanup in Tycoon’s assembled pool test. After installing dependencies, run both optional suites with the following command.
 
 ```sh
 MOVE_BROWSER=1 TRANSFER_BROWSER=1 npm run check
