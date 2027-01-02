@@ -156,7 +156,7 @@ function plot(label,color,y){return '<div class="sub">'+label+'<svg viewBox="0 0
 function forward(){if(s.view<4)s.view++;save();render(true)}
 function back(){s.view--;save();render(true)}
 function hint(text){$('note').textContent=text}
-function choose(k){if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('Refreshing the graph gives you another observation. The customer still cannot reach the server. Check which connection the attachment selects.')}
+function choose(k){if(k==='wire')hint('The port is up. Compare the new Connection with the attachment target before asking anyone to move cables.');else if(k==='refresh')hint('A graph refresh cannot change the attachment. Compare the Connection it selected at the time of the move with the approved target.')}
 // K-32 is an offline order. Draft review never changes tenant state.
 const orderSubnet='kite/training'
 function attachment(){
@@ -214,6 +214,7 @@ addEventListener('northstar:shift-return',event=>{
  if(link)link.textContent=pathLabel
 })
 // The task panel is rebuilt at each step, including after a reload.
+const missingMark='<p class="gold missing-mark">The path has no saved mark for this shift. Check browser storage before using Restart preview to repeat the exercise. Restart clears this run and its drill history.</p>'
 function task(a){
 const returnLink=new URLSearchParams(location.search).get('study')==='1'
  ? '<a href="../study/">Return to study catalog →</a>'
@@ -254,12 +255,12 @@ box(row('Target','host-17-spare')+row('Switch agents','Desired and applied match
 case 9:title='Kite has all 32 again'
 body=box('<div class="eyebrow">Service update sent to Kite</div><p>We corrected server 17’s network attachment after its move. Tests reached all 32 hosts. The retired path and the separate tenant remain blocked. Please confirm your training job has resumed.</p>')+explain('The credit stops at recovery. Full rent resumes for the remaining service hours.')+
 box(row('Verified','32 reached · 32 isolated')+row('Time credited',time(a.lost))+row('Credit to Kite',usd(a.lost*unit/hour)))+
-'<p>Shift practiced · '+returnLink+'</p>'+
+missingMark+'<p>Shift practiced · '+returnLink+'</p>'+
 explain('Optional · Advance to the first invoice. The jump includes all remaining hours at full service.')+btn('Settle at month end →','advance(9)','')+later(a);break
 case 10:title='First rent collected'
 body=(s.fix===null
  ? explain('<strong class="gold">This run adds no practice mark.</strong> '+(s.down===null?'The team handled the move.':'The relief crew restored service.')+' You did not retest access and isolation before the month ended.')
- : explain('<strong class="mint">Shift practiced</strong> · You verified access and isolation after the move. You can continue without repeating this shift.'))+
+ : explain('<strong class="mint">Shift practiced</strong> · You verified access and isolation after the move.')+missingMark)+
 box(row('Scheduled rent',usd(full*730))+row('Service credit','−'+usd(a.lost*unit/hour))+row('Kite paid once',usd(a.total)))+
 explain('Kite paid the simulated invoice for month 3. This is rent before operating costs. The practice month ends here.')+
 (s.fix===null?btn('Restart to practice the move','resetAsk()'):'')+
@@ -284,6 +285,7 @@ function advance(n){
  if(n===3&&(!$('applyOrder')||!matchesOrder()))return
  const a=account()
  if(n===3)delete s.draft
+ if(a.end){tick();return}
  if(n===5){s.started=Date.now();s.last=0}
  if(n===6){s.extra=null;notice();if(a.t>=period-hour){hint('The service window is closing. The move is deferred. Use the practice wheel or finish the month.');return} s.jump+=Math.min(hour,period-a.t-hour);s.down=account().t}
  if(n===8)s.fix=Math.min(a.t,s.down+hour)

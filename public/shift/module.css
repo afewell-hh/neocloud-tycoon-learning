@@ -25,3 +25,7 @@
 
 #draftHint:not(:empty){margin:12px 0}
 .capture select{display:block;margin-top:5px;width:100%;font:16px ui-monospace,monospace}
+
+/* The path and this simulated month have separate saves. A local retest
+   does not establish a persisted path mark. */
+body:has([data-practice="shift"]:not([hidden])):has([data-unsaved][hidden]) .missing-mark{display:none}
