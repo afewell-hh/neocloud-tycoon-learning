@@ -4,11 +4,27 @@
 
 Help an experienced cloud operator make a useful decision on their first shift in an AI factory. A director supplies a real teaching need. The team creates a fictional, inspectable example with one useful artifact and a way to test what carried over.
 
+## Follow the current path
+
+The [ordered path](src/path.mjs) begins with Kite. Professional Services installs the hall. The engineer traces a connection, reviews the handover, brings the customer online and responds to a server move. The two ordered practice entries are `connection` and `shift`. The player still makes the handover decisions. The [study catalog](https://afewell-hh.github.io/neocloud-tycoon/engineering/study/) provides individual practice within the same Tycoon site. A topic link into the ordered path still observes its prerequisites.
+
+A practice mark belongs to a module and its edition on this browser. It does not certify a skill. The operations assignments in [the curriculum proposal](docs/entry/README.md) include plans for real labs. The public exercises remain simulations and illustrations. Record the objective, edition and evidence mode when comparing a proposed assignment with existing practice. A shared name such as `prove-service` or `retire` cannot establish equivalent work.
+
 ## Start a module
 
-Read AGENTS.md, open the module issue template and agree on one job. Use Node 24, npm ci, npm run dev and open /neocloud-tycoon/engineering/. Run npm run check. For browser tests serve the production build at that path and run npm run browser -- http://127.0.0.1:4321/neocloud-tycoon/engineering/ with Chrome installed. CI runs the same checks at pull request, main push, daily and manual dispatch.
+Read [AGENTS.md](AGENTS.md), open the module issue template and agree on one job. For the ordered route check [the two current entries](src/catalog.json), [path decisions](src/path.mjs) and [path tests](test/path.test.mjs) together before changing progression. Keep the proposed assignments separate until their outcomes, prerequisites and recognition have been reviewed.
 
-The two studies are prototypes. The first checks a map lookup. The second rehearses a single month from handover to settlement. Guest marks indicate which practice tasks were completed on this browser. They do not certify skills. Use one tab. The [platform agreement](docs/platform.md) distinguishes today's practice from proposed shared accounts.
+Use Node 24. Run `npm ci`, then `npm run dev` and open `/neocloud-tycoon/engineering/`. For production checks run `npm run check`. Serve the production build at that path and use `npm run browser -- http://127.0.0.1:4321/neocloud-tycoon/engineering/`. Set `CHROME_PATH` to Chrome or Chromium if it is outside the usual location. CI runs these checks at pull request, main push, daily and manual dispatch.
+
+## Check both source histories
+
+The companion files for Tycoon's worker move and cleanup exercises live under [docs/entry](docs/entry/). The Astro site alone does not exercise these files. To include both optional browser suites in a local run, use the following after installing dependencies.
+
+```sh
+MOVE_BROWSER=1 TRANSFER_BROWSER=1 npm run check
+```
+
+The [game build record](https://github.com/afewell-hh/neocloud-tycoon/blob/da148f826f0dc57a26200a21ea37b083a0e4234f/app/release.json) pins Astro and the companion separately. Reproduce those exact revisions with the [Tycoon build guide](https://github.com/afewell-hh/neocloud-tycoon/blob/da148f826f0dc57a26200a21ea37b083a0e4234f/app/README.md). Test a combined checkout against that release separately. Preserve both pins until a reviewed release changes them. The [earlier assembly](docs/entry/assembly.md) and [source inventory](docs/source-v1.md) document older releases.
 
 ## Responsibilities
 

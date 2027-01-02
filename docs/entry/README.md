@@ -1,5 +1,7 @@
 # Northstar’s first operations shift
 
+> This proposal describes future lab work. For the current practice routes and evidence limits see [the author guide](../../README.md).
+
 **Working credential name — Hedgehog AI Factory Operator · Foundation.** Proposed entry route, pending Hedgehog approval. No award is available today. [Studio decision](https://github.com/afewell-hh/neocloud-tycoon-learning/issues/16) · [Platform recognition proposal](https://github.com/afewell-hh/neocloud-tycoon/issues/17#issuecomment-8219263298) · [Assignment specifications](path.json)
 
 A new cloud administrator inherits an installed 32-server, 256-GPU HGX B300 hall. Professional Services designed and installed it. The operator reads the handover, connects Kite’s training hosts, verifies the service, handles an incident and leaves the next shift a usable record. Players can enter through an assigned module with a supplied practice history. The player takes the module inside Tycoon. Earlier qualifying work can count later. The game alone decides when a company has capacity and when the contract earns rent.

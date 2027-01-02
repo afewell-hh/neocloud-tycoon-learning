@@ -1,5 +1,7 @@
 # Reproduce the Studio source for Pages 5dc4aa4
 
+> Historical reproduction only. For current source and test instructions see [the author guide](../README.md).
+
 [Studio #54](https://github.com/afewell-hh/neocloud-tycoon-learning/issues/54) · [Rolling plan #13](https://github.com/afewell-hh/neocloud-tycoon-learning/issues/13)
 
 The engineering path and six companion assets used by Tycoon come from separate branches. The director packet in #7 can slip into a source handoff without changing any published page. Verify the source before installing dependencies.

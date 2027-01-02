@@ -1,5 +1,7 @@
 # Check the Studio source before adding a lesson
 
+> Historical reproduction only. For current source and test instructions see [the author guide](../../README.md).
+
 Engineering practice currently ships from [#19](https://github.com/afewell-hh/neocloud-tycoon-learning/pull/19). The entry lab guides, fixtures and checks live on [#27](https://github.com/afewell-hh/neocloud-tycoon-learning/pull/27). Starting the next exercise from either branch alone loses work.
 
 From a full clone with both remote branches fetched, run the following in Bash with Node 24. No branch switch or merge is required.
