@@ -266,7 +266,7 @@ try{
   await p.waitForURL(base+'shift/')
   await p.locator('#shift-return').waitFor()
   assert.equal(await p.innerText('#cash'),'$1,350,193.55')
-  assert.match(await p.innerText('[data-practice=shift]'),/Access retest/)
+  assert.equal(await p.innerText('[data-practice=shift]'),'Practice · Access retest ✓')
   await p.locator('#shift-return').press('Enter')
   await p.waitForURL(base)
   assert.equal(await active(),'./trace/?case=3&from=growth')
