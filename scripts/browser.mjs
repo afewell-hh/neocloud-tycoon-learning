@@ -73,6 +73,9 @@ try{
       assert.equal(await p.innerText('#cash'),'$1,350,208.00')
       assert.equal(await p.locator('[data-practice=shift]:visible').count(),0)
       assert.match(await p.innerText('#job'),/no practice mark/)
+      assert.doesNotMatch(await p.innerText('body'),/take the server move/i)
+      await p.reload()
+      assert.match(await p.innerText('#job'),/no practice mark/)
       await click('Restart to practice the move')
       await click('Clear and restart')
       return
@@ -94,6 +97,8 @@ try{
     await click('Settle at month end')
     await p.reload()
     assert.equal(await p.innerText('#cash'),'$1,350,193.55')
+    assert.match(await p.innerText('#job'),/Shift practiced/)
+    assert.doesNotMatch(await p.innerText('body'),/take the server move|no practice mark/i)
     assert.match(await back.innerText(),study?/study catalog/:/Kite’s reply/)
     await fit()
     assert.doesNotMatch(await p.innerText('#job'),/expand the fleet|invest in smoother/)
