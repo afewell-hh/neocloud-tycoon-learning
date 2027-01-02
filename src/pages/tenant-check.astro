@@ -1,9 +1,9 @@
 ---
 import Frame from '../components/Frame.astro'
 const paths=[
-  ['kite','Kite','10.42.0.5','Server 24','10.42.0.24','Allow'],
-  ['other','Other tenant','10.63.0.8','Server 24','10.42.0.24','Block'],
-  ['control','Other tenant','10.63.0.8','Own service','10.63.0.9','Allow']
+  ['kite','Kite','10.42.0.5','Server 24','10.42.0.24','Should allow'],
+  ['other','Other tenant','10.63.0.8','Server 24','10.42.0.24','Should block'],
+  ['control','Other tenant','10.63.0.8','Own service','10.63.0.9','Should allow']
 ]
 ---
 <Frame title="Test access to server 24" optional>
@@ -24,7 +24,7 @@ const paths=[
           <div><b>{client}</b><code>{from}</code></div>
           <div class="rule">{rule}<i aria-hidden="true"></i></div>
           <div><b>{service}</b><code>{to}</code></div>
-          <div class="result"><strong></strong><code></code></div>
+          <div class="result"><span>Observed</span> <strong></strong><code></code></div>
         </div>
       ))}
       <div class="strip" id="policy"></div>
@@ -40,8 +40,8 @@ const paths=[
   </section>
   <details>
     <summary>How to read a test</summary>
-    <p>Read left to right. The arrow shows the expected rule. The last column shows what happened. Each machine has an address beneath its name. TCP 443 identifies the service we’re testing.</p>
-    <p>The team verified both machines and used the same test tool and clock. A verified reply means the intended service returned the expected test data. A timeout means the machine heard nothing before the test ended.</p>
+    <p>Each arrow shows what should happen. Look for “Observed” to see what happened on that path. On a phone, the result sits below the arrow. Each machine has an address beneath its name. TCP 443 identifies the service we’re testing.</p>
+    <p>The team verified both machines and used the same test tool and clock. Each completed row shows one attempt and its start time. A verified reply means the intended service returned the expected test data. A timeout means the machine heard nothing before the test ended.</p>
   </details>
   <footer><a data-path href="../">← Engineering path</a><a href="./">Restart exercise</a></footer>
 </main>
@@ -76,7 +76,7 @@ const paths=[
     },
     {
       run:'B',time:'10:16',title:'Match the denial to the request',
-      guide:'Compare the start time, both addresses and TCP port with the blocked path. Pass only if Kite and the control got replies and a matching DENY explains the timeout. Hold if evidence is missing. Escalate immediately if the other tenant gets verified data from server 24.',
+      guide:'A verified reply means the service returned the expected test data. Kite and the control both need one. Match DENY to the timeout by start time, both addresses and TCP port. Hold if evidence is missing. Escalate immediately if the other tenant gets a verified reply from server 24.',
       policy:'DENY · 10:16:03 · 10.63.0.8 → 10.42.0.24 · TCP 443',answer:'pass',
       hint:'Kite and the control each got a verified reply. The network blocked the other tenant’s 10:16:03 request to server 24. Which decision fits all three results?'
     },
@@ -109,6 +109,7 @@ const paths=[
       const pending=id==='control'&&index===0
       const reply=id==='kite'||(id==='other'?step.run==='D':step.run!=='A')
       const result=el('#'+id+' .result')
+      result.querySelector('span')!.hidden=pending
       result.querySelector('strong')!.textContent=pending?'Pending':reply?'Verified reply':'Timeout'
       result.querySelector('code')!.textContent=pending?'Control':step.time+[':01',':03',':05'][i]
       result.dataset.state=pending?'pending':reply?'reply':'timeout'
@@ -117,7 +118,7 @@ const paths=[
     el('#note').hidden=true
     const actions=el('#actions')
     actions.replaceChildren()
-    const choices:Action[]=index<3?[step.answer,'pass','escalate']:calls
+    const choices:Action[]=index<3?['pass',step.answer,'escalate']:calls
     for(const key of choices){
       const button=document.createElement('button')
       button.textContent=labels[key]
@@ -134,9 +135,9 @@ const paths=[
           note.hidden=false
           el('#note strong').textContent=labels[key]
           el('#note p').textContent=key==='pass'?
-            'Run B passes for these two machines reaching toward server 24 on TCP 443 at this time only. Kite got through, the control worked and the denial matches the other tenant’s request.':
+            'This pass covers only the two requests to server 24 on TCP 443 in run B. Kite got through, the control worked and the denial matches the other tenant’s request.':
             key==='hold'?'Keep server 24 on hold. A working control cannot explain this timeout. Ask for a fresh set of tests and the matching policy record.':
-            'Stop the handover and page support now. Send both verified replies from server 24 on TCP 443, including the other tenant’s reply at 10:32:03 UTC. Leave network settings unchanged.'
+            'Stop the handover and page support now. Send both verified replies from server 24 on TCP 443 for Kite’s request at 10:32:01 UTC and the other tenant’s at 10:32:03 UTC. Leave network settings unchanged.'
           const next=el('#note button')
           next.hidden=key==='escalate'
           next.dataset.action=key==='pass'?'transfer':'next'
@@ -178,6 +179,7 @@ const paths=[
   i:before{left:0;border-radius:50%;background:currentColor}
   i:after{right:0;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);top:-4px}
   .result{text-align:right;color:#c6daea}
+  .result span{display:block;font-size:13px;color:#c6daea}
   [data-state=timeout],#hint{color:#ffda9f}
   [data-state=reply]{color:#8be8d2}
   #other [data-state=reply]{color:#ffb4ad}
@@ -190,12 +192,20 @@ const paths=[
   summary,a{color:#a2dfff;cursor:pointer;padding:10px 0}
   footer{border-top:1px solid #35556b;margin-top:14px;padding:8px 0}
   main :global(:focus-visible){outline:3px solid #ffd598;outline-offset:3px}
-  @media(max-width:680px){
-    .path{grid-template-columns:1fr 18% 1fr;gap:6px;font-size:14px;padding:10px}
+  @media(max-width:720px){
+    .path{grid-template-columns:1fr minmax(48px,22%) 1fr;gap:4px;font-size:14px;padding:10px}
     .path div:nth-child(3){text-align:right}
-    .result{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+    .result{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap}
+    .rule{line-height:1.15}
+    .result code{margin-left:auto}
     code,#policy{font-size:13px}
     .strip{padding:9px 10px;gap:4px}
     main :global(button){width:100%}
+  }
+  @media(max-width:360px){
+    section{padding:10px}
+    .path{padding:8px 6px}
+    .path,.rule{font-size:13px}
+    code{font-size:12px}
   }
 </style>
