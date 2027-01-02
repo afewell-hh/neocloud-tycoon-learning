@@ -28,7 +28,15 @@ export async function workerCheck(ctx,base){
     await fits()
     assert.match(await text('[data-approved]'),new RegExp(port))
     assert.equal(await p.isVisible('[data-result]'),false)
-    await press('[data-list]')
+    if(id===1)await press('[data-list]')
+    else{
+      const heading=p.getByRole('heading',{level:1,name:new RegExp('Ticket '+id+' of 3','i')})
+      assert.ok(await p.locator('h1').evaluate(el=>el===document.activeElement),'New ticket should receive focus')
+      assert.ok(await heading.isVisible())
+      await p.keyboard.press('Tab')
+      assert.ok(await p.locator('[data-list]').evaluate(el=>el===document.activeElement),'Next Tab should run the lookup')
+      await p.keyboard.press('Enter')
+    }
     for(const wrong of ['front-096','front-069']){
       await press('[data-record="'+wrong+'"]')
       const y=parse(await text('#wiring'))

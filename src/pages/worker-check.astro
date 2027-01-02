@@ -10,7 +10,7 @@ const records=[
 <main>
   <header>
     <div class="row"><small>Northstar / Hall 01 · Frontend</small><small id="ticket"></small></div>
-    <h1>Can Kite start testing server 24?</h1>
+    <h1 tabindex="-1" aria-labelledby="ticket question"><span id="question">Can Kite start testing server 24?</span></h1>
     <p>Kite wants to add this GPU server to its training pool. The crew just moved its frontend link. Before the test team checks tenant access, verify that the controller agrees with the crew’s plan and the switch has applied it.</p>
     <p class="caption">Read-only simulation · Three independent tickets · No saved progress or rent changes</p>
     <noscript>Enable JavaScript to inspect the simulated records.</noscript>
@@ -121,6 +121,11 @@ const records=[
   el('#ticket').textContent='Ticket '+number+' of '+tickets.length
   el('#revision').textContent='Gitea · '+ticket.revision
   el('#approved').textContent=ticket.port
+  if(number>1){
+    document.title=el('#ticket').textContent+' · '+document.title
+    el('h1').focus({preventScroll:true})
+    window.scrollTo(0,0)
+  }
   el('#restart').setAttribute('href','?ticket='+number)
   el('[data-list]').onclick=()=>{
     el('[data-list]').hidden=true
@@ -229,6 +234,7 @@ status:
   .names{justify-content:start;margin:10px 0}
   small,.caption{font-size:14px;color:#9ae9d0}
   small{font-weight:650}
+  #ticket{background:#183c46;padding:3px 8px;border-radius:6px}
   header small{letter-spacing:.06em;text-transform:uppercase;font-size:12px}
   h1,h2,h3,p{margin:10px 0}
   h1{font-size:clamp(31px,5vw,44px);line-height:1.08;letter-spacing:-.035em;margin:18px 0 12px}
