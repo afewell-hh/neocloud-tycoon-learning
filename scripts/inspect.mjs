@@ -68,17 +68,30 @@ export async function inspect(ctx,base){
   const enter=sel=>practice.locator(sel).press('Enter')
   const read=async()=>parse(await practice.locator('pre').textContent()).spec.unbundled.link
   await enter('[data-list]')
-  for(const wrong of ['host-13-front','host-03-spare']){
+  for(const wrong of ['server-13--unbundled--leaf-02','server-03--unbundled--leaf-02']){
     await enter('[data-record="'+wrong+'"]')
+    assert.equal(await practice.locator('[data-lookup]').isVisible(),false)
     assert.notEqual((await read()).server.port,'server-03/enp2s1')
     assert.match(await practice.locator('[data-help]').innerText(),/server-03\/enp2s1/)
     assert.equal(await practice.locator('[data-review]').isVisible(),false)
     await fit()
   }
-  await enter('[data-record="host-03-front"]')
+  await enter('[data-record="server-03--unbundled--leaf-01"]')
   const controller=await read()
   assert.equal(controller.server.port,'server-03/enp2s1')
   assert.equal(controller.switch.port,'leaf-01/E1/7')
+  const resource=parse(await practice.locator('pre').textContent()).metadata.name
+  assert.equal(resource,'server-03--unbundled--leaf-01')
+  assert.equal(await practice.locator('#command').innerText(),'kubectl get connection '+resource+' -o yaml')
+  assert.equal(await practice.locator('[data-review]').isVisible(),false)
+  for(const [value,hint] of [[controller.server.port,/server end/],['leaf-01/E1/8',/last number/]]){
+    await enter('[data-endpoint="'+value+'"]')
+    assert.match(await practice.locator('[data-port-hint]').innerText(),hint)
+    assert.equal(await practice.locator('[data-review]').isVisible(),false)
+    await fit()
+  }
+  await enter('[data-endpoint="'+controller.switch.port+'"]')
+  assert.equal(await practice.locator('[data-endpoint][aria-pressed=true]').count(),1)
   for(const [index,choice,check] of [[0,'hold',/E1\/8/],[1,'ask',/unavailable/i],[2,'next',/E1\/7/]]){
     const approval=practice.locator('[data-approval]:visible')
     assert.match(await approval.innerText(),check)
@@ -93,6 +106,14 @@ export async function inspect(ctx,base){
     await fit()
     if(index<2)await enter('[data-another]')
   }
+  assert.match(await practice.locator('#continue').innerText(),/select the switch port/i)
+  await enter('#continue')
+  await p.waitForURL(base+'inspect/')
+  assert.equal((await yaml()).metadata.name,resource)
+  assert.deepEqual((await yaml()).spec.unbundled.link,controller)
+  await p.locator('a[href="?practice=plan"]').first().press('Enter')
+  await p.waitForURL(base+'inspect/?practice=plan')
+  await enter('[data-list]')
   await p.reload()
   await practice.locator('[data-list]').waitFor()
   assert.equal(await practice.locator('[data-review]').isVisible(),false)

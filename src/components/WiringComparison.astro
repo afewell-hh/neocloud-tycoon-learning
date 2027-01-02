@@ -1,8 +1,8 @@
 ---
 const records=[
-  {name:'host-13-front',server:'server-13/enp2s1',port:'leaf-02/E1/7'},
-  {name:'host-03-front',server:'server-03/enp2s1',port:'leaf-01/E1/7'},
-  {name:'host-03-spare',server:'server-03/enp2s2',port:'leaf-01/E1/9'}
+  {name:'server-13--unbundled--leaf-02',server:'server-13/enp2s1',port:'leaf-02/E1/7'},
+  {name:'server-03--unbundled--leaf-01',server:'server-03/enp2s1',port:'leaf-01/E1/7'},
+  {name:'server-03--unbundled--leaf-02',server:'server-03/enp2s2',port:'leaf-02/E1/9'}
 ]
 // These independent handover examples vary only the approved evidence.
 const approvals=[
@@ -35,9 +35,17 @@ const approvals=[
   <article id="reading" hidden>
     <code id="command"></code>
     <pre></pre>
+    <div data-lookup hidden>
+      <h3>Which switch port does the controller specify?</h3>
+      <p>Find the <code>port</code> line indented under <code>switch</code>. Select its full value to open the crew’s plan.</p>
+      <div class="row">
+        {['server-03/enp2s1','leaf-01/E1/8','leaf-01/E1/7'].map(value=><button data-endpoint={value}>{value}</button>)}
+      </div>
+      <p data-port-hint role="status"></p>
+    </div>
   </article>
   <div data-review hidden>
-    <h2>Check the handover</h2>
+    <h2 tabindex="-1">Check the handover</h2>
     <p>The crew keeps its approved wiring plan in Gitea, a tool for tracking revisions. Compare both ends of the cable with the controller’s record. If they differ, send both readings to the crew. If the approved revision is missing, ask for it.</p>
     <p>Try three independent versions of the ticket. Only the crew’s evidence changes. The switch reports <strong>up/up</strong> on E1/7 every time. That means the port is enabled and the switch saw a link. It can’t tell you which port the crew approved.</p>
     <article id="compare" tabindex="-1">
@@ -59,7 +67,7 @@ const approvals=[
       <strong>Handover note</strong>
       <p></p>
       <button data-another>Try the next version →</button>
-      <a hidden href="./" id="continue">Check the switch Agent in the worked example →</a>
+      <a hidden href="./" id="continue">Return to the worked example and select the switch port to read the Agent →</a>
     </div>
   </div>
   <footer><a href="../">Return to Engineering</a><a href="?practice=plan">Restart lookup</a></footer>
@@ -76,6 +84,7 @@ const approvals=[
       node.scrollIntoView({block:'nearest'})
     }
     const names=desk.querySelectorAll<HTMLButtonElement>('[data-record]')
+    const endpoints=desk.querySelectorAll<HTMLButtonElement>('[data-endpoint]')
     const plans=desk.querySelectorAll<HTMLElement>('[data-approval]')
     const answers=desk.querySelectorAll<HTMLButtonElement>('[data-answer]')
     let index=0
@@ -105,11 +114,29 @@ spec:
         `This record covers ${server}. Find server-03/enp2s1. Check both the server number and the interface.`
       if(!assigned){el('[data-help]').scrollIntoView({block:'nearest'});return}
       for(const other of names)other.disabled=true
-      el('#observed').textContent=server+' → '+port
-      el('[data-review]').hidden=false
-      plans[0].hidden=false
+      el('[data-lookup]').hidden=false
       el('#reading').tabIndex=-1
       reveal(el('#reading'))
+      for(const endpoint of endpoints)endpoint.onclick=()=>{
+        const chosen=endpoint.dataset.endpoint
+        if(chosen!==port){
+          el('[data-port-hint]').textContent=chosen===server?
+            'That’s the server end. Follow the indentation under switch to find the other end.':
+            'The switch name matches. Check the last number after E1/ in the YAML.'
+          el('[data-port-hint]').scrollIntoView({block:'nearest'})
+          return
+        }
+        el('[data-port-hint]').textContent=''
+        for(const button of endpoints){
+          button.disabled=true
+          button.setAttribute('aria-pressed',String(button===endpoint))
+        }
+        el('#observed').textContent=server+' → '+port
+        el('[data-review]').hidden=false
+        plans[0].hidden=false
+        reveal(el('[data-review] h2'))
+        el('#compare').scrollIntoView({block:'nearest'})
+      }
       for(const answer of answers)answer.onclick=()=>{
         const plan=plans[index].dataset
         const missing=!plan.port||plan.server!==server
@@ -160,9 +187,9 @@ spec:
   pre{margin:12px 0 0;color:#f1f7ff}
   #reading{background:#06121b}
   #compare small{margin:8px 0}
-  #compare code{display:block;font-size:16px}
+  #compare code{display:block;font-size:clamp(14px,4vw,16px)}
   [data-approval]{padding-bottom:12px;border-bottom:1px solid #365566}
-  button{background:#173449;border:1px solid #527997;color:white;border-radius:9px;font:600 16px/1.45 system-ui;cursor:pointer;padding:10px 14px;text-align:left}
+  button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;background:#173449;border:1px solid #527997;color:white;border-radius:9px;font:600 16px/1.45 system-ui;cursor:pointer;padding:10px 14px;text-align:left}
   button[aria-pressed=true],[data-list],[data-another]{background:#87ebc6;color:#081920}
   button code{color:inherit}
   button:disabled{cursor:default}
