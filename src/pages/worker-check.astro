@@ -1,0 +1,267 @@
+---
+import Frame from '../components/Frame.astro'
+const records=[
+  {name:'front-096',server:'server-24/enp2s2',port:'leaf-03/E1/6'},
+  {name:'front-069',server:'server-14/enp2s1',port:'leaf-04/E1/9'},
+  {name:'front-084',server:'server-24/enp2s1',port:'leaf-04/E1/17'}
+]
+---
+<Frame title="Check Kite’s new worker" optional>
+<main>
+  <header>
+    <div class="row"><small>Northstar / Hall 01 · Frontend</small><small id="ticket"></small></div>
+    <h1>Can Kite start testing server 24?</h1>
+    <p>Kite wants to add this GPU server to its training pool. The crew just moved its frontend link. Before the test team checks tenant access, verify that the controller agrees with the crew’s plan and the switch has applied it.</p>
+    <p class="caption">Read-only simulation · Three independent tickets · No saved progress or rent changes</p>
+    <noscript>Enable JavaScript to inspect the simulated records.</noscript>
+  </header>
+  <div class="panel plan">
+    <div class="row"><b>Approved handover</b><small id="revision"></small></div>
+    <div class="trace" data-approved>
+      <div>Server interface<code id="target">server-24/enp2s1</code></div>
+      <i aria-hidden="true"></i>
+      <div>Switch port<code id="approved"></code></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>1 · Find the controller’s plan</h2>
+    <p>A Hedgehog Connection records the planned ends of a cable. These names are inventory IDs. Open the YAML and match both the server number and its interface under <code>server.port</code>. Then compare <code>switch.port</code> with the handover.</p>
+    <button class="primary" data-list>Run <code>kubectl get connections</code> →</button>
+    <div hidden id="inventory">
+      <div class="caption">kubectl get connections · Names from the controller</div>
+      <div class="names">
+        {records.map(r=><button data-record={r.name} data-server={r.server} data-port={r.port} aria-pressed="false">{r.name}</button>)}
+      </div>
+      <div id="record" hidden>
+        <article>
+          <code class="cmd" id="read"></code>
+          <pre id="wiring"></pre>
+        </article>
+        <button data-use>Use this Connection →</button>
+        <div data-feedback role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="switch" hidden>
+    <h2 tabindex="-1">2 · Read the switch report</h2>
+    <p>The Agent reports what the switch applied. The Connection describes intent. The Agent shows port state, but an active link alone can’t identify the server at the other end. Read the report for the controller’s port even if the plans differ.</p>
+    <div class="panel pair">
+      <div>Approved port<code data-plan></code></div>
+      <div>Controller port<code data-controller></code></div>
+    </div>
+    <button class="primary" data-agent>Run <code id="agent-command"></code> →</button>
+    <div id="observation" hidden>
+      <div class="grid">
+        <article tabindex="-1">
+          <div class="cmd">Agent · YAML excerpt</div>
+          <pre id="report"></pre>
+        </article>
+        <div class="guide">
+          <h3>Operator check · 10:09:00 UTC</h3>
+          <p>All times are on 30 December 2026. In this simulation the Agent samples the port at each heartbeat.</p>
+          <ul>
+            <li>Compare <code>lastHeartbeat</code> with 10:09:00. The exercise accepts reports up to <strong>180 seconds old, inclusive</strong>.</li>
+            <li><code>lastAppliedGen</code> must match <code>generation</code>, the requested revision.</li>
+            <li><code>admin: up</code> means enabled. <code>oper: up</code> means a link was present. Require both.</li>
+          </ul>
+        </div>
+      </div>
+      <h2>3 · Brief the test team</h2>
+      <p>Only begin tests if the plans agree and the report passes all three checks. The test team still has to verify that Kite can connect and another tenant cannot.</p>
+      <div class="answers">
+        <button data-call="test">Begin tenant access tests.</button>
+        <button data-call="refresh">Wait for a fresh switch report.</button>
+        <button data-call="crew">Ask the crew to reconcile the plans.</button>
+      </div>
+      <p data-first hidden></p>
+      <div id="retry" role="status"></div>
+      <div data-result class="panel" tabindex="-1" hidden>
+        <small>Practice result · Server 24</small>
+        <p id="reason"></p>
+        <a data-next class="primary">Check the next ticket →</a>
+        <a id="finish" hidden href="../">Return to Engineering →</a>
+      </div>
+    </div>
+  </section>
+  <footer class="row"><a href="../" data-path>Return to your engineering path</a><a href="../inspect/?practice=plan">Worked lookup</a><a id="restart">Restart ticket</a></footer>
+</main>
+</Frame>
+<script>
+  // Independent fixtures keep the controller and port status fixed. The crew's
+  // revision or the observation time changes between tickets.
+  const tickets=[
+    {revision:'H01-9',port:'leaf-04/E1/18',seen:'10:08:25'},
+    {revision:'H01-8',port:'leaf-04/E1/17',seen:'10:05:59'},
+    {revision:'H01-8',port:'leaf-04/E1/17',seen:'10:06:00'}
+  ]
+  const requested=new URLSearchParams(location.search).get('ticket')
+  const index=['1','2','3'].indexOf(requested||'1')
+  const number=Math.max(0,index)+1
+  const ticket=tickets[number-1]
+  const el=(s:string)=>document.querySelector<HTMLElement>(s)!
+  function show(node:HTMLElement){
+    node.hidden=false
+    node.focus({preventScroll:true})
+    node.scrollIntoView({block:'nearest'})
+  }
+  const names=document.querySelectorAll<HTMLButtonElement>('[data-record]')
+  const calls=document.querySelectorAll<HTMLButtonElement>('[data-call]')
+  const target=el('#target').textContent
+  el('#ticket').textContent='Ticket '+number+' of '+tickets.length
+  el('#revision').textContent='Gitea · '+ticket.revision
+  el('#approved').textContent=ticket.port
+  el('#restart').setAttribute('href','?ticket='+number)
+  el('[data-list]').onclick=()=>{
+    el('[data-list]').hidden=true
+    el('#inventory').hidden=false
+    show(names[0])
+  }
+  for(const name of names)name.onclick=()=>{
+    const {record,server,port}=name.dataset
+    for(const other of names)other.setAttribute('aria-pressed',String(name===other))
+    el('[data-feedback]').textContent=''
+    el('#read').textContent='kubectl get connection '+record+' -o yaml'
+    el('#wiring').textContent=`apiVersion: wiring.githedgehog.com/v1beta1
+kind: Connection
+metadata:
+  name: ${record}
+spec:
+  unbundled:
+    link:
+      server:
+        port: ${server}
+      switch:
+        port: ${port}`
+    el('#record').hidden=false
+    el('#record').scrollIntoView({block:'nearest'})
+    el('[data-use]').onclick=()=>{
+      if(server!==target||!port){
+        el('[data-feedback]').textContent=`This record covers ${server}. Find ${target}. Try another name.`
+        show(names[0])
+        return
+      }
+      for(const other of names)other.disabled=true
+      el('[data-use]').hidden=true
+      el('[data-plan]').textContent=ticket.port
+      el('[data-controller]').textContent=port
+      const [leaf,iface]=port.split(/\/(.*)/)
+      el('#agent-command').textContent='kubectl get agent '+leaf+' -o yaml'
+      el('#switch').hidden=false
+      show(el('#switch h2'))
+      el('[data-agent]').onclick=()=>readReport(port,leaf,iface)
+    }
+  }
+
+  function readReport(port:string,leaf:string,iface:string){
+    const timestamp='2026-12-30T'+ticket.seen+'Z'
+    const age=(Date.parse('2026-12-30T10:09:00Z')-Date.parse(timestamp))/1000
+    const outcome=port!==ticket.port?'crew':age>180?'refresh':'test'
+    el('[data-agent]').hidden=true
+    el('#report').textContent=`apiVersion: agent.githedgehog.com/v1beta1
+kind: Agent
+metadata:
+  name: ${leaf}
+  generation: 56
+status:
+  lastAppliedGen: 56
+  lastHeartbeat: "${timestamp}"
+  state:
+    interfaces:
+      ${iface}:
+        admin: up
+        oper: up`
+    el('#observation').hidden=false
+    show(el('#observation article'))
+    const first=el('[data-first]')
+    for(const call of calls)call.onclick=()=>{
+      if(first.hidden){
+        first.textContent='Your first call · '+call.textContent
+        first.hidden=false
+      }
+      const retry=el('#retry')
+      if(call.dataset.call!==outcome){
+        retry.textContent=outcome==='crew'?'Compare the last numbers on the approved port and the controller port. The Agent describes only the latter. Try again.':
+          'The two plans agree. Count back exactly three minutes from 10:09:00. Is the heartbeat before that cutoff? Try again.'
+        retry.scrollIntoView({block:'nearest'})
+        return
+      }
+      for(const other of calls){
+        other.disabled=true
+        other.setAttribute('aria-pressed',String(call===other))
+      }
+      retry.textContent=''
+      el('#reason').textContent=outcome==='crew'?
+        `Hold server 24. The controller specifies ${port}, but the crew approved ${ticket.port}. A fresh link reading on ${iface} cannot resolve the discrepancy. Ask the crew to confirm the intended port.`:
+        outcome==='refresh'?
+          `Hold server 24. Both plans specify ${port}, but the report is ${age} seconds old. Get a new reading and check the generation and port states again.`:
+          `Begin tenant tests. Both plans specify ${port}. The report is ${age} seconds old, exactly at the allowed limit. Revision 56 is applied and the link is enabled and up. Only tenant tests can show who can reach this server.`
+      if(number<tickets.length)el('[data-next]').setAttribute('href','?ticket='+(number+1))
+      else{
+        el('[data-next]').hidden=true
+        el('#finish').hidden=false
+      }
+      show(el('[data-result]'))
+    }
+  }
+</script>
+<style>
+  :global(body){margin:0;background:radial-gradient(ellipse at 80% 10%,#123149,transparent 60%),#08141f;color:#eef7ff;font:16px/1.5 system-ui;min-height:100vh}
+  [hidden]{display:none!important}
+  main{max-width:920px;margin:auto;padding:clamp(16px,3vw,32px);overflow-wrap:anywhere}
+  .row,.names,.pair,.trace{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .names{justify-content:start;margin:10px 0}
+  small,.caption{font-size:14px;color:#9ae9d0}
+  small{font-weight:650}
+  header small{letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+  h1,h2,h3,p{margin:10px 0}
+  h1{font-size:clamp(31px,5vw,44px);line-height:1.08;letter-spacing:-.035em;margin:18px 0 12px}
+  h2{font-size:clamp(21px,3vw,26px);line-height:1.2}
+  h3{font-size:18px}
+  p,li{color:#c3d7e6;max-width:78ch}
+  .panel,.guide{padding:clamp(13px,2vw,22px);background:linear-gradient(125deg,#153147,#0e2130);border:1px solid #34556b;border-radius:15px;margin:16px 0}
+  section{margin-top:22px;scroll-margin-top:16px}
+  section+section{border-top:1px solid #325067;padding-top:12px}
+  .trace,.pair{color:#c3d7e6;font-size:14px}
+  .trace{margin-top:14px}
+  .trace code,.pair code{display:block;font-size:clamp(15px,2vw,18px);color:#f2f8ff;margin-top:2px}
+  .trace i{height:2px;background:#86e7d2;flex:1;margin:15px 10px 0;position:relative}
+  .trace i::before,.trace i::after{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:#86e7d2;top:-4px}
+  .trace i::after{right:0}
+  code,pre{font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#a7dbff}
+  article{border:1px solid #35556b;background:#06111c;border-radius:13px;overflow:hidden;margin:14px 0}
+  pre{margin:0;padding:14px;color:#eef7ff}
+  .cmd{display:block;font:14px/1.5 ui-monospace,monospace;background:#173448;color:#a1e9ff;padding:11px 14px}
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start;margin:14px 0 20px}
+  .grid>*{min-width:0;margin:0}
+  .guide h3{margin-top:0}
+  ul{padding-left:19px;margin:0}
+  li+li{margin-top:7px}
+  .answers{display:grid;gap:8px}
+  button,a.primary{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;background:#173449;border:1px solid #527997;color:white;border-radius:9px;font:600 16px/1.4 system-ui;cursor:pointer;padding:12px 16px;text-decoration:none}
+  .primary,button[aria-pressed=true],a.primary{background:#85ebc6;color:#081920}
+  button code{font-weight:600;color:inherit}
+  .answers button{text-align:left}
+  button:enabled:hover{border-color:white}
+  button:disabled{cursor:default}
+  button:disabled:not([aria-pressed=true]){opacity:.75}
+  a{color:#a1e9ff}
+  [role=status]:not(:empty){color:#ffd89c;margin:10px 0}
+  [data-first]{font-size:15px}
+  footer{margin-top:26px;border-top:1px solid #35556b;padding:13px 0}
+  footer a{padding:10px 0}
+  :focus-visible{outline:3px solid #ffd794;outline-offset:3px}
+  @media(max-width:720px){
+    .grid{grid-template-columns:minmax(0,1fr);gap:10px}
+    pre{font-size:13px;padding:10px}
+    .names button{flex:1;min-width:108px;font-size:14px;padding:11px 9px}
+    .primary{width:100%;box-sizing:border-box}
+  }
+  @media(max-width:465px){
+    .trace,.pair{align-items:start;flex-direction:column}
+    .trace i{width:2px;flex:none;height:14px;margin:0 4px}
+    .trace i::before,.trace i::after{left:-3px;width:8px;height:8px}
+    .trace i::after{top:auto;bottom:-4px}
+  }
+</style>
