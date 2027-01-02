@@ -1,0 +1,220 @@
+---
+import Frame from '../components/Frame.astro'
+const paths=[
+  ['kite','Kite','10.42.0.5','Server 24','10.42.0.24','Should allow'],
+  ['other','Other tenant','10.63.0.8','Server 24','10.42.0.24','Should block'],
+  ['control','Other tenant','10.63.0.8','Own service','10.63.0.9','Should allow']
+]
+---
+<Frame title="Test access to server 24" optional>
+<main>
+  <header>Northstar / Hall 01 · Frontend</header>
+  <h1>Did the network block the request?</h1>
+  <p>Server 24 passed the switch check. Only Kite should reach its training service. The test team has approval to try it from two machines, one for Kite and one for another tenant.</p>
+  <small>3 min · Simulated tests · No live traffic or saved progress</small>
+  <noscript>Enable JavaScript to review the simulated tests.</noscript>
+  <section hidden>
+    <header id="step"></header>
+    <h2 tabindex="-1"></h2>
+    <p id="guide"></p>
+    <div id="evidence">
+      <div class="strip"><b id="run"></b><span>TCP port 443 · Start times in UTC</span></div>
+      {paths.map(([id,client,from,service,to,rule])=>(
+        <div class="path" id={id}>
+          <div><b>{client}</b><code>{from}</code></div>
+          <div class="rule">{rule}<i aria-hidden="true"></i></div>
+          <div><b>{service}</b><code>{to}</code></div>
+          <div class="result"><span>Observed</span> <strong></strong><code></code></div>
+        </div>
+      ))}
+      <div class="strip" id="policy"></div>
+    </div>
+    <div id="actions"></div>
+    <div id="hint" role="status"></div>
+    <aside id="note" hidden tabindex="-1">
+      <strong></strong>
+      <p></p>
+      <button class="primary"></button>
+      <a data-handoff hidden href="../">Back to my next step →</a>
+    </aside>
+  </section>
+  <details>
+    <summary>How to read a test</summary>
+    <p>Each arrow shows what should happen. Look for “Observed” to see what happened on that path. On a phone, the result sits below the arrow. Each machine has an address beneath its name. TCP 443 identifies the service we’re testing.</p>
+    <p>The team verified both machines and used the same test tool and clock. Each completed row shows one attempt and its start time. A verified reply means the intended service returned the expected test data. A timeout means the machine heard nothing before the test ended.</p>
+  </details>
+  <footer><a data-path href="../">← My next step</a><a href="./">Restart exercise</a></footer>
+</main>
+</Frame>
+<script>
+  const el=(selector:string)=>document.querySelector<HTMLElement>(selector)!
+  // Frame has already tried to read the path when the document is ready.
+  // If that failed, keep the overview link so its storage warning stays visible.
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!el('[data-unsaved]').hidden)return
+    for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-path],[data-handoff]')){
+      link.hash='path-title'
+    }
+  })
+  const labels={
+    control:'Request a control check', repeat:'Hold and repeat all three tests',
+    inspect:'Inspect the policy record', pass:'Pass this check',
+    hold:'Hold for fresh evidence', escalate:'Escalate to support'
+  }
+  type Action=keyof typeof labels
+  const calls:Action[]=['pass','hold','escalate']
+  const steps=[
+    {
+      run:'A',time:'10:12',title:'Check the second machine',
+      guide:'Kite got a reply. The other machine heard nothing. Ask that same machine to try a service its own tenant is allowed to reach. This is a control check. It tells you whether the machine can get a reply on that path.',
+      policy:'Policy record unopened',answer:'control',
+      hint:'Kite’s result tells us nothing about the other machine’s ability to get a reply. Try the control first.'
+    },
+    {
+      run:'A',time:'10:12',title:'Both attempts from the second machine timed out',
+      guide:'Even the other tenant’s own service stayed silent. The machine, its network path or that service could be at fault. Ask the team to check the setup and repeat the full set together.',
+      policy:'Policy record unopened',answer:'repeat',
+      hint:'The control timed out too. This run is inconclusive. Keep the handover on hold and request another run.'
+    },
+    {
+      run:'B',time:'10:16',title:'The control now works',
+      guide:'The other machine can reach its own service. Its request to server 24 could still have failed for many reasons. Look for DENY, the network’s record of blocking that exact request.',
+      policy:'Policy record unopened',answer:'inspect',
+      hint:'The control took a different path. Inspect the policy record to find out what happened on the way to server 24.'
+    },
+    {
+      run:'B',time:'10:16',title:'Match the denial to the request',
+      guide:'A verified reply means the service returned the expected test data. Kite and the control both need one. Match DENY to the timeout by start time, both addresses and TCP port. Hold if evidence is missing. Escalate immediately if the other tenant gets a verified reply from server 24.',
+      policy:'DENY · 10:16:03 · 10.63.0.8 → 10.42.0.24 · TCP 443',answer:'pass',
+      hint:'Kite and the control each got a verified reply. The network blocked the other tenant’s 10:16:03 request to server 24. Which decision fits all three results?'
+    },
+    {
+      run:'C',time:'10:28',title:'A fresh check after maintenance',
+      guide:'The team has run all three tests again. What will you tell them about this run?',
+      policy:'No matching policy record',answer:'hold',
+      hint:'The control confirms a reply from the other tenant’s own service. What evidence explains the timeout on the path to server 24?'
+    },
+    {
+      run:'D',time:'10:32',title:'The team sends a repeat test',
+      guide:'Read the result for each destination carefully. What should happen now?',
+      policy:'No matching policy record',answer:'escalate',
+      hint:'Look at the second row. The other tenant got a verified reply from Kite’s worker. Waiting for another test would delay reporting that access.'
+    }
+  ] as const
+  function focus(node:HTMLElement){
+    node.focus({preventScroll:true})
+    node.scrollIntoView({block:'start'})
+  }
+  function render(index:number){
+    const step=steps[index]
+    el('section').hidden=false
+    el('#step').textContent=index<4?'Guided check · '+(index+1)+' of 4':'Your call · '+(index-3)+' of 2'
+    el('h2').textContent=step.title
+    el('#guide').textContent=step.guide
+    el('#run').textContent='Run '+step.run
+    el('#policy').textContent=step.policy
+    for(const [i,id] of ['kite','other','control'].entries()){
+      const pending=id==='control'&&index===0
+      const reply=id==='kite'||(id==='other'?step.run==='D':step.run!=='A')
+      const result=el('#'+id+' .result')
+      result.querySelector('span')!.hidden=pending
+      result.querySelector('strong')!.textContent=pending?'Pending':reply?'Verified reply':'Timeout'
+      result.querySelector('code')!.textContent=pending?'Control':step.time+[':01',':03',':05'][i]
+      result.dataset.state=pending?'pending':reply?'reply':'timeout'
+    }
+    el('#hint').textContent=''
+    el('#note').hidden=true
+    const actions=el('#actions')
+    actions.replaceChildren()
+    const choices:Action[]=index<3?['pass',step.answer,'escalate']:calls
+    for(const key of choices){
+      const button=document.createElement('button')
+      button.textContent=labels[key]
+      button.dataset.action=key
+      button.onclick=()=>{
+        if(key!==step.answer){
+          el('#hint').textContent=step.hint
+          el('#hint').scrollIntoView({block:'nearest'})
+        }else if(index<3)render(index+1)
+        else{
+          actions.replaceChildren()
+          el('#hint').textContent=''
+          const note=el('#note')
+          note.hidden=false
+          el('#note strong').textContent=labels[key]
+          el('#note p').textContent=key==='pass'?
+            'This pass covers only the two requests to server 24 on TCP 443 in run B. Kite got through, the control worked and the denial matches the other tenant’s request.':
+            key==='hold'?'Keep server 24 on hold. A working control cannot explain this timeout. Ask for a fresh set of tests and the matching policy record.':
+            'Stop the handover and page support now. Send both verified replies from server 24 on TCP 443 for Kite’s request at 10:32:01 UTC and the other tenant’s at 10:32:03 UTC. Leave network settings unchanged. This practice incident stays separate from your Hall 01 shift.'
+          const next=el('#note button')
+          next.hidden=key==='escalate'
+          next.dataset.action=key==='pass'?'transfer':'next'
+          next.textContent=key==='pass'?'Try two decisions on your own →':'Read the repeat results →'
+          next.onclick=()=>render(index+1)
+          el('[data-handoff]').hidden=key!=='escalate'
+          focus(note)
+        }
+      }
+      actions.append(button)
+    }
+    if(index)focus(el('h2'))
+  }
+  render(0)
+</script>
+<style>
+  :global(body){margin:0;background:radial-gradient(ellipse at 80% 10%,#123149,transparent 60%),#08141f;color:#eef7ff;font:16px/1.5 system-ui;min-height:100vh}
+  [hidden]{display:none!important}
+  main{max-width:850px;margin:auto;padding:clamp(14px,3vw,32px);overflow-wrap:anywhere}
+  header{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:#91ebcf;font-weight:700}
+  h1,h2,p{margin:9px 0}
+  h1,h2{line-height:1.14;letter-spacing:-.03em;scroll-margin-top:40px}
+  h1{font-size:clamp(30px,5vw,42px)}
+  h2{font-size:clamp(23px,4vw,29px)}
+  p,small,code,.strip{color:#c6daea}
+  section{border:1px solid #35556b;background:linear-gradient(125deg,#153147,#0e2130);border-radius:16px;padding:clamp(14px,3vw,25px);margin:18px 0}
+  #evidence{border:1px solid #365770;border-radius:11px;overflow:hidden;background:#071624;margin:17px 0}
+  .strip,footer,#actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .strip{font-size:14px;background:#1c3d53;padding:10px 16px}
+  .strip b{color:#a0e9ff}
+  #policy{font:14px/1.5 ui-monospace,monospace}
+  .path{display:grid;grid-template-columns:1fr 17% 1fr 1fr;align-items:center;gap:18px;padding:13px 16px}
+  .path+.path{border-top:1px solid #284252}
+  #control{background:#102936}
+  code{display:block;font:14px/1.5 ui-monospace,monospace}
+  .rule{text-align:center;color:#9cd4ff;font-size:13px;padding-bottom:9px}
+  i{display:block;position:relative;background:currentColor;height:2px;margin-top:5px}
+  i:before,i:after{content:'';position:absolute;top:-3px;width:8px;height:8px}
+  i:before{left:0;border-radius:50%;background:currentColor}
+  i:after{right:0;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);top:-4px}
+  .result{text-align:right;color:#c6daea}
+  .result span{display:block;font-size:13px;color:#c6daea}
+  [data-state=timeout],#hint{color:#ffda9f}
+  [data-state=reply]{color:#8be8d2}
+  #other [data-state=reply]{color:#ffb4ad}
+  #actions{justify-content:start}
+  main :global(button){font:600 16px/1.35 system-ui;background:#1b425a;color:white;border:1px solid #5985a0;padding:12px 15px;cursor:pointer;border-radius:10px}
+  main :global(button:hover){border-color:white}
+  aside{background:#09212e;border-left:3px solid #86e8c9;padding:14px;scroll-margin:16px}
+  [data-handoff]:not([hidden]){display:inline-block;font-weight:700;min-height:24px}
+  main button.primary{background:#85ebc6;color:#081920}
+  #hint:not(:empty){margin-top:14px;scroll-margin:14px}
+  summary,a{color:#a2dfff;cursor:pointer;padding:10px 0}
+  footer{border-top:1px solid #35556b;margin-top:14px;padding:8px 0}
+  main :global(:focus-visible){outline:3px solid #ffd598;outline-offset:3px}
+  @media(max-width:720px){
+    .path{grid-template-columns:1fr minmax(48px,22%) 1fr;gap:4px;font-size:14px;padding:10px}
+    .path div:nth-child(3){text-align:right}
+    .result{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap}
+    .rule{line-height:1.15}
+    .result code{margin-left:auto}
+    code,#policy{font-size:13px}
+    .strip{padding:9px 10px;gap:4px}
+    main :global(button){width:100%}
+  }
+  @media(max-width:360px){
+    section{padding:10px}
+    .path{padding:8px 6px}
+    .path,.rule{font-size:13px}
+    code{font-size:12px}
+  }
+</style>

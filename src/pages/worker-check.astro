@@ -90,6 +90,7 @@ const records=[
         <small>Practice result · Server 24</small>
         <p id="reason"></p>
         <a data-next class="primary">Check the next ticket →</a>
+        <a data-tenant-check class="primary" hidden href="../tenant-check/">Check tenant access on server 24 →</a>
         <a id="finish" hidden href="../">Return to Engineering →</a>
       </div>
     </div>
@@ -220,6 +221,7 @@ status:
       if(number<tickets.length)el('[data-next]').setAttribute('href','?ticket='+(number+1))
       else{
         el('[data-next]').hidden=true
+        el('[data-tenant-check]').hidden=false
         el('#finish').hidden=false
       }
       show(el('[data-result]'))
@@ -270,6 +272,7 @@ status:
   button:enabled:hover{border-color:white}
   button:disabled{cursor:default}
   button:disabled:not([aria-pressed=true]){opacity:.75}
+  a.primary[data-tenant-check]{display:block;width:fit-content;box-sizing:border-box;margin-bottom:14px}
   a{color:#a1e9ff}
   [role=status]:not(:empty){color:#ffd89c;margin:10px 0}
   [data-first]{font-size:15px}

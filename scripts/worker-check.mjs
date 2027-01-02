@@ -1,3 +1,4 @@
+import {tenantCheck} from './tenant-check.mjs'
 import assert from 'node:assert/strict'
 import {parse} from 'yaml'
 
@@ -71,12 +72,20 @@ export async function workerCheck(ctx,base){
     await call(wrong)
     assert.equal(await p.isVisible('[data-result]'),false)
     assert.ok((await text('[data-first]')).includes(original))
+    assert.equal(await p.isVisible('[data-tenant-check]'),false)
     await call(choice)
+    assert.equal(await p.isVisible('[data-tenant-check]'),id===3)
     assert.ok((await text('[data-first]')).includes(original))
     assert.match(await text('[data-result]'),why)
     await fits()
     assert.deepEqual(await saved(),before)
   }
+  assert.equal(await p.isVisible('#finish'),true)
+  await press('a[data-tenant-check]')
+  await p.waitForURL(base+'tenant-check/')
+  await tenantCheck(p,base)
+  assert.deepEqual(await saved(),before)
+  await p.goto(entry+'?ticket=3')
   await p.reload()
   assert.equal(await p.isVisible('[data-first]'),false)
   await press('[data-path]')
