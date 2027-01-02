@@ -44,6 +44,15 @@ try{
     for(let i=0;i<5;i++){
       await click(i===4?'Open Grafana':'Run kubectl')
       await fit()
+      if(i===1){
+        assert.match(await p.innerText('#result pre'),/switch:\s+port: frontend-leaf-01\/E1\/17/)
+        await p.fill('#plannedPort','E1/17')
+        await p.locator('#plannedPort').press('Enter')
+      }
+      if(i===3){
+        await p.locator('[data-port="E1/17"]').click()
+        await p.locator('[data-finding=link]').click()
+      }
       if(i===4)assert.match(await p.innerText('#job .go'),/Finish the switch tour/)
       await go()
     }
